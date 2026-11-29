@@ -1,0 +1,1246 @@
+{
+  "title": "中国5000年历史视频 — 全片事件（已核验）",
+  "scope": {
+    "start": -2600,
+    "end": 1912,
+    "key_years": 59,
+    "events": 85,
+    "duration_seconds": 241,
+    "rule": "每关键年份一段，每段4秒；片头5秒另计。介绍与君主表规则见 RULES.md §6。"
+  },
+  "key_years": [
+    {
+      "year": -2600,
+      "year_label": "公元前2600年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "三皇五帝",
+          "actor": null
+        }
+      ],
+      "intro": "公元前2600年三皇五帝时期开始",
+      "highlight": [
+        "三皇五帝"
+      ],
+      "ruler_panel": "三皇五帝",
+      "ruler_panel_note": "传说时代，无可核验的君主表；君主表内容待定（传说首领伏羲、神农、黄帝等）",
+      "notes": "建国事件。无单一建立者。"
+    },
+    {
+      "year": -2070,
+      "year_label": "公元前2070年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "三皇五帝",
+          "actor": null
+        },
+        {
+          "type": "founding",
+          "state": "夏朝",
+          "actor": "禹"
+        }
+      ],
+      "intro": "公元前2070年禹建立夏朝",
+      "highlight": [
+        "夏朝"
+      ],
+      "ruler_panel": "夏朝",
+      "ruler_panel_note": "",
+      "notes": "三皇五帝亡 + 夏朝立同年。传说向信史过渡，无征服方；介绍只讲夏朝建立。"
+    },
+    {
+      "year": -1600,
+      "year_label": "公元前1600年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "夏朝",
+          "actor": "商汤"
+        },
+        {
+          "type": "founding",
+          "state": "商朝",
+          "actor": "汤"
+        }
+      ],
+      "intro": "公元前1600年汤灭夏朝，建立商朝",
+      "highlight": [
+        "夏朝",
+        "商朝"
+      ],
+      "ruler_panel": "商朝",
+      "ruler_panel_note": "",
+      "notes": "Case B：新国家（商）灭旧国家（夏）同年建国。数据集夏朝notes：末王桀为商汤所灭（鸣条之战）。"
+    },
+    {
+      "year": -1046,
+      "year_label": "公元前1046年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "商朝",
+          "actor": "周武王"
+        },
+        {
+          "type": "founding",
+          "state": "西周",
+          "actor": "周武王"
+        }
+      ],
+      "intro": "公元前1046年周武王灭商朝，建立西周",
+      "highlight": [
+        "商朝",
+        "西周"
+      ],
+      "ruler_panel": "西周",
+      "ruler_panel_note": "",
+      "notes": "Case B：周武王灭商（牧野之战）同年建立西周。"
+    },
+    {
+      "year": -771,
+      "year_label": "公元前771年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "西周",
+          "actor": "犬戎"
+        }
+      ],
+      "intro": "公元前771年犬戎攻破镐京，西周灭亡",
+      "highlight": [
+        "西周"
+      ],
+      "ruler_panel": "西周",
+      "ruler_panel_note": "灭国者犬戎不在数据集中（只有甲骨文犬方 -1250..-1046），无地图条目、无君主表；君主表暂用亡国者西周自己的表。NEEDS DECISION：是否补犬戎条目。",
+      "notes": "数据集西周notes：前771年犬戎攻破镐京，幽王被杀；申侯联合犬戎、缯国攻周。东周次年（-770）才建立，不在同一年。"
+    },
+    {
+      "year": -770,
+      "year_label": "公元前770年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "东周",
+          "actor": "周平王"
+        }
+      ],
+      "intro": "公元前770年周平王建立东周",
+      "highlight": [
+        "东周"
+      ],
+      "ruler_panel": "东周",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": -256,
+      "year_label": "公元前256年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "东周",
+          "actor": "秦国"
+        }
+      ],
+      "intro": "公元前256年秦灭东周",
+      "highlight": [
+        "东周"
+      ],
+      "ruler_panel": "东周",
+      "ruler_panel_note": "灭国者秦国是地图-only国家（秦国 -770..-221），无重要国家君主表；君主表暂用亡国者东周自己的表。NEEDS DECISION。",
+      "notes": "数据集东周notes：前256年秦灭西周国，周赧王死，东周王室亡（东周国于前249年为秦所灭——7年残余未单独立条，见核验报告）。"
+    },
+    {
+      "year": -221,
+      "year_label": "公元前221年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "秦朝",
+          "actor": "秦始皇"
+        }
+      ],
+      "intro": "公元前221年秦始皇建立秦朝",
+      "highlight": [
+        "秦朝"
+      ],
+      "ruler_panel": "秦朝",
+      "ruler_panel_note": "",
+      "notes": "建国事件。秦国（-770..-221）同年变为秦朝。"
+    },
+    {
+      "year": -207,
+      "year_label": "公元前207年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "秦朝",
+          "actor": "刘邦"
+        }
+      ],
+      "intro": "公元前207年刘邦灭秦朝",
+      "highlight": [
+        "秦朝"
+      ],
+      "ruler_panel": "西汉",
+      "ruler_panel_note": "灭国者刘邦是西汉建立者（西汉建于-202，不在同一年）；君主表用西汉（刘邦）的表。",
+      "notes": "数据集秦朝notes：前207年秦王子婴向刘邦投降，秦亡。"
+    },
+    {
+      "year": -202,
+      "year_label": "公元前202年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "西汉",
+          "actor": "刘邦"
+        }
+      ],
+      "intro": "公元前202年刘邦建立西汉",
+      "highlight": [
+        "西汉"
+      ],
+      "ruler_panel": "西汉",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 9,
+      "year_label": "9年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "西汉",
+          "actor": "王莽"
+        },
+        {
+          "type": "founding",
+          "state": "新朝",
+          "actor": "王莽"
+        }
+      ],
+      "intro": "9年王莽篡汉，建立新朝",
+      "highlight": [
+        "西汉",
+        "新朝"
+      ],
+      "ruler_panel": "新朝",
+      "ruler_panel_note": "",
+      "notes": "Case B：王莽篡汉同年建新朝。"
+    },
+    {
+      "year": 23,
+      "year_label": "23年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "新朝",
+          "actor": "绿林军"
+        }
+      ],
+      "intro": "23年绿林军攻入长安，新朝灭亡",
+      "highlight": [
+        "新朝"
+      ],
+      "ruler_panel": "新朝",
+      "ruler_panel_note": "灭国者绿林军不是国家，不在数据集中，无地图条目、无君主表；君主表暂用亡国者新朝自己的表。NEEDS DECISION。",
+      "notes": "数据集新朝notes：23年绿林军攻入长安，王莽被杀。东汉建于25年，不在同一年。"
+    },
+    {
+      "year": 25,
+      "year_label": "25年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "东汉",
+          "actor": "刘秀"
+        }
+      ],
+      "intro": "25年刘秀建立东汉",
+      "highlight": [
+        "东汉"
+      ],
+      "ruler_panel": "东汉",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 220,
+      "year_label": "220年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "东汉",
+          "actor": "曹丕"
+        },
+        {
+          "type": "founding",
+          "state": "曹魏",
+          "actor": "曹丕"
+        }
+      ],
+      "intro": "220年曹丕代汉，建立曹魏",
+      "highlight": [
+        "东汉",
+        "曹魏"
+      ],
+      "ruler_panel": "曹魏",
+      "ruler_panel_note": "",
+      "notes": "Case B：曹丕禅代同年建曹魏。"
+    },
+    {
+      "year": 221,
+      "year_label": "221年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "蜀汉",
+          "actor": "刘备"
+        }
+      ],
+      "intro": "221年刘备建立蜀汉",
+      "highlight": [
+        "蜀汉"
+      ],
+      "ruler_panel": "蜀汉",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 229,
+      "year_label": "229年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "东吴",
+          "actor": "孙权"
+        }
+      ],
+      "intro": "229年孙权建立东吴",
+      "highlight": [
+        "东吴"
+      ],
+      "ruler_panel": "东吴",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 263,
+      "year_label": "263年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "蜀汉",
+          "actor": "曹魏"
+        }
+      ],
+      "intro": "263年曹魏灭蜀汉",
+      "highlight": [
+        "蜀汉",
+        "曹魏"
+      ],
+      "ruler_panel": "曹魏",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（曹魏）灭蜀汉。"
+    },
+    {
+      "year": 265,
+      "year_label": "265年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "曹魏",
+          "actor": "司马炎"
+        },
+        {
+          "type": "founding",
+          "state": "西晋",
+          "actor": "司马炎"
+        }
+      ],
+      "intro": "265年司马炎代魏，建立西晋",
+      "highlight": [
+        "曹魏",
+        "西晋"
+      ],
+      "ruler_panel": "西晋",
+      "ruler_panel_note": "",
+      "notes": "Case B：司马炎代魏同年建西晋。"
+    },
+    {
+      "year": 280,
+      "year_label": "280年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "东吴",
+          "actor": "西晋"
+        }
+      ],
+      "intro": "280年西晋灭东吴",
+      "highlight": [
+        "东吴",
+        "西晋"
+      ],
+      "ruler_panel": "西晋",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（西晋）灭东吴，三国归晋。"
+    },
+    {
+      "year": 304,
+      "year_label": "304年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "前赵",
+          "actor": "刘渊"
+        }
+      ],
+      "intro": "304年刘渊建立前赵",
+      "highlight": [
+        "前赵"
+      ],
+      "ruler_panel": "前赵",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 316,
+      "year_label": "316年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "西晋",
+          "actor": "前赵"
+        }
+      ],
+      "intro": "316年前赵灭西晋",
+      "highlight": [
+        "西晋",
+        "前赵"
+      ],
+      "ruler_panel": "前赵",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（前赵）灭西晋。FULL_SCOPE已定：介绍写“前赵灭西晋”+前赵君主表。"
+    },
+    {
+      "year": 317,
+      "year_label": "317年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "东晋",
+          "actor": "司马睿"
+        }
+      ],
+      "intro": "317年司马睿建立东晋",
+      "highlight": [
+        "东晋"
+      ],
+      "ruler_panel": "东晋",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 319,
+      "year_label": "319年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "后赵",
+          "actor": "石勒"
+        }
+      ],
+      "intro": "319年石勒建立后赵",
+      "highlight": [
+        "后赵"
+      ],
+      "ruler_panel": "后赵",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 329,
+      "year_label": "329年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "前赵",
+          "actor": "后赵"
+        }
+      ],
+      "intro": "329年后赵灭前赵",
+      "highlight": [
+        "前赵",
+        "后赵"
+      ],
+      "ruler_panel": "后赵",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（后赵）灭前赵。"
+    },
+    {
+      "year": 337,
+      "year_label": "337年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "前燕",
+          "actor": "慕容皝"
+        }
+      ],
+      "intro": "337年慕容皝建立前燕",
+      "highlight": [
+        "前燕"
+      ],
+      "ruler_panel": "前燕",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 351,
+      "year_label": "351年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后赵",
+          "actor": "冉魏"
+        },
+        {
+          "type": "founding",
+          "state": "前秦",
+          "actor": "苻健"
+        }
+      ],
+      "intro": "351年冉魏灭后赵，苻健建立前秦",
+      "highlight": [
+        "后赵",
+        "前秦",
+        "冉魏"
+      ],
+      "ruler_panel": "前秦",
+      "ruler_panel_note": "灭后赵的是冉魏（地图-only国家），不是前秦；前秦同年建立是平行事件。君主表按RULES §6同年建国+灭国用新国家（前秦）的表。NEEDS DECISION：高亮含地图-only的冉魏（只写名字、不涂色）。",
+      "notes": "纠正点：FULL_SCOPE §(c)只列“后赵灭亡；前秦建立”，未点名灭国者；数据集后赵notes：349年石虎死后内乱，冉闵于350年篡位建冉魏，石祗余部351年被灭，后赵亡。介绍绝不能写成“前秦灭后赵”。"
+    },
+    {
+      "year": 370,
+      "year_label": "370年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "前燕",
+          "actor": "前秦"
+        }
+      ],
+      "intro": "370年前秦灭前燕",
+      "highlight": [
+        "前燕",
+        "前秦"
+      ],
+      "ruler_panel": "前秦",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（前秦）灭前燕。"
+    },
+    {
+      "year": 384,
+      "year_label": "384年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "后燕",
+          "actor": "慕容垂"
+        },
+        {
+          "type": "founding",
+          "state": "后秦",
+          "actor": "姚苌"
+        }
+      ],
+      "intro": "384年慕容垂建立后燕，姚苌建立后秦",
+      "highlight": [
+        "后燕",
+        "后秦"
+      ],
+      "ruler_panel": "后燕",
+      "ruler_panel_note": "同年两个新建国，无灭国事件。君主表二选一，暂定后燕。NEEDS DECISION：后燕/后秦君主表选哪一个（或两表并列）。",
+      "notes": "数据集：后燕384年慕容垂在中山称燕王；后秦384年姚苌在长安称秦王。"
+    },
+    {
+      "year": 386,
+      "year_label": "386年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "北魏",
+          "actor": "拓跋珪"
+        }
+      ],
+      "intro": "386年拓跋珪建立北魏",
+      "highlight": [
+        "北魏"
+      ],
+      "ruler_panel": "北魏",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 394,
+      "year_label": "394年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "前秦",
+          "actor": "后秦"
+        }
+      ],
+      "intro": "394年后秦、西秦灭前秦",
+      "highlight": [
+        "前秦",
+        "后秦"
+      ],
+      "ruler_panel": "后秦",
+      "ruler_panel_note": "联军灭国：后秦（重要国家）+西秦（地图-only）。君主表用主导方后秦。介绍点名两方，高亮只点后秦（西秦地图-only，只写名字）。",
+      "notes": "数据集前秦notes：394年为后秦、西秦所灭。"
+    },
+    {
+      "year": 407,
+      "year_label": "407年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后燕",
+          "actor": "北燕"
+        }
+      ],
+      "intro": "407年北燕建立，后燕灭亡",
+      "highlight": [
+        "后燕"
+      ],
+      "ruler_panel": "后燕",
+      "ruler_panel_note": "后燕亡于内部更替（慕容熙被杀，高云即位称北燕），非外敌征服；北燕是地图-only国家，无君主表。君主表暂用亡国者后燕自己的表。NEEDS DECISION。",
+      "notes": "数据集后燕notes：407年慕容熙被杀，高云即位，史称北燕；终年有说延至409年（计高云在位），本表取407年。"
+    },
+    {
+      "year": 417,
+      "year_label": "417年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后秦",
+          "actor": "东晋"
+        }
+      ],
+      "intro": "417年东晋灭后秦",
+      "highlight": [
+        "后秦",
+        "东晋"
+      ],
+      "ruler_panel": "东晋",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（东晋，刘裕北伐）灭后秦。"
+    },
+    {
+      "year": 420,
+      "year_label": "420年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "东晋",
+          "actor": "刘裕"
+        },
+        {
+          "type": "founding",
+          "state": "刘宋",
+          "actor": "刘裕"
+        }
+      ],
+      "intro": "420年刘裕代晋，建立刘宋",
+      "highlight": [
+        "东晋",
+        "刘宋"
+      ],
+      "ruler_panel": "刘宋",
+      "ruler_panel_note": "",
+      "notes": "Case B：刘裕代晋同年建刘宋。"
+    },
+    {
+      "year": 479,
+      "year_label": "479年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "刘宋",
+          "actor": "萧道成"
+        },
+        {
+          "type": "founding",
+          "state": "南齐",
+          "actor": "萧道成"
+        }
+      ],
+      "intro": "479年萧道成代宋，建立南齐",
+      "highlight": [
+        "刘宋",
+        "南齐"
+      ],
+      "ruler_panel": "南齐",
+      "ruler_panel_note": "",
+      "notes": "Case B：萧道成代宋同年建南齐。"
+    },
+    {
+      "year": 502,
+      "year_label": "502年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "南齐",
+          "actor": "萧衍"
+        },
+        {
+          "type": "founding",
+          "state": "梁",
+          "actor": "萧衍"
+        }
+      ],
+      "intro": "502年萧衍代齐，建立梁",
+      "highlight": [
+        "南齐",
+        "梁"
+      ],
+      "ruler_panel": "梁",
+      "ruler_panel_note": "",
+      "notes": "Case B：萧衍代齐同年建梁。"
+    },
+    {
+      "year": 534,
+      "year_label": "534年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "北魏",
+          "actor": null
+        }
+      ],
+      "intro": "534年北魏分裂为东魏、西魏",
+      "highlight": [
+        "北魏"
+      ],
+      "ruler_panel": "北魏",
+      "ruler_panel_note": "无单一灭国者：六镇之乱后分裂为东魏、西魏。君主表暂用北魏自己的表。NEEDS DECISION。",
+      "notes": "数据集北魏notes：534年分裂为东魏、西魏，北魏灭亡。东魏/西魏均为地图-only国家。"
+    },
+    {
+      "year": 557,
+      "year_label": "557年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "梁",
+          "actor": "陈霸先"
+        },
+        {
+          "type": "founding",
+          "state": "陈",
+          "actor": "陈霸先"
+        },
+        {
+          "type": "founding",
+          "state": "北周",
+          "actor": "宇文觉"
+        }
+      ],
+      "intro": "557年陈霸先代梁建立陈朝，宇文觉建立北周",
+      "highlight": [
+        "梁",
+        "陈",
+        "北周"
+      ],
+      "ruler_panel": "陈",
+      "ruler_panel_note": "3事件同年：梁亡（陈霸先代梁）+陈立+北周立。君主表用与灭国关联的新国家陈。北周建立是平行事件，同段介绍、高亮。",
+      "notes": "数据集梁notes：557年陈霸先代梁称帝；北周notes：557年宇文觉代西魏称帝。"
+    },
+    {
+      "year": 581,
+      "year_label": "581年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "北周",
+          "actor": "杨坚"
+        },
+        {
+          "type": "founding",
+          "state": "隋朝",
+          "actor": "杨坚"
+        }
+      ],
+      "intro": "581年杨坚代周，建立隋朝",
+      "highlight": [
+        "北周",
+        "隋朝"
+      ],
+      "ruler_panel": "隋朝",
+      "ruler_panel_note": "",
+      "notes": "Case B：杨坚代周同年建隋。"
+    },
+    {
+      "year": 589,
+      "year_label": "589年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "陈",
+          "actor": "隋朝"
+        }
+      ],
+      "intro": "589年隋朝灭陈",
+      "highlight": [
+        "陈",
+        "隋朝"
+      ],
+      "ruler_panel": "隋朝",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（隋）灭陈，中国重归统一。"
+    },
+    {
+      "year": 618,
+      "year_label": "618年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "隋朝",
+          "actor": "李渊"
+        },
+        {
+          "type": "founding",
+          "state": "唐朝",
+          "actor": "李渊"
+        }
+      ],
+      "intro": "618年李渊建立唐朝，隋朝灭亡",
+      "highlight": [
+        "隋朝",
+        "唐朝"
+      ],
+      "ruler_panel": "唐朝",
+      "ruler_panel_note": "",
+      "notes": "Case B：恭帝禅让李渊同年建唐（隋炀帝同年死于江都兵变）。"
+    },
+    {
+      "year": 907,
+      "year_label": "907年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "唐朝",
+          "actor": "朱温"
+        },
+        {
+          "type": "founding",
+          "state": "后梁",
+          "actor": "朱温"
+        },
+        {
+          "type": "founding",
+          "state": "辽",
+          "actor": "耶律阿保机"
+        }
+      ],
+      "intro": "907年朱温篡唐建立后梁，耶律阿保机建立辽",
+      "highlight": [
+        "唐朝",
+        "后梁",
+        "辽"
+      ],
+      "ruler_panel": "后梁",
+      "ruler_panel_note": "3事件同年：唐亡（朱温篡唐）+后梁立+辽立。君主表用与灭国关联的新国家后梁。辽建立是平行事件，同段介绍、高亮。",
+      "notes": "数据集唐朝notes：907年朱温篡唐，唐亡；后梁notes：907年朱温篡唐称帝；辽notes：907年耶律阿保机即汗位（本表取907年为始年，916年称帝）。"
+    },
+    {
+      "year": 923,
+      "year_label": "923年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后梁",
+          "actor": "后唐"
+        },
+        {
+          "type": "founding",
+          "state": "后唐",
+          "actor": "李存勖"
+        }
+      ],
+      "intro": "923年李存勖灭后梁，建立后唐",
+      "highlight": [
+        "后梁",
+        "后唐"
+      ],
+      "ruler_panel": "后唐",
+      "ruler_panel_note": "",
+      "notes": "Case B：李存勖攻克开封灭后梁，同年建后唐。"
+    },
+    {
+      "year": 936,
+      "year_label": "936年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后唐",
+          "actor": "石敬瑭"
+        },
+        {
+          "type": "founding",
+          "state": "后晋",
+          "actor": "石敬瑭"
+        }
+      ],
+      "intro": "936年石敬瑭灭后唐，建立后晋",
+      "highlight": [
+        "后唐",
+        "后晋"
+      ],
+      "ruler_panel": "后晋",
+      "ruler_panel_note": "",
+      "notes": "Case B：石敬瑭借契丹兵灭后唐，同年建后晋。"
+    },
+    {
+      "year": 947,
+      "year_label": "947年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后晋",
+          "actor": "辽"
+        },
+        {
+          "type": "founding",
+          "state": "后汉",
+          "actor": "刘知远"
+        }
+      ],
+      "intro": "947年辽灭后晋，刘知远建立后汉",
+      "highlight": [
+        "后晋",
+        "辽",
+        "后汉"
+      ],
+      "ruler_panel": "后汉",
+      "ruler_panel_note": "Case B变体：灭国者是契丹（辽，现存重要国家），建国者是刘知远（后汉）。君主表按RULES §6同年建国+灭国用新国家（后汉）的表；高亮三方（辽为灭国者须高亮）。",
+      "notes": "数据集后晋notes：947年契丹（辽）南下，后晋灭亡；后汉notes：947年刘知远在太原称帝。"
+    },
+    {
+      "year": 951,
+      "year_label": "951年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后汉",
+          "actor": "郭威"
+        },
+        {
+          "type": "founding",
+          "state": "后周",
+          "actor": "郭威"
+        }
+      ],
+      "intro": "951年郭威建立后周，后汉灭亡",
+      "highlight": [
+        "后汉",
+        "后周"
+      ],
+      "ruler_panel": "后周",
+      "ruler_panel_note": "",
+      "notes": "Case B：郭威篡位建后周，后汉亡。"
+    },
+    {
+      "year": 960,
+      "year_label": "960年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "后周",
+          "actor": "赵匡胤"
+        },
+        {
+          "type": "founding",
+          "state": "北宋",
+          "actor": "赵匡胤"
+        }
+      ],
+      "intro": "960年赵匡胤代周，建立北宋",
+      "highlight": [
+        "后周",
+        "北宋"
+      ],
+      "ruler_panel": "北宋",
+      "ruler_panel_note": "",
+      "notes": "Case B：陈桥兵变，赵匡胤代后周建北宋。"
+    },
+    {
+      "year": 1038,
+      "year_label": "1038年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "西夏",
+          "actor": "李元昊"
+        }
+      ],
+      "intro": "1038年李元昊建立西夏",
+      "highlight": [
+        "西夏"
+      ],
+      "ruler_panel": "西夏",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 1115,
+      "year_label": "1115年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "金",
+          "actor": "完颜阿骨打"
+        }
+      ],
+      "intro": "1115年完颜阿骨打建立金",
+      "highlight": [
+        "金"
+      ],
+      "ruler_panel": "金",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 1125,
+      "year_label": "1125年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "辽",
+          "actor": "金"
+        }
+      ],
+      "intro": "1125年金灭辽",
+      "highlight": [
+        "辽",
+        "金"
+      ],
+      "ruler_panel": "金",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（金）灭辽。"
+    },
+    {
+      "year": 1127,
+      "year_label": "1127年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "北宋",
+          "actor": "金"
+        },
+        {
+          "type": "founding",
+          "state": "南宋",
+          "actor": "赵构"
+        }
+      ],
+      "intro": "1127年金灭北宋，赵构建立南宋",
+      "highlight": [
+        "北宋",
+        "金",
+        "南宋"
+      ],
+      "ruler_panel": "南宋",
+      "ruler_panel_note": "Case B变体：灭国者是金（现存重要国家），建国者是赵构（南宋）。君主表按RULES §6同年建国+灭国用新国家（南宋）的表；高亮三方（金为灭国者须高亮）。",
+      "notes": "数据集北宋notes：1127年靖康之变，金军攻陷开封，北宋亡；南宋notes：1127年赵构南渡称帝。"
+    },
+    {
+      "year": 1206,
+      "year_label": "1206年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "大蒙古国",
+          "actor": "成吉思汗"
+        }
+      ],
+      "intro": "1206年成吉思汗建立大蒙古国",
+      "highlight": [
+        "大蒙古国"
+      ],
+      "ruler_panel": "大蒙古国",
+      "ruler_panel_note": "",
+      "notes": "建国事件。"
+    },
+    {
+      "year": 1227,
+      "year_label": "1227年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "西夏",
+          "actor": "大蒙古国"
+        }
+      ],
+      "intro": "1227年蒙古灭西夏",
+      "highlight": [
+        "西夏",
+        "大蒙古国"
+      ],
+      "ruler_panel": "大蒙古国",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（大蒙古国）灭西夏。"
+    },
+    {
+      "year": 1234,
+      "year_label": "1234年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "金",
+          "actor": "大蒙古国"
+        }
+      ],
+      "intro": "1234年蒙古与南宋联军灭金",
+      "highlight": [
+        "金",
+        "大蒙古国",
+        "南宋"
+      ],
+      "ruler_panel": "大蒙古国",
+      "ruler_panel_note": "联军灭国：蒙古（主导）+南宋。君主表用主导方大蒙古国；高亮三方。",
+      "notes": "数据集金notes：1234年蒙古与南宋联军攻陷蔡州，金亡。"
+    },
+    {
+      "year": 1271,
+      "year_label": "1271年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "大蒙古国",
+          "actor": "忽必烈"
+        },
+        {
+          "type": "founding",
+          "state": "元",
+          "actor": "忽必烈"
+        }
+      ],
+      "intro": "1271年忽必烈建立元朝，大蒙古国改称元",
+      "highlight": [
+        "大蒙古国",
+        "元"
+      ],
+      "ruler_panel": "元",
+      "ruler_panel_note": "",
+      "notes": "特殊事件：不是征服灭亡，是同一政权改国号（大蒙古国→元）。介绍写“改称”而非“灭”。数据集大蒙古国notes：1271年忽必烈建国号“大元”，大蒙古国作为统一政权之名至此为止。"
+    },
+    {
+      "year": 1279,
+      "year_label": "1279年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "南宋",
+          "actor": "元"
+        }
+      ],
+      "intro": "1279年元灭南宋",
+      "highlight": [
+        "南宋",
+        "元"
+      ],
+      "ruler_panel": "元",
+      "ruler_panel_note": "",
+      "notes": "Case A：现存国家（元）灭南宋（崖山海战）。"
+    },
+    {
+      "year": 1368,
+      "year_label": "1368年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "元",
+          "actor": "朱元璋"
+        },
+        {
+          "type": "founding",
+          "state": "明",
+          "actor": "朱元璋"
+        }
+      ],
+      "intro": "1368年朱元璋建立明朝，元朝灭亡",
+      "highlight": [
+        "元",
+        "明"
+      ],
+      "ruler_panel": "明",
+      "ruler_panel_note": "",
+      "notes": "Case B：明军攻陷大都，朱元璋建明，元亡（北逃称北元）。"
+    },
+    {
+      "year": 1636,
+      "year_label": "1636年",
+      "events": [
+        {
+          "type": "founding",
+          "state": "清",
+          "actor": "皇太极"
+        }
+      ],
+      "intro": "1636年皇太极建立清朝",
+      "highlight": [
+        "清"
+      ],
+      "ruler_panel": "清",
+      "ruler_panel_note": "",
+      "notes": "建国事件。后金（1616–1636）同年改国号为清，不单独立段（FULL_SCOPE已定：后金并入清）。"
+    },
+    {
+      "year": 1644,
+      "year_label": "1644年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "明",
+          "actor": "李自成"
+        }
+      ],
+      "intro": "1644年李自成攻入北京，明朝灭亡",
+      "highlight": [
+        "明"
+      ],
+      "ruler_panel": "明",
+      "ruler_panel_note": "灭国者李自成/大顺是地图-only国家（大顺 1644–1645），无君主表；清同年入关但不是明朝的灭国者，介绍绝不能写成“清灭明”。君主表暂用亡国者明自己的表。NEEDS DECISION：高亮是否含大顺（地图-only，只写名字）。",
+      "notes": "数据集明notes：1644年李自成攻入北京，崇祯帝自缢；大顺notes：1644年三月攻入北京，明朝灭亡，四月山海关之战败于清军与吴三桂联军。"
+    },
+    {
+      "year": 1912,
+      "year_label": "1912年",
+      "events": [
+        {
+          "type": "fall",
+          "state": "清",
+          "actor": null
+        },
+        {
+          "type": "founding",
+          "state": "中华民国",
+          "actor": "孙中山"
+        }
+      ],
+      "intro": "1912年清朝灭亡，中华民国建立",
+      "highlight": [
+        "清",
+        "中华民国"
+      ],
+      "ruler_panel": "中华民国",
+      "ruler_panel_note": "",
+      "notes": "视频最后一个关键年份。清亡于辛亥革命后宣统退位（非单一征服者），中华民国同年建立。数据集清notes：1912年宣统帝颁布退位诏书，清朝灭亡。"
+    }
+  ]
+}

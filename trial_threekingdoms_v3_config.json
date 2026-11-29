@@ -1,0 +1,270 @@
+{
+ "axis_label_step": 20,
+ "axis_tick_step": 10,
+ "colors": {
+  "东汉": [
+   184,
+   147,
+   46
+  ],
+  "吴": [
+   220,
+   70,
+   70
+  ],
+  "蜀": [
+   58,
+   160,
+   80
+  ],
+  "西晋": [
+   212,
+   160,
+   23
+  ],
+  "魏": [
+   47,
+   125,
+   225
+  ]
+ },
+ "control": {
+  "吴": [
+   [
+    220,
+    229,
+    "东汉"
+   ],
+   [
+    229,
+    280,
+    "吴"
+   ],
+   [
+    280,
+    281,
+    "西晋"
+   ]
+  ],
+  "蜀": [
+   [
+    220,
+    221,
+    "东汉"
+   ],
+   [
+    221,
+    263,
+    "蜀"
+   ],
+   [
+    263,
+    265,
+    "魏"
+   ],
+   [
+    265,
+    281,
+    "西晋"
+   ]
+  ],
+  "魏": [
+   [
+    220,
+    265,
+    "魏"
+   ],
+   [
+    265,
+    281,
+    "西晋"
+   ]
+  ]
+ },
+ "events": [
+  {
+   "highlight_states": [
+    "魏"
+   ],
+   "lines": [
+    "公元220年",
+    "曹丕建立魏"
+   ],
+   "year": 220
+  },
+  {
+   "highlight_states": [
+    "蜀"
+   ],
+   "lines": [
+    "公元221年",
+    "刘备建立蜀汉"
+   ],
+   "year": 221
+  },
+  {
+   "highlight_states": [
+    "吴"
+   ],
+   "lines": [
+    "公元229年",
+    "孙权建立东吴"
+   ],
+   "year": 229
+  },
+  {
+   "highlight_states": [
+    "魏"
+   ],
+   "lines": [
+    "公元263年",
+    "魏灭蜀汉"
+   ],
+   "year": 263
+  },
+  {
+   "highlight_states": [
+    "西晋"
+   ],
+   "lines": [
+    "公元265年",
+    "司马炎建立西晋"
+   ],
+   "year": 265
+  },
+  {
+   "highlight_states": [
+    "西晋"
+   ],
+   "lines": [
+    "公元280年",
+    "西晋灭吴，天下统一"
+   ],
+   "year": 280
+  }
+ ],
+ "final_hold": {
+  "event_year": 280,
+  "frames": 96,
+  "rulers": "西晋"
+ },
+ "fps": 24,
+ "lanes": [
+  [
+   [
+    220,
+    265,
+    "魏",
+    "魏 220-265"
+   ],
+   [
+    265,
+    281,
+    "西晋",
+    "西晋 265-280"
+   ]
+  ],
+  [
+   [
+    220,
+    221,
+    "东汉",
+    null
+   ],
+   [
+    221,
+    263,
+    "蜀",
+    "蜀 221-263"
+   ],
+   [
+    263,
+    265,
+    "魏",
+    null
+   ],
+   [
+    265,
+    281,
+    "西晋",
+    "西晋 265-280"
+   ]
+  ],
+  [
+   [
+    220,
+    229,
+    "东汉",
+    null
+   ],
+   [
+    229,
+    280,
+    "吴",
+    "吴 229-280"
+   ],
+   [
+    280,
+    281,
+    "西晋",
+    null
+   ]
+  ]
+ ],
+ "name": "trial_threekingdoms_v3",
+ "output": "trial_threekingdoms_v3.mp4",
+ "polygon_alpha": 150,
+ "preview": "trial_threekingdoms_v3_preview.mp4",
+ "regions": [
+  "魏",
+  "蜀",
+  "吴"
+ ],
+ "rulers_file": "trial_rulers.json",
+ "sample_frames": {
+  "end": 280,
+  "middle": 250,
+  "start": 220
+ },
+ "segment_frames": 96,
+ "segments": [
+  {
+   "end": 221,
+   "event_year": 220,
+   "rulers": "魏",
+   "start": 220
+  },
+  {
+   "end": 229,
+   "event_year": 221,
+   "rulers": "蜀",
+   "start": 221
+  },
+  {
+   "end": 263,
+   "event_year": 229,
+   "rulers": "吴",
+   "start": 229
+  },
+  {
+   "end": 265,
+   "event_year": 263,
+   "rulers": "魏",
+   "start": 263
+  },
+  {
+   "end": 280,
+   "event_year": 265,
+   "rulers": "西晋",
+   "start": 265
+  }
+ ],
+ "sliding_timeline": true,
+ "strip_pad": 100,
+ "territory_builder": "three_kingdoms",
+ "title": "三国时期中国地图",
+ "triangle_x": 960,
+ "year_end": 280,
+ "year_px": 10,
+ "year_start": 220
+}

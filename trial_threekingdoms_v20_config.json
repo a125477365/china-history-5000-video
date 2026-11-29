@@ -1,0 +1,1280 @@
+{
+ "name": "trial_threekingdoms_v20",
+ "title": "三国两晋时期中国地图",
+ "year_start": 220,
+ "year_end": 420,
+ "fps": 24,
+ "territory_builder": "three_kingdoms_extended",
+ "regions": [
+  "魏",
+  "蜀",
+  "吴",
+  "辽东",
+  "前仇池",
+  "前凉",
+  "前凉_324",
+  "前赵",
+  "前赵_316",
+  "前赵_323",
+  "成汉",
+  "成汉_314",
+  "成汉_334",
+  "宕昌",
+  "代国",
+  "吐谷浑",
+  "吐谷浑_329",
+  "后赵",
+  "后赵_329",
+  "前燕",
+  "前燕_352",
+  "冉魏",
+  "段齐",
+  "前秦",
+  "前秦_370",
+  "前秦_371",
+  "前秦_373",
+  "前秦_376",
+  "前秦_383",
+  "后燕",
+  "后燕_394",
+  "后燕_397",
+  "后秦",
+  "后秦_405",
+  "西燕",
+  "西燕_386",
+  "后仇池",
+  "西秦",
+  "北魏",
+  "北魏_397",
+  "后凉",
+  "后凉_397",
+  "后凉_400",
+  "翟魏",
+  "北凉",
+  "北凉_411",
+  "南凉",
+  "南燕",
+  "山东",
+  "西凉",
+  "西凉_405",
+  "柔然",
+  "桓楚",
+  "谯蜀",
+  "北燕",
+  "北燕_410",
+  "夏",
+  "夏_418",
+  "于阗国"
+ ],
+ "control": {
+  "魏": [
+   [
+    220,
+    265,
+    "魏"
+   ],
+   [
+    265,
+    317,
+    "西晋"
+   ]
+  ],
+  "蜀": [
+   [
+    220,
+    221,
+    "东汉"
+   ],
+   [
+    221,
+    263,
+    "蜀"
+   ],
+   [
+    263,
+    265,
+    "魏"
+   ],
+   [
+    265,
+    317,
+    "西晋"
+   ],
+   [
+    317,
+    420,
+    "东晋"
+   ],
+   [
+    420,
+    421,
+    "刘宋"
+   ]
+  ],
+  "吴": [
+   [
+    220,
+    229,
+    "东汉"
+   ],
+   [
+    229,
+    280,
+    "吴"
+   ],
+   [
+    280,
+    317,
+    "西晋"
+   ],
+   [
+    317,
+    420,
+    "东晋"
+   ],
+   [
+    420,
+    421,
+    "刘宋"
+   ]
+  ],
+  "辽东": [
+   [
+    238,
+    265,
+    "魏"
+   ],
+   [
+    265,
+    317,
+    "西晋"
+   ]
+  ],
+  "山东": [
+   [
+    410,
+    420,
+    "东晋"
+   ],
+   [
+    420,
+    421,
+    "刘宋"
+   ]
+  ],
+  "前仇池": [
+   [
+    296,
+    371,
+    "前仇池"
+   ]
+  ],
+  "前凉": [
+   [
+    301,
+    324,
+    "前凉"
+   ]
+  ],
+  "前凉_324": [
+   [
+    324,
+    376,
+    "前凉"
+   ]
+  ],
+  "前赵": [
+   [
+    304,
+    316,
+    "前赵"
+   ]
+  ],
+  "前赵_316": [
+   [
+    316,
+    323,
+    "前赵"
+   ]
+  ],
+  "前赵_323": [
+   [
+    323,
+    329,
+    "前赵"
+   ]
+  ],
+  "成汉": [
+   [
+    304,
+    314,
+    "成汉"
+   ]
+  ],
+  "成汉_314": [
+   [
+    314,
+    334,
+    "成汉"
+   ]
+  ],
+  "成汉_334": [
+   [
+    334,
+    347,
+    "成汉"
+   ]
+  ],
+  "宕昌": [
+   [
+    307,
+    421,
+    "宕昌"
+   ]
+  ],
+  "代国": [
+   [
+    310,
+    376,
+    "代国"
+   ]
+  ],
+  "吐谷浑": [
+   [
+    313,
+    329,
+    "吐谷浑"
+   ]
+  ],
+  "吐谷浑_329": [
+   [
+    329,
+    421,
+    "吐谷浑"
+   ]
+  ],
+  "后赵": [
+   [
+    319,
+    329,
+    "后赵"
+   ]
+  ],
+  "后赵_329": [
+   [
+    329,
+    351,
+    "后赵"
+   ]
+  ],
+  "前燕": [
+   [
+    337,
+    352,
+    "前燕"
+   ]
+  ],
+  "前燕_352": [
+   [
+    352,
+    370,
+    "前燕"
+   ]
+  ],
+  "冉魏": [
+   [
+    350,
+    352,
+    "冉魏"
+   ]
+  ],
+  "段齐": [
+   [
+    350,
+    356,
+    "段齐"
+   ]
+  ],
+  "前秦": [
+   [
+    351,
+    370,
+    "前秦"
+   ]
+  ],
+  "前秦_370": [
+   [
+    370,
+    371,
+    "前秦"
+   ]
+  ],
+  "前秦_371": [
+   [
+    371,
+    373,
+    "前秦"
+   ]
+  ],
+  "前秦_373": [
+   [
+    373,
+    376,
+    "前秦"
+   ]
+  ],
+  "前秦_376": [
+   [
+    376,
+    383,
+    "前秦"
+   ]
+  ],
+  "前秦_383": [
+   [
+    383,
+    394,
+    "前秦"
+   ]
+  ],
+  "后燕": [
+   [
+    384,
+    394,
+    "后燕"
+   ]
+  ],
+  "后燕_394": [
+   [
+    394,
+    397,
+    "后燕"
+   ]
+  ],
+  "后燕_397": [
+   [
+    397,
+    407,
+    "后燕"
+   ]
+  ],
+  "后秦": [
+   [
+    384,
+    405,
+    "后秦"
+   ]
+  ],
+  "后秦_405": [
+   [
+    405,
+    417,
+    "后秦"
+   ]
+  ],
+  "西燕": [
+   [
+    384,
+    386,
+    "西燕"
+   ]
+  ],
+  "西燕_386": [
+   [
+    386,
+    394,
+    "西燕"
+   ]
+  ],
+  "后仇池": [
+   [
+    385,
+    421,
+    "后仇池"
+   ]
+  ],
+  "西秦": [
+   [
+    385,
+    421,
+    "西秦"
+   ]
+  ],
+  "北魏": [
+   [
+    386,
+    397,
+    "北魏"
+   ]
+  ],
+  "北魏_397": [
+   [
+    397,
+    421,
+    "北魏"
+   ]
+  ],
+  "后凉": [
+   [
+    386,
+    397,
+    "后凉"
+   ]
+  ],
+  "后凉_397": [
+   [
+    397,
+    400,
+    "后凉"
+   ]
+  ],
+  "后凉_400": [
+   [
+    400,
+    403,
+    "后凉"
+   ]
+  ],
+  "翟魏": [
+   [
+    388,
+    392,
+    "翟魏"
+   ]
+  ],
+  "北凉": [
+   [
+    397,
+    411,
+    "北凉"
+   ]
+  ],
+  "北凉_411": [
+   [
+    411,
+    421,
+    "北凉"
+   ]
+  ],
+  "南凉": [
+   [
+    397,
+    414,
+    "南凉"
+   ]
+  ],
+  "南燕": [
+   [
+    398,
+    410,
+    "南燕"
+   ]
+  ],
+  "西凉": [
+   [
+    400,
+    405,
+    "西凉"
+   ]
+  ],
+  "西凉_405": [
+   [
+    405,
+    421,
+    "西凉"
+   ]
+  ],
+  "柔然": [
+   [
+    402,
+    421,
+    "柔然"
+   ]
+  ],
+  "桓楚": [
+   [
+    403,
+    404,
+    "桓楚"
+   ]
+  ],
+  "谯蜀": [
+   [
+    405,
+    413,
+    "谯蜀"
+   ]
+  ],
+  "北燕": [
+   [
+    407,
+    410,
+    "北燕"
+   ]
+  ],
+  "北燕_410": [
+   [
+    410,
+    421,
+    "北燕"
+   ]
+  ],
+  "夏": [
+   [
+    407,
+    418,
+    "夏"
+   ]
+  ],
+  "夏_418": [
+   [
+    418,
+    421,
+    "夏"
+   ]
+  ],
+  "于阗国": [
+   [
+    220,
+    421,
+    "于阗国"
+   ]
+  ]
+ },
+ "lanes": [
+  [
+   [
+    220,
+    265,
+    "魏",
+    "魏 220-265"
+   ],
+   [
+    265,
+    317,
+    "西晋",
+    "西晋 265-316"
+   ],
+   [
+    317,
+    420,
+    "东晋",
+    "东晋 317-420"
+   ],
+   [
+    420,
+    421,
+    "刘宋",
+    null
+   ]
+  ],
+  [
+   [
+    221,
+    263,
+    "蜀",
+    "蜀 221-263"
+   ],
+   [
+    384,
+    407,
+    "后燕",
+    "后燕 384-407"
+   ]
+  ],
+  [
+   [
+    229,
+    280,
+    "吴",
+    "吴 229-280"
+   ],
+   [
+    304,
+    329,
+    "前赵",
+    "前赵 304-329"
+   ],
+   [
+    337,
+    370,
+    "前燕",
+    "前燕 337-370"
+   ],
+   [
+    384,
+    417,
+    "后秦",
+    "后秦 384-417"
+   ]
+  ],
+  [
+   [
+    351,
+    394,
+    "前秦",
+    "前秦 351-394"
+   ]
+  ],
+  [
+   [
+    386,
+    421,
+    "北魏",
+    "北魏 386-420"
+   ]
+  ],
+  [
+   [
+    319,
+    351,
+    "后赵",
+    "后赵 319-351"
+   ]
+  ]
+ ],
+ "colors": {
+  "东汉": [
+   207,
+   157,
+   116
+  ],
+  "魏": [
+   204,
+   134,
+   187
+  ],
+  "蜀": [
+   51,
+   141,
+   110
+  ],
+  "吴": [
+   140,
+   175,
+   255
+  ],
+  "西晋": [
+   207,
+   157,
+   116
+  ],
+  "东晋": [
+   140,
+   175,
+   255
+  ],
+  "刘宋": [
+   202,
+   105,
+   105
+  ],
+  "前赵": [
+   51,
+   141,
+   110
+  ],
+  "后赵": [
+   204,
+   134,
+   187
+  ],
+  "前秦": [
+   140,
+   188,
+   121
+  ],
+  "前燕": [
+   207,
+   157,
+   116
+  ],
+  "后燕": [
+   207,
+   157,
+   116
+  ],
+  "北燕": [
+   207,
+   157,
+   116
+  ],
+  "北魏": [
+   71,
+   187,
+   192
+  ],
+  "前凉": [
+   202,
+   105,
+   105
+  ],
+  "代国": [
+   25,
+   138,
+   178
+  ],
+  "成汉": [
+   140,
+   188,
+   121
+  ],
+  "前仇池": [
+   129,
+   127,
+   65
+  ],
+  "宕昌": [
+   25,
+   138,
+   178
+  ],
+  "吐谷浑": [
+   71,
+   187,
+   192
+  ],
+  "冉魏": [
+   140,
+   188,
+   121
+  ],
+  "段齐": [
+   71,
+   187,
+   192
+  ],
+  "西燕": [
+   202,
+   105,
+   105
+  ],
+  "后秦": [
+   204,
+   134,
+   187
+  ],
+  "后仇池": [
+   207,
+   157,
+   116
+  ],
+  "西秦": [
+   207,
+   157,
+   116
+  ],
+  "后凉": [
+   140,
+   175,
+   255
+  ],
+  "翟魏": [
+   71,
+   187,
+   192
+  ],
+  "北凉": [
+   129,
+   127,
+   65
+  ],
+  "南凉": [
+   140,
+   188,
+   121
+  ],
+  "南燕": [
+   25,
+   138,
+   178
+  ],
+  "西凉": [
+   202,
+   105,
+   105
+  ],
+  "柔然": [
+   207,
+   157,
+   116
+  ],
+  "桓楚": [
+   140,
+   188,
+   121
+  ],
+  "谯蜀": [
+   140,
+   188,
+   121
+  ],
+  "夏": [
+   140,
+   188,
+   121
+  ],
+  "于阗国": [
+   140,
+   175,
+   255
+  ]
+ },
+ "events": [
+  {
+   "year": 220,
+   "lines": [
+    "公元220年",
+    "曹丕建立魏"
+   ],
+   "highlight_states": [
+    "魏"
+   ]
+  },
+  {
+   "year": 221,
+   "lines": [
+    "公元221年",
+    "刘备建立蜀汉"
+   ],
+   "highlight_states": [
+    "蜀"
+   ]
+  },
+  {
+   "year": 229,
+   "lines": [
+    "公元229年",
+    "孙权建立东吴"
+   ],
+   "highlight_states": [
+    "吴"
+   ]
+  },
+  {
+   "year": 263,
+   "lines": [
+    "公元263年",
+    "魏灭蜀汉"
+   ],
+   "highlight_states": [
+    "魏",
+    "蜀"
+   ]
+  },
+  {
+   "year": 265,
+   "lines": [
+    "公元265年",
+    "司马炎建立西晋，魏亡"
+   ],
+   "highlight_states": [
+    "西晋",
+    "魏"
+   ]
+  },
+  {
+   "year": 280,
+   "lines": [
+    "公元280年",
+    "西晋灭吴，天下统一"
+   ],
+   "highlight_states": [
+    "西晋",
+    "吴"
+   ]
+  },
+  {
+   "year": 304,
+   "lines": [
+    "公元304年",
+    "刘渊建立前赵"
+   ],
+   "highlight_states": [
+    "前赵"
+   ]
+  },
+  {
+   "year": 311,
+   "lines": [
+    "公元311年",
+    "洛阳陷落，西晋危"
+   ],
+   "highlight_states": [
+    "前赵",
+    "西晋"
+   ]
+  },
+  {
+   "year": 316,
+   "lines": [
+    "公元316年",
+    "前赵灭西晋"
+   ],
+   "highlight_states": [
+    "前赵",
+    "西晋"
+   ]
+  },
+  {
+   "year": 317,
+   "lines": [
+    "公元317年",
+    "司马睿建立东晋"
+   ],
+   "highlight_states": [
+    "东晋"
+   ]
+  },
+  {
+   "year": 319,
+   "lines": [
+    "公元319年",
+    "石勒建立后赵"
+   ],
+   "highlight_states": [
+    "后赵"
+   ]
+  },
+  {
+   "year": 329,
+   "lines": [
+    "公元329年",
+    "后赵灭前赵"
+   ],
+   "highlight_states": [
+    "后赵",
+    "前赵"
+   ]
+  },
+  {
+   "year": 337,
+   "lines": [
+    "公元337年",
+    "慕容皝建立前燕"
+   ],
+   "highlight_states": [
+    "前燕"
+   ]
+  },
+  {
+   "year": 351,
+   "lines": [
+    "公元351年",
+    "苻健建立前秦，后赵灭亡"
+   ],
+   "highlight_states": [
+    "前秦",
+    "后赵"
+   ]
+  },
+  {
+   "year": 370,
+   "lines": [
+    "公元370年",
+    "前秦灭前燕"
+   ],
+   "highlight_states": [
+    "前秦",
+    "前燕"
+   ]
+  },
+  {
+   "year": 383,
+   "lines": [
+    "公元383年",
+    "淝水之战，东晋胜前秦"
+   ],
+   "highlight_states": [
+    "东晋",
+    "前秦"
+   ]
+  },
+  {
+   "year": 384,
+   "lines": [
+    "公元384年",
+    "慕容垂建立后燕、姚苌建立后秦"
+   ],
+   "highlight_states": [
+    "后燕",
+    "后秦"
+   ]
+  },
+  {
+   "year": 386,
+   "lines": [
+    "公元386年",
+    "拓跋珪建立北魏"
+   ],
+   "highlight_states": [
+    "北魏"
+   ]
+  },
+  {
+   "year": 394,
+   "lines": [
+    "公元394年",
+    "后秦灭前秦"
+   ],
+   "highlight_states": [
+    "后秦",
+    "前秦"
+   ]
+  },
+  {
+   "year": 407,
+   "lines": [
+    "公元407年",
+    "冯跋灭后燕"
+   ],
+   "highlight_states": [
+    "后燕",
+    "北燕"
+   ]
+  },
+  {
+   "year": 417,
+   "lines": [
+    "公元417年",
+    "东晋灭后秦"
+   ],
+   "highlight_states": [
+    "东晋",
+    "后秦"
+   ]
+  },
+  {
+   "year": 420,
+   "lines": [
+    "公元420年",
+    "刘裕建立刘宋，东晋亡"
+   ],
+   "highlight_states": [
+    "刘宋",
+    "东晋"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "start": 220,
+   "end": 221,
+   "event_year": 220,
+   "rulers": "魏"
+  },
+  {
+   "start": 221,
+   "end": 229,
+   "event_year": 221,
+   "rulers": "蜀"
+  },
+  {
+   "start": 229,
+   "end": 263,
+   "event_year": 229,
+   "rulers": "吴"
+  },
+  {
+   "start": 263,
+   "end": 265,
+   "event_year": 263,
+   "rulers": "魏"
+  },
+  {
+   "start": 265,
+   "end": 280,
+   "event_year": 265,
+   "rulers": "西晋"
+  },
+  {
+   "start": 280,
+   "end": 304,
+   "event_year": 280,
+   "rulers": "西晋"
+  },
+  {
+   "start": 304,
+   "end": 311,
+   "event_year": 304,
+   "rulers": "前赵"
+  },
+  {
+   "start": 311,
+   "end": 316,
+   "event_year": 311,
+   "rulers": "西晋"
+  },
+  {
+   "start": 316,
+   "end": 317,
+   "event_year": 316,
+   "rulers": "前赵"
+  },
+  {
+   "start": 317,
+   "end": 319,
+   "event_year": 317,
+   "rulers": "东晋"
+  },
+  {
+   "start": 319,
+   "end": 329,
+   "event_year": 319,
+   "rulers": "后赵"
+  },
+  {
+   "start": 329,
+   "end": 337,
+   "event_year": 329,
+   "rulers": "后赵"
+  },
+  {
+   "start": 337,
+   "end": 351,
+   "event_year": 337,
+   "rulers": "前燕"
+  },
+  {
+   "start": 351,
+   "end": 370,
+   "event_year": 351,
+   "rulers": "前秦"
+  },
+  {
+   "start": 370,
+   "end": 383,
+   "event_year": 370,
+   "rulers": "前秦"
+  },
+  {
+   "start": 383,
+   "end": 384,
+   "event_year": 383,
+   "rulers": "东晋"
+  },
+  {
+   "start": 384,
+   "end": 386,
+   "event_year": 384,
+   "rulers": "后燕"
+  },
+  {
+   "start": 386,
+   "end": 394,
+   "event_year": 386,
+   "rulers": "北魏"
+  },
+  {
+   "start": 394,
+   "end": 407,
+   "event_year": 394,
+   "rulers": "后秦"
+  },
+  {
+   "start": 407,
+   "end": 417,
+   "event_year": 407,
+   "rulers": "后燕"
+  },
+  {
+   "start": 417,
+   "end": 420,
+   "event_year": 417,
+   "rulers": "东晋"
+  }
+ ],
+ "segment_frames": 96,
+ "final_hold": {
+  "event_year": 420,
+  "frames": 96,
+  "rulers": "刘宋"
+ },
+ "polygon_alpha": 210,
+ "sliding_timeline": true,
+ "year_px": 10,
+ "triangle_x": 960,
+ "strip_pad": 100,
+ "axis_tick_step": 10,
+ "axis_label_step": 20,
+ "rulers_file": "trial_rulers.json",
+ "output": "trial_threekingdoms_v20.mp4",
+ "preview": "trial_threekingdoms_v20_preview.mp4",
+ "sample_frames": {
+  "start": 220,
+  "middle": 320,
+  "end": 420
+ },
+ "dynamic_timeline_stack": true,
+ "political_map_palette": false,
+ "border_maxfilter": 5,
+ "map_labels_v14": true,
+ "label_settings": {
+  "centre": "polylabel (largest inscribed circle of largest component)",
+  "in_state_tiers": [
+   84,
+   60,
+   42,
+   30,
+   24
+  ],
+  "in_state_width_cap": 0.75,
+  "in_state_height_cap": 0.55,
+  "leader_sizes": [
+   30,
+   24,
+   18
+  ],
+  "leader_gap_px": [
+   14,
+   30,
+   50
+  ],
+  "leader_line_width": 2,
+  "leader_order": "smallest first",
+  "leader_line_test": "must not cross another label's TEXT (placed boxes shrunk by 6px)",
+  "alt_centres": "grid-sampled fattest spots inside the same territory; relocation only, never to inflate size",
+  "anchor_rule": "a label must not cover another drawn state's anchor (label centre)"
+ },
+ "_rules_v14": {
+  "map_labels": "v14 only: labels at the territory centre (polylabel), size fitted inside the shape (<=75% bbox width, <=55% bbox height) and set by the polylabel centre (alt centres relocate only, never inflate size); a label must not cover another drawn state's anchor; leader lines for states too small to fit a label inside (smallest first, 8 directions x 3 rings gap 14/30/50, lines never cross another label's text or the fixed overlays), no overlaps. Everything else identical to v13: 22 events / 21 segments, equal heights, geographic stacking, per-piece labels, transparent ruler panel, fixed triangle x=960, 1yr=10px, DIM_ALPHA 180, v12 colour assignment; 304 前赵-above-西晋 stacking kept (central-dynasty override still undecided)."
+ },
+ "period_titles": [
+  {
+   "start": 220,
+   "title": "三国时期中国地图"
+  },
+  {
+   "start": 280,
+   "title": "西晋时期中国地图"
+  },
+  {
+   "start": 317,
+   "title": "东晋十六国时期中国地图"
+  },
+  {
+   "start": 420,
+   "title": "南北朝时期中国地图"
+  }
+ ],
+ "_rules_v17": {
+  "fix1_continuous_map": "v17 FIX 1 (RULES.md §8): territory control rebuilt from the audit-merged state_polygons.json (2026-11-29 13:40). 17 new split regions (every change year in (220,420] for the per-state regions): 前凉_324, 前赵_323, 成汉_314, 成汉_334, 吐谷浑_329, 前秦_371, 前秦_373, 前秦_376, 后燕_394, 后秦_405, 西燕_386, 后凉_397, 后凉_400, 北凉_411, 西凉_405, 北燕_410, 夏_418. Corrected bases land automatically (后秦 16.16, 前凉 50.16, 西燕 5.45, 桓楚 226.13). 北魏 397 (68.70) verified still in the merged file. 山东 fix kept (东晋 [410,420), 刘宋 [420,421)). One boundary correction: 前秦_383 starts at 383 (the data's change year), not 384 — v16's 384 was the only split not following 'change at Y -> active from Y'. Tiles (魏/蜀/吴/辽东） control unchanged. 西秦 409 skipped (identical to base, no-op). Engine crossfades ~12 frames (0.5 s) centred on each change year.",
+  "fix2_highlight": "v17 FIX 2 (RULES.md §7): engine-side only. The DIM_ALPHA dim layer is removed; the map now fills ONLY the highlighted state(s) (fully saturated, opaque) with a bright border, and leaves every other state unfilled (bare terrain, thin white border, dimmed small label). Events, highlight_states, colours, lanes unchanged."
+ },
+ "dim_fill_alpha": 150,
+ "base_brightness": 0.85,
+ "_rules_v18": {
+  "fix1_timeline_fonts": "v18 FIX 1 (RULES.md §3): band labels BOLD + dark outline (text_with_outline) in all three timeline precompute paths; the white playhead line is drawn in segments that skip band-label rects (recorded at precompute, strip coords for the sliding path, frame coords for the non-sliding path). Axis labels / ruler panel already outlined.",
+  "fix2_dimmed_colours": "v18 FIX 2 (RULES.md §7): v17 bare-terrain no-fill REVERTED. Non-highlighted states are filled with their own colours at dim_fill_alpha=150 (semi-transparent over the terrain); highlighted states stay opaque + bright border + big white label; non-highlighted labels stay dimmed small (v17). dim_fill_alpha was tried at 210 first (too subtle — big dimmed states still competed) and at 150 (highlighted pops at a glance, other colours still distinguishable). Terrain base darkened (base_brightness=0.85) so labels read clearly.",
+  "fix3_year_label": "v18 FIX 3 (RULES.md §1): the fixed current-year label moves from centre y=690 to bottom-right above the period title (TITLE_Y-12-44=689), bright gold #FFB300, 44px bold + dark outline, right-aligned to TX1. The leader-line avoidance zone for it moves to (1490,680,1912,740). Nothing at the centre any more."
+ },
+ "_rules_v19": {
+  "fix1_band_label_size": "v19 FIX 1 (RULES.md §3): v18 bold+outline and playhead-line breaks REVERTED. Band labels are now plain PURE WHITE text sized by the band piece's area via engine helper _band_label_font (fsize = min(h-4, 44), shrink by 1px until the text fits the piece width, floor 12px; fall back to the bare name, then skip). The white playhead line crosses the text as before. Timeline font sizes are bigger than v18's uniform 18px wherever the piece allows.",
+  "fix2_nonkey_name_only": "v19 FIX 2 (RULES.md §7/§8): non-key (map-only) states get NO fill colour on the map — bare terrain + thin white border + name only. Key states keep their colours (highlighted opaque, others dimmed at dim_fill_alpha=150 as in v18). Map labels in three tiers (engine _draw_map_labels_v14): highlighted largest (in-state 84/60/42/30/24, leader 30/24/18), key states medium (in-state 42/30, leader 24/18), non-key states smallest (in-state 24, leader 18). Non-highlighted labels stay dimmed grey.",
+  "kept_from_v18": "Terrain darkening base_brightness=0.85 and the current-year label at bottom-right (gold, above the period title) are kept from v18."
+ },
+ "_rules_v20": {
+  "fix1_band_label_cap_28": "v20 FIX (RULES.md §3): timeline band-label font cap lowered 44 -> 28px (engine helper _band_label_font: fsize = min(h-4, 28), shrink by 1px until the text fits the piece width, floor 12px; fall back to the bare name, then skip). Same area scaling, same pure-white no-outline text, same white playhead line crossing the text. Expected: 1-3 states alive ~28px, 4 states ~26px, 5 states (24px bands) ~20px — bigger than v18's 18px, smaller than v19's 36-44px.",
+  "kept_from_v19": "Everything else from v19 is kept: non-key states name-only (no fill), three-tier map labels, real alpha-composite dimming (dim_fill_alpha=150), terrain base_brightness=0.85, current-year label bottom-right gold above the period title, 22 events / 21 segments, period titles, colours, map-continuity mechanism."
+ }
+}
