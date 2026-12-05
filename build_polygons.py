@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build Shapely territory polygons for all 441 states from
+"""Build Shapely territory polygons for all states from
 dataset/territory_map.json + county/province GeoJSON.
 
 Outputs dataset/state_polygons.json:
-{"total": 441, "states": [{name, start, end, kind, geometry (GeoJSON or null),
+{"total": <number of states>, "states": [{name, start, end, kind, geometry (GeoJSON or null),
                            changes: [{year, geometry}], note}]}
 
 Rules (per the task):
@@ -32,7 +32,30 @@ Rules (per the task):
 - Duplicate county names (22 names; 6 actually referenced) are resolved
   from adcode hints in the state note: exact 6-digit adcode, "NN 开头"
   prefix, city name, or province name. The resolution method is logged.
+
+Layered replay (2026-12-05): geometries that cannot be rebuilt from
+territory_map.json units alone (hand edits merged into state_polygons.json
+over 2026-11-29..12-05: audit fixes, overlap fixes, the 2026-12-03 map
+bigfix batch, 12-04 group-A fixes, 12-05 leftover fixes) are replayed
+from dataset/territory_overlays.json by apply_overlays(), AFTER the
+tm-driven build and BEFORE writing the file. Layers apply in order
+L1 audit -> L2 overlap -> L3 bigfix -> L4 overrides (geometry patches
+taken verbatim from the current state_polygons.json); a later layer
+wins. Overlay keys are (name, start, end) for bases and
+(name, start, end, year) for changes; matching tries the exact key
+first, then falls back to a unique (name, start) match (alignment
+drift) with a log line, and skips ambiguous matches. Protected keys
+(whose tm writeback already reproduces the correct geometry, e.g.
+北魏 397/410/436 and 刘宋 423/443/451 changes) must NOT appear in
+L1-L3 and are skipped if present. See build_overlays.py, which
+generates dataset/territory_overlays.json with a per-key consistency
+gate (fix-file geometry must match the current polygons geometry
+within 0.1% area and 0.01 deg bounds, or the entry is excluded).
+CLI: --out PATH (default dataset/state_polygons.json),
+--overlays PATH (default dataset/territory_overlays.json),
+--no-overlays to skip the overlay step (fresh tm-only rebuild).
 """
+import argparse
 import json, os, re, sys
 
 from shapely.geometry import shape, mapping
@@ -176,7 +199,167 @@ def resolve_county(name, candidates, note, state_label, log):
     return (ad, g)
 
 
+def apply_overlays(out_states, overlays_path):
+    """Apply dataset/territory_overlays.json layers L1->L2->L3->L4 onto
+    out_states (in place). Returns a stats dict.
+
+    Each overlay entry: {name, start, end, year (null = base),
+    geometry (GeoJSON dict or null), source}. Matching: an explicit
+    target (target_start/target_end, resolved by build_overlays with
+    pairing discipline) wins first; then exact (name, start, end);
+    then a unique (name, end) match (start drift); then a unique
+    (name, start) match (end drift: the rebuilt end comes from
+    all_states while the overlay key may carry the current polygons
+    end); each fallback is logged, and ambiguous matches are skipped,
+    never guessed.
+    Base entries replace state geometry (even from null, e.g. a
+    kind=none state that carries geometry in the current polygons);
+    change entries replace the same-year change or append a new one.
+    Protected keys listed in the overlay file are skipped by scope:
+    scope "all" in every layer, "L1-L2" in L1/L2/L3, "L2" in L2 only
+    (their tm writeback already reproduces the correct geometry).
+    A provenance marker is appended to the state note per layer applied.
+    If the overlay file is absent, the step is skipped (fresh rebuild).
+    """
+    stats = {"applied": 0, "skipped_protected": 0, "unmatched": 0,
+             "fallback": 0, "per_layer": {}, "log": []}
+    if not overlays_path or not os.path.exists(overlays_path):
+        print(f"overlays: {overlays_path} not found; skipping overlay step "
+              f"(fresh tm-only rebuild)", flush=True)
+        return stats
+    with open(overlays_path, encoding="utf-8") as f:
+        ov = json.load(f)
+    prot_all = set()    # scope "all": skip in every layer (safety net)
+    prot_l1l3 = set()   # scope "all"/"L1-L2": skip in L1/L2/L3
+    prot_l2 = set()     # scope "all"/"L1-L2"/"L2": skip in L2
+    for p in ov.get("protected_keys", []):
+        k = (p["name"], p["start"], p["end"], p.get("year"))
+        scope = p.get("scope", "all")
+        if scope == "all":
+            prot_all.add(k)
+            prot_l1l3.add(k)
+            prot_l2.add(k)
+        elif scope == "L1-L2":
+            prot_l1l3.add(k)
+            prot_l2.add(k)
+        elif scope == "L2":
+            prot_l2.add(k)
+    by_exact = {(s["name"], s["start"], s["end"]): s for s in out_states}
+    from collections import defaultdict
+    by_ns = defaultdict(list)
+    by_ne = defaultdict(list)
+    for s in out_states:
+        by_ns[(s["name"], s["start"])].append(s)
+        by_ne[(s["name"], s["end"])].append(s)
+
+    def match(entry):
+        """Ordered matcher: explicit target key first (build_overlays
+        resolved the fresh counterpart with pairing discipline); then
+        exact (name,start,end); then unique (name,end) (start drift);
+        then unique (name,start) (end drift). Ambiguous fallbacks
+        return None (skip, do not guess)."""
+        ts, te = entry.get("target_start"), entry.get("target_end")
+        if ts is not None and te is not None:
+            k = (entry["name"], ts, te)
+            if k in by_exact:
+                return by_exact[k], "target"
+        key = (entry["name"], entry["start"], entry["end"])
+        if key in by_exact:
+            return by_exact[key], "exact"
+        cands = by_ne.get((entry["name"], entry["end"]), [])
+        if len(cands) == 1:
+            return cands[0], "fallback-end"
+        cands = by_ns.get((entry["name"], entry["start"]), [])
+        if len(cands) == 1:
+            return cands[0], "fallback-start"
+        return None, "unmatched"
+
+    for layer in ov.get("layers", []):
+        lname = layer.get("layer", "?")
+        n_app = n_skip = n_unm = 0
+        for entry in layer.get("entries", []):
+            vkey = (entry["name"], entry["start"], entry["end"],
+                    entry.get("year"))
+            if vkey in prot_all:
+                n_skip += 1
+                stats["log"].append(
+                    f"{lname} SKIP protected(all) {entry['name']} "
+                    f"{entry['start']} year={entry.get('year')}")
+                continue
+            if lname in ("L1", "L2", "L3") and vkey in prot_l1l3:
+                n_skip += 1
+                stats["log"].append(
+                    f"{lname} SKIP protected(L1-L2) {entry['name']} "
+                    f"{entry['start']} year={entry.get('year')}")
+                continue
+            if lname == "L2" and vkey in prot_l2:
+                n_skip += 1
+                stats["log"].append(
+                    f"{lname} SKIP protected(L2-only) {entry['name']} "
+                    f"{entry['start']} year={entry.get('year')}")
+                continue
+            state, how = match(entry)
+            if state is None:
+                n_unm += 1
+                stats["log"].append(
+                    f"{lname} UNMATCHED {entry['name']} {entry['start']}-"
+                    f"{entry['end']} year={entry.get('year')}")
+                continue
+            if how not in ("exact", "target"):
+                stats["fallback"] += 1
+                if how == "fallback-end":
+                    stats["log"].append(
+                        f"{lname} FALLBACK (name,end) {entry['name']} "
+                        f"{entry['start']}-{entry['end']} -> rebuilt "
+                        f"{state['start']}-{state['end']} (start drift)")
+                else:
+                    stats["log"].append(
+                        f"{lname} FALLBACK (name,start) {entry['name']} "
+                        f"{entry['start']} (overlay end {entry['end']} -> "
+                        f"rebuilt end {state['end']}; end drift)")
+            geom = entry.get("geometry")
+            year = entry.get("year")
+            if year is None:
+                state["geometry"] = geom
+                what = "base"
+            else:
+                hit = [c for c in state["changes"] if c["year"] == year]
+                if hit:
+                    hit[0]["geometry"] = geom
+                    what = f"change {year} (replace)"
+                else:
+                    state["changes"].append({"year": year, "geometry": geom})
+                    state["changes"].sort(key=lambda c: c["year"])
+                    what = f"change {year} (new)"
+            marker = f"【覆盖层 {lname}】{what}几何取自{entry.get('source', lname)}。"
+            if marker not in state.get("note", ""):
+                state["note"] = (state.get("note", "") + " " + marker).strip()
+            n_app += 1
+        stats["per_layer"][lname] = {"applied": n_app, "skipped_protected": n_skip,
+                                     "unmatched": n_unm}
+        stats["applied"] += n_app
+        stats["skipped_protected"] += n_skip
+        stats["unmatched"] += n_unm
+    print(f"overlays: applied {stats['applied']} entries, "
+          f"skipped_protected {stats['skipped_protected']}, "
+          f"unmatched {stats['unmatched']}, "
+          f"fallback_matches {stats['fallback']}", flush=True)
+    for line in stats["log"]:
+        print("  OVERLAY:", line, flush=True)
+    return stats
+
+
 def main():
+    ap = argparse.ArgumentParser(
+        description="Build state_polygons.json from territory_map.json + overlays")
+    ap.add_argument("--out", default=os.path.join(BASE, "dataset", "state_polygons.json"),
+                    help="output path (default: dataset/state_polygons.json)")
+    ap.add_argument("--overlays", default=os.path.join(BASE, "dataset", "territory_overlays.json"),
+                    help="overlay file path (default: dataset/territory_overlays.json)")
+    ap.add_argument("--no-overlays", action="store_true",
+                    help="skip the overlay step (fresh tm-only rebuild)")
+    args = ap.parse_args()
+
     counties = load_counties()
     provinces = _load_provinces()
     n_pinv = 0
@@ -201,7 +384,7 @@ def main():
     ends_q = defaultdict(deque)
     for s in all_states:
         ends_q[(s["name"], s["start"])].append(s["end"])
-    assert len(all_states) == len(tmap) == 441, (len(all_states), len(tmap))
+    assert len(all_states) == len(tmap), (len(all_states), len(tmap))
     assert sorted((s["name"], s["start"]) for s in all_states) == \
         sorted((s["name"], s["start"]) for s in tmap), "name/start multisets differ"
 
@@ -328,12 +511,26 @@ def main():
         })
 
     out_states.sort(key=lambda s: (s["start"], s["name"]))
+
+    # --- layered replay: geometries not derivable from tm units ---
+    overlay_stats = apply_overlays(
+        out_states, None if args.no_overlays else args.overlays)
+
     out = {"total": len(out_states), "states": out_states}
-    path = os.path.join(BASE, "dataset", "state_polygons.json")
+    path = args.out
+    # recount AFTER overlays (the n_geom/n_null/n_changes above are tm-only)
+    n_geom2 = sum(1 for s in out_states if s["geometry"] is not None)
+    n_changes2 = sum(len(s["changes"]) for s in out_states)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
-    print(f"wrote {path}: {len(out_states)} states, {n_geom} with geometry, "
-          f"{n_null} null, {n_changes} change geometries", flush=True)
+    print(f"wrote {path}: {len(out_states)} states, {n_geom2} with geometry, "
+          f"{len(out_states) - n_geom2} null, {n_changes2} change geometries "
+          f"(tm-only before overlays: {n_geom} geom / {n_null} null / "
+          f"{n_changes} changes)", flush=True)
+    print(f"overlay step: applied {overlay_stats['applied']}, "
+          f"skipped_protected {overlay_stats['skipped_protected']}, "
+          f"unmatched {overlay_stats['unmatched']}, "
+          f"fallback {overlay_stats['fallback']}", flush=True)
     print(f"missing unit names: {len(missing)}", flush=True)
     for m in missing:
         print("  MISSING:", m)
@@ -346,7 +543,7 @@ def main():
 
     # --- validation ---
     keys = [(s["name"], s["start"], s["end"]) for s in out_states]
-    assert len(set(keys)) == 441, "duplicate (name,start,end) keys!"
+    assert len(set(keys)) == len(out_states), "duplicate (name,start,end) keys!"
     bad = [s for s in out_states
            if s["geometry"] is not None and not shape(s["geometry"]).is_valid]
     empty = [s for s in out_states

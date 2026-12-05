@@ -51,17 +51,19 @@ Design notes (from the v10 style frame, user-approved 2026-11-28):
   blends). v19 (RULES.md §7): the map fills ONLY the highlighted
   state(s) fully saturated (opaque) + a bright border; every other
   KEY state gets its own colour DIMMED (dim_fill_alpha); NON-KEY
-  states get NO fill (bare terrain, name only). Map labels come in
+  states get a PALE fill (X5: own colour 50% toward white, alpha
+  140) and NO border.
+  Map labels come in
   three sizes: highlighted largest, key medium, non-key smallest.
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, math, os, subprocess, sys
 from collections import OrderedDict
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from territories import BUILDERS
+from territories import BUILDERS, LIGHT_ZONES
 from shapely.ops import unary_union
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -73,9 +75,189 @@ CLAT_TOP, CLAT_BOT = 55.0, 5.0
 CW, CH = 2670, 1500
 SCALE = W / CW
 
+# ---------- Taiwan 1895-1945 label suppression (user 2026-12-01) ----------
+# The island shows NO name at all in 1895-1945 (Japanese occupation):
+# suppress the occupier's state label (any name starting with 日本, so
+# the F-group rename to "日本（台湾）" stays suppressed) and 台湾民主国.
+# The island-name (geographic) labels added the same evening were
+# removed 2026-12-01 late per user: the map carries no place names
+# anywhere, so Taiwan gets no island-name label in any period.
+# State labels suppressed on the island in 1895-1945. Prefix match
+# (not the full merged name) so the F-group rename of
+# "日本（1895–1945）" -> "日本（台湾）" does not silently re-enable
+# the label; the year guard keeps it from touching any other era.
+TAIWAN_LABEL_SUPPRESS_PREFIXES = ("日本",)
+TAIWAN_LABEL_SUPPRESS_EXACT = ("台湾民主国",)
+TAIWAN_OCCUPATION = (1895, 1945)
+# 2026-12-03 (user): in 1895-1945 the occupation IS labelled — the
+# occupier's state is shown on the island as a two-line label,
+# "日本占领" + the full occupation span "1895–1945" (not the film's
+# 1895-1912 window). This replaces the 2026-12-01 late decision to
+# leave the island blank in this period. 台湾民主国 stays suppressed
+# (it is still in TAIWAN_LABEL_SUPPRESS_EXACT); other periods are
+# untouched — the label lines are only used while the state is alive
+# (1895-1945) and the year guard below still applies.
+TAIWAN_OCCUPATION_LABEL_STATE = "日本（台湾）"
+TAIWAN_OCCUPATION_LABEL_LINES = ("日本占领", "1895–1945")
+# 2026-12-04 (v3 verify-fix B group, TW2): in 1624-1662 Taiwan was a
+# Dutch colony — labelled "荷兰占据" + "1624–1662", in the same two-line
+# form and east-sea placement as the 1895-1945 occupation label above.
+# There is NO 荷兰 state in the data (the island is bare terrain in
+# these years), so the label is a SYNTHETIC candidate injected in
+# _draw_map_labels_v14, anchored on the island polygon recovered from
+# the 日本（台湾） control regions (see _taiwan_island_geom). This is a
+# NEW exception to the 2026-12-01 rule "no name on the island before
+# 1895" — the island itself stays unfilled (fill still undecided).
+TAIWAN_DUTCH = (1624, 1662)
+TAIWAN_DUTCH_LABEL_STATE = "荷兰"
+TAIWAN_DUTCH_LABEL_LINES = ("荷兰占据", "1624–1662")
+# 2026-12-04 (v3 verify-fix B group, TW1): the data name "明郑（东宁）"
+# is shown on the map as the short "明郑" (the full name is 6 chars at
+# 18px on two small patches; the short name is what the reports call it).
+MINGZHENG_DISPLAY = "明郑"
+
+
+def _is_taiwan_sea_label(state, year):
+    """True for the two Taiwan occupation labels that sit on the open
+    sea east of the island (not on the island, not on a coast fill):
+    日本（台湾） in 1895-1945 and the synthetic 荷兰 in 1624-1662."""
+    if year is None:
+        return False
+    y = int(year)
+    if state == TAIWAN_OCCUPATION_LABEL_STATE:
+        return TAIWAN_OCCUPATION[0] <= y <= TAIWAN_OCCUPATION[1]
+    if state == TAIWAN_DUTCH_LABEL_STATE:
+        return TAIWAN_DUTCH[0] <= y <= TAIWAN_DUTCH[1]
+    return False
+
+# Fixed exclusion zone for the ruler panel (see
+# _draw_map_labels_v14): a leader-line label must not sit under the
+# panel, which is drawn after the map. It is a worst-case box —
+# tall panels reach y~666 — not the panel actually drawn this
+# frame; the occupation label's east-sea pre-pass (2026-12-03)
+# exempts it only below the real panel bottom (see
+# _ruler_panel_bottom).
+RULER_PANEL_ZONE = (1360, 190, 1890, 690)
+# 2026-12-04 (v3 verify-fix B group, T1): 高句丽/夫余 sit under the
+# ruler-panel WORST-CASE zone (their whole territory is at y<450 in
+# the panel's x-range), so the generic placement rejects every
+# in-state and leader spot for them (probed 2026-12-04: removing the
+# zone places 夫余 in-state and 高句丽 on a leader line at 400; fill
+# fallback alone does not rescue them). The real panel drawn in those
+# segments starts well below y=190 (e.g. 后秦@394: top ~237), so for
+# these two states ONLY, the panel zone is the REAL panel box
+# (x 1360..1912 conservative, y = the segment's real top..bottom from
+# _ruler_panel_span) instead of the worst-case box — see _zones_for
+# in _draw_map_labels_v14. A label that would sit under the real
+# panel ink is still rejected; only the empty margin above/below the
+# real panel is freed.
+# 2026-12-04 (后金 label fix): 后金 joins the set — same failure
+# mode (its whole territory sits under the worst-case zone, so every
+# in-state/leader spot is rejected; probed MISSING at 1616/1620/
+# 1630). The 1616 segment has NO panel at all (rulers None), so
+# _zones_for drops the panel zone entirely for 后金 there and the
+# label can sit in-state; in segments WITH a panel the real box
+# still applies.
+PANEL_ZONE_REAL_BOX_STATES = frozenset({"高句丽", "夫余", "后金"})
+
+
+def _label_lines(state, year):
+    """Display lines for a state's map label. Normally just (state,).
+    In the occupation years the occupier's state is shown as the
+    two-line occupation label instead of its data name. 明郑（东宁）
+    is shown as the short "明郑" (TW1)."""
+    if state == "明郑（东宁）":
+        return (MINGZHENG_DISPLAY,)
+    if (state == TAIWAN_OCCUPATION_LABEL_STATE and year is not None
+            and TAIWAN_OCCUPATION[0] <= int(year)
+            <= TAIWAN_OCCUPATION[1]):
+        return TAIWAN_OCCUPATION_LABEL_LINES
+    if (state == TAIWAN_DUTCH_LABEL_STATE and year is not None
+            and TAIWAN_DUTCH[0] <= int(year) <= TAIWAN_DUTCH[1]):
+        return TAIWAN_DUTCH_LABEL_LINES
+    return (state,)
+
+
+# ---------- Ruler-panel header: 历代君主 vs 历代皇帝 ----------
+# 2026-12-04 (v3 verify-fix B group, N1/N2): "皇帝" begins in -221
+# (秦始皇称皇帝）. Before that rulers were 王/天子, so 夏/商/周 and the
+# pre-221 vassal kings take "历代君主"; 秦朝 onwards take "历代皇帝".
+# 汉 (-206..-202) is in the 君主 set too: 刘邦 was 汉王 then, emperor
+# only from -202 (西汉）. 西楚 likewise (项羽 was 西楚霸王）. Merged
+# panels (e.g. 东周六国国君（前770年）) keep their own panel_title and
+# are untouched by this rule. The set is by STATE NAME (not segment
+# year — draw_ruler_panel takes no year): no name in it is reused by
+# a later imperial state (秦国 vs 秦朝, 汉 vs 西汉/东汉, 齐国 vs no
+# later 齐, and so on), so the rule cannot leak into a later panel.
+MONARCH_TITLE_STATES = frozenset({
+    "三皇五帝",
+    "夏朝", "商朝", "西周", "东周",
+    "齐国", "楚国", "燕国", "韩国", "赵国", "魏国", "秦国", "晋国", "宋国",
+    "汉", "西楚",
+})
+
+
+def _panel_title_suffix(state):
+    """'历代君主' for pre-imperial monarch states, '历代皇帝' otherwise."""
+    return "历代君主" if state in MONARCH_TITLE_STATES else "历代皇帝"
+
+
+# 2026-12-05 (v3 leftover fix): states that claim their leader-line
+# spots FIRST among the pass-2 leftovers (see the leftovers sort in
+# _draw_map_labels_v14). Only the claim order changes; sizes, checks
+# and the no-overlap rule are untouched.
+LEADER_PRIORITY_STATES = frozenset({"邶国", "鄘国", "郳国"})
+
+
+def _allows_fill_fallback(state, year):
+    """States whose leader-line label may fall back to a
+    fill-blocked spot when no bare-terrain spot exists at any size
+    (v26, user 2026-12-01 for 东周国; extended 2026-12-03, user,
+    to the occupation label — Taiwan's strait is too narrow for
+    the two-line box, and the ruler-panel / title zones block the
+    sea to the east and south, so without this the label would
+    vanish for 1900/1910 while 1912 still shows it. The leader
+    line + dot still point at the island, so the label reads as
+    the island's, not the coast's.)"""
+    if state == "东周国":
+        return True
+    if (state == TAIWAN_OCCUPATION_LABEL_STATE and year is not None
+            and TAIWAN_OCCUPATION[0] <= int(year)
+            <= TAIWAN_OCCUPATION[1]):
+        return True
+    # 2026-12-04 (v3 verify-fix B group): 明郑（东宁） (TW1) and the
+    # synthetic 荷兰 label (TW2) — the same situation as 东周国 / the
+    # occupation label: a small island state ringed by a key state's
+    # fill and the panel/title zones, with no bare-terrain spot.
+    # (Probed 2026-12-04: fill fallback rescues 明郑 to a leader
+    # label at 1670; short name alone does not.)
+    if state == "明郑（东宁）":
+        return True
+    if (state == TAIWAN_DUTCH_LABEL_STATE and year is not None
+            and TAIWAN_DUTCH[0] <= int(year) <= TAIWAN_DUTCH[1]):
+        return True
+    # 2026-12-05 (v3 leftover fix): 邶国/鄘国/郳国 — tiny states
+    # ringed by neighbours' fills, so the strict leader search finds
+    # no bare-terrain spot: 邶国/鄘国 exist only -1046..-1040 (annexed
+    # by 卫 ~-1040) in a map crowded with Western-Zhou vassals;
+    # 郳国 (0.198/0.362 deg^2) is boxed in by 薛/滕/邾/鲁 in
+    # -800..-500 (it already gets a strict leader label from ~-400
+    # when neighbours die off; the fallback only fires when the
+    # strict search finds nothing, so those placements are untouched).
+    # Same rule as 东周国: name outside, leader line + dot to the
+    # territory (a state too small for its name gets its name outside
+    # joined by a leader line).
+    if state in ("邶国", "鄘国", "郳国"):
+        return True
+    return False
+
 # timeline geometry (from v10)
 TX0, TX1 = 60, 1860
-TY0, TY1 = 830, 950
+# 2026-11-30 (user 10:57): timeline moved down 30px (was 830/950)
+# after the second (gold) row of boundary years below the axis was
+# removed — the freed space goes to the map, and the axis/labels sit
+# lower in the frame.
+TY0, TY1 = 860, 980
 DEPTH = 16
 # v22 (RULES.md §3): the axis sits just below the bands (TY1+10), so
 # the ticks touch the band bottom exactly. The old TY1+DEPTH+28
@@ -89,18 +271,51 @@ TITLE_Y = 745  # v18: period title top; the current-year label sits
 # v17: no DIM_ALPHA any more (RULES.md §7 — the dim layer is
 # replaced by "highlighted = saturated fill + bright border,
 # everything else = bare terrain + thin border + dimmed small
-# label"). The constant is intentionally gone; see _render_map.
+# label"). v31 (user 2026-11-30): non-key (map-only) states get
+# NO border at all now — pale fill (X5) + name, bare terrain shows
+# through only where no state controls; the thin white border is
+# key states only. The constant is intentionally gone; see
+# _render_map.
+
+# X5 (2026-12-03, user): alpha for the map-only pale fill — each
+# map-only state's own config colour blended 50% toward white.
+# Tuning tried 2026-12-03 (40% white, alpha 170, the strongest end
+# of the authorised range): it helped saturated-colour states
+# (瓦剌, 清@1912) but made the default-tan states WORSE or equal
+# over tan terrain (匈奴 d=33->22, 后突厥 30->26, 晋系 59->52 vs
+# bare terrain) and broke the alpha ordering (170 > dim 150), so
+# the original 50%/140 is kept. The tan-on-tan invisibility is
+# NOT fixable by these two numbers — the shared default colour
+# [207,157,116] itself is terrain-coloured; see the X5 verdict in
+# the handover report (needs distinct colours for those states,
+# a config change, not an engine tweak).
+# NOTE: the config's dim_fill_alpha is 150 (not the code default
+# 210), so 140 sits just below the key states' dim alpha; the
+# hierarchy comes mainly from the 50% white blend.
+MAP_ONLY_ALPHA = 140
+
+
+def _font_path(name):
+    """Resolve a Noto CJK font file. NOTO_FONT_DIR (e.g. a project-local
+    fonts/ dir on macOS, where /usr/share/fonts is SIP-protected) wins
+    when set and the file exists there; otherwise the Linux path."""
+    d = os.environ.get("NOTO_FONT_DIR", "")
+    if d:
+        p = os.path.join(d, name)
+        if os.path.exists(p):
+            return p
+    return f"/usr/share/fonts/opentype/noto/{name}"
 
 
 def font(name, size):
     return ImageFont.truetype(
-        f"/usr/share/fonts/opentype/noto/NotoSansCJK-{name}.ttc",
+        _font_path(f"NotoSansCJK-{name}.ttc"),
         size, index=2)
 
 
 def serif_font(size):
     return ImageFont.truetype(
-        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc", size, index=2)
+        _font_path("NotoSerifCJK-Bold.ttc"), size, index=2)
 
 
 F_TITLE = font("Bold", 60)
@@ -157,7 +372,48 @@ POLITICAL_PALETTE = [
     (181, 74, 74),    # brick red (dark, hue 27)
     (74, 92, 181),    # deep blue (dark, hue 293)
     (199, 117, 199),  # mauve (hue 327)
+    # Eastern Zhou vassals (2026-11-30): 13 important states are
+    # alive at once (-770..-476), so the timeline needs a 13-clique
+    # of colours pairwise >= 25 dE00 — the muted 13 above cannot do
+    # that (their min pairwise is 6.6). These 13 vivid colours were
+    # hill-climbed (seed: hue wheel, Random(11)) to a 13-set whose
+    # MINIMUM pairwise CIEDE2000 is 25.4, so a 13-clique assignment
+    # exists; the engine's distance-aware search picks from the full
+    # 26-colour palette. Trade-off, recorded: they are brighter than
+    # the atlas-muted set (RULES.md §4), and white band labels on
+    # the palest one (225,213,70) are low-contrast — accepted because
+    # in the 13-band era the bands are ~9px tall and their labels
+    # are ~5px either way.
+    (183, 58, 41),    # vivid red-orange
+    (167, 128, 66),   # ochre gold
+    (225, 213, 70),   # pale yellow (lightest; see note above)
+    (80, 126, 0),     # dark lime
+    (0, 211, 61),     # bright green
+    (25, 107, 120),   # dark teal
+    (11, 173, 158),   # turquoise
+    (0, 191, 255),    # bright sky blue
+    (14, 117, 255),   # vivid blue
+    (57, 32, 197),    # deep violet (darkest)
+    (191, 171, 241),  # light lavender
+    (218, 26, 233),   # magenta
+    (255, 110, 140),  # pink
+    # 14th vivid colour (2026-11-30): the max simultaneously-alive
+    # set is FOURTEEN, not thirteen — 西周 (-1046..-771) overlaps
+    # all 13 of its vassals, so the clique is 西周 + 13 vassals and
+    # needs 14 mutually >= 25 colours. (109,99,116) is a muted
+    # mauve-grey, L*=43.4, min dE00 27.9 to the other 13 vivid
+    # colours (full 14-set min stays 25.4); chosen over the
+    # random-search best (21,2,0) — near-black, min 36.2 — because
+    # 西周 is the largest state on the map for 275 years and a
+    # near-black fill would read as a hole.
+    (109, 99, 116),   # muted mauve-grey (14th vivid)
 ]
+
+# Palette layout: indices 0..12 are the original muted atlas
+# colours; indices 13.. are the hill-climbed vivid set (min
+# pairwise CIEDE2000 25.4), used to seed the largest
+# simultaneously-alive clique in _apply_political_palette.
+VIVID_PALETTE_START = 13
 
 
 def _rgb_to_lab(rgb):
@@ -294,7 +550,38 @@ def _ink_box(d, text, f, cx, cy, tw=None, margin=4):
             cx + tw / 2 + margin, cy + ih / 2 + margin)
 
 
-def _band_label_font(d, text, w, h):
+def _two_line_pitch(size):
+    """Line-centre pitch for a two-line map label at font `size`:
+    one font size plus a small gap, so the two lines' ink does not
+    touch."""
+    return size + max(4, size // 4)
+
+
+def _label_box(d, lines, f, cx, cy, tw=None, margin=4):
+    """(tw, ink-box, ink-height) for a one- or two-line map label
+    centred at (cx, cy). Width from the widest line; for two lines
+    the box is the union of the two lines' ink boxes, the lines'
+    centres one pitch apart (line 0 above, line 1 below cy). The
+    ink height (box height minus the margins) is what the caps
+    check compares against the state's bbox height."""
+    if tw is None:
+        tw = max(d.textlength(t, font=f) for t in lines)
+    if len(lines) == 1:
+        box = _ink_box(d, lines[0], f, cx, cy, tw, margin)
+        # One line: the height is the font size, exactly as the old
+        # caps check used it — so one-line labels behave byte-for-byte
+        # as before. (The ink height is only needed for multi-line
+        # labels, where the height is the real two-line extent.)
+        return tw, box, f.size
+    pitch = _two_line_pitch(f.size)
+    b1 = _ink_box(d, lines[0], f, cx, cy - pitch / 2, tw, margin)
+    b2 = _ink_box(d, lines[1], f, cx, cy + pitch / 2, tw, margin)
+    box = (min(b1[0], b2[0]), min(b1[1], b2[1]),
+           max(b1[2], b2[2]), max(b1[3], b2[3]))
+    return tw, box, box[3] - box[1] - 2 * margin
+
+
+def _band_label_font(d, text, w, h, margin=8):
     """v20 (RULES.md §3): timeline band-label font sized by the band
     piece's AREA — the taller and wider the piece, the bigger the
     font; never so big it overflows the piece, never unreadably
@@ -302,17 +589,59 @@ def _band_label_font(d, text, w, h):
     the white playhead line crosses the text as before). Capped at
     28px: v19's 36-44px was too big, v18's uniform 18px too small.
     Returns (font, text_width), or (None, None) when even the
-    smallest readable size (12px) does not fit the piece."""
+    smallest readable size (12px) does not fit the piece. `margin`
+    is the horizontal clearance kept on each side of the text
+    (2026-12-02: the bare-name fallback retries narrow pieces with
+    margin=4 — 2 chars at 12px are ~24px, which fits a 30px piece
+    with 2px to spare on each side, but not with the usual 8px)."""
     fsize = min(h - 4, 28)
     f = label_font(fsize)
     tw = d.textlength(text, font=f)
-    while tw > w - 8 and fsize > 12:
+    while tw > w - margin and fsize > 12:
         fsize -= 1
         f = label_font(fsize)
         tw = d.textlength(text, font=f)
-    if tw > w - 8:
+    if tw > w - margin:
         return None, None
     return f, tw
+
+
+def _vertical_bare_geom(d, text, w, h):
+    """2026-12-02: geometry for a VERTICAL bare name (chars stacked
+    top-to-bottom) on a narrow band piece. A 30px-wide piece cannot
+    fit even the bare name horizontally at 12px (2 chars ~24px >
+    30-8), but stacked vertically the same name fits easily when
+    the piece is tall (2 chars at 18px = ~40px tall in a 120px
+    piece). Font up to 18px, never below 12px here (the caller
+    tries the tight horizontal path before going smaller).
+    Returns (font, stack_width, stack_height) or (None, None, None)
+    when the stack does not fit the piece."""
+    n = len(text)
+    if n == 0 or w <= 6 or h <= 8:
+        return None, None, None
+    # Try the largest font first; CJK ink height runs ~1px over the
+    # font size, so measure the real stack (ink heights + 2px gaps)
+    # at each size instead of assuming ink == font size.
+    fsize = min(18, w - 6)
+    while fsize >= 12:
+        f = label_font(fsize)
+        widths = [d.textlength(ch, font=f) for ch in text]
+        if max(widths) <= w - 4:
+            heights = []
+            for ch in text:
+                _l, top, _r, bottom = d.textbbox((0, 0), ch, font=f)
+                heights.append(bottom - top)
+            slot = max(heights) + 1  # 1px gap between stacked chars
+            total_h = slot * n - 1
+            # 2026-12-02 evening: the stack may use the piece's full
+            # height (it is centred, ink heights are measured
+            # exactly). The old h-2 buffer cost 太平天国 its only
+            # possible name: a 12px 4-char stack is 59px in a 60px
+            # piece — 1px short of the buffer, but a perfect fit.
+            if total_h <= h:
+                return f, max(widths), total_h
+        fsize -= 1
+    return None, None, None
 
 
 def _full_label_y(pieces, x0, x1, fh, ly_default):
@@ -324,10 +653,14 @@ def _full_label_y(pieces, x0, x1, fh, ly_default):
     neighbouring pieces of the same state — but those pieces sit at
     different heights (the stack re-adjusts at each birth/death),
     so the centre piece's vertical centre is not always on the
-    band in the neighbouring interval. Returns the default y when
-    it already works, else the nearest valid y, else None when no y
-    keeps the label on the band (the caller falls back to the bare
-    name). Also None when the span runs past the band's ends."""
+    band in the neighbouring interval. 2026-12-02 (user): a band
+    name must be VERTICALLY CENTRED on its band — never pushed to
+    an edge to fit. So this returns ly_default (the centred y)
+    ONLY when it already keeps the label on the band; otherwise it
+    returns None (the caller shrinks the font and retries, and
+    falls back to a single bare name) — it never clamps the label
+    to the top/bottom edge of the band. Also None when the span
+    runs past the band's ends."""
     if not pieces:
         return None
     total_x0 = min(p[0] for p in pieces)
@@ -343,10 +676,8 @@ def _full_label_y(pieces, x0, x1, fh, ly_default):
         hi = py1 if hi is None else min(hi, py1)
     if lo is None or hi - lo < fh:
         return None
-    if ly_default < lo:
-        return lo
-    if ly_default + fh > hi:
-        return hi - fh
+    if ly_default < lo or ly_default + fh > hi:
+        return None
     return ly_default
 
 
@@ -409,10 +740,60 @@ def _draw_label_text(d, cx, cy, state, f, tw, dim=False):
     d.text((cx - tw / 2, y), state, font=f, fill=fill)
 
 
+def _draw_label_lines(d, cx, cy, lines, f, dim=False):
+    """A one- or two-line map label centred at (cx, cy): each line
+    drawn with _draw_label_text, the lines one pitch apart (line 0
+    above, line 1 below cy) — the same geometry _label_box measures,
+    so what is placed is what is drawn."""
+    if len(lines) == 1:
+        tw = d.textlength(lines[0], font=f)
+        _draw_label_text(d, cx, cy, lines[0], f, tw, dim=dim)
+        return
+    pitch = _two_line_pitch(f.size)
+    for i, ln in enumerate(lines):
+        tw = d.textlength(ln, font=f)
+        _draw_label_text(d, cx, cy - pitch / 2 + i * pitch,
+                         ln, f, tw, dim=dim)
+
+
 def proj(lon, lat):
     cx = (lon - CLON0) / (CLON1 - CLON0) * CW
     cy = (CLAT_TOP - lat) / (CLAT_TOP - CLAT_BOT) * CH
     return (cx * SCALE, cy * SCALE)
+
+
+def _event_text_zone(d, lines):
+    """v25: bounding box of the gold event text actually drawn this
+    frame (centred, F_EVENT, lines at y=58 and y=128), plus a 12px
+    margin. The old fixed zone (600,40,1320,200) had to fit the
+    LONGEST event text in the film, so for a short text (e.g. 1206
+    "成吉思汗建立大蒙古国", ~560px wide, ink ends near x=1240)
+    it blocked label spots the real text never covers — 大蒙古国's
+    polylabel label sat 57px inside the fixed zone although the ink
+    ends ~80px further left, and the state got no map label for its
+    whole segment. A dynamic zone frees those spots while still
+    protecting the real text (and it grows for genuinely long texts
+    such as 907, whose two foundings need ~950px)."""
+    x0, x1 = W, 0
+    for line in lines:
+        tw = d.textlength(line, font=F_EVENT)
+        x0 = min(x0, (W - tw) / 2)
+        x1 = max(x1, (W + tw) / 2)
+    # v25: the margin is 30px. A map label placed just clear of the
+    # text ink still reads as a continuation of the sentence when
+    # it sits on the same line and the event text ends with that
+    # state's name (1912 "…中华民国建立" + "中华民国" read as one
+    # phrase), so the zone needs a real visual gap — but a wider
+    # zone pushes the 1206 label off its territory entirely (the
+    # 60px experiment left 大蒙古国 with no label at all), so the
+    # margin stays at 30px. The zone is then INTERSECTED with the
+    # old fixed box (600,40,1320,200): the dynamic zone may only
+    # NARROW the fixed zone (freeing spots for short texts), never
+    # widen it — for a very long text such as 907 the dynamic box
+    # would otherwise reach x=1478 and block labels (渤海国) that
+    # the fixed zone, validated by v24, leaves alone.
+    m = 30
+    return (max(x0 - m, 600), 40, min(x1 + m, 1320), 200)
 
 
 def text_with_outline(d, x, y, s, f, fill=(255, 255, 255, 255),
@@ -432,12 +813,31 @@ class Engine:
         self.alpha = cfg.get("polygon_alpha", 150)
         # v3: sliding timeline (fixed triangle, strip slides). Disabled
         # by default; v2 configs without these keys are unaffected.
-        # Scale: 1 year = year_px pixels, fixed and linear across the
-        # whole 5000-year video (10 px/year).
+        # Scale (2026-12-02, user): CHUNKED dynamic — greedy chunks
+        # of consecutive segments (within-chunk span ratio <= 10;
+        # a chunk whose longest span is < 30y merges into the next),
+        # per-chunk scale = 300 / (longest span in chunk), segment
+        # width = clamp(span * scale, 30, 300). 16 chunks, total
+        # ~9408px. The scale is piecewise (px/year varies by chunk),
+        # NOT uniform — that is the direct result of the user's
+        # 30-300 segment-width rule; slide speed differs up to 10x
+        # between segments (4 s to slide 30px vs 300px). Ticks are
+        # at a per-chunk whole-year interval (smallest in
+        # {1,2,5,10,20,50,100,200,500,1000,2000} with spacing
+        # >= 80px), NOT at event years; the Dongzhou -770/-256
+        # vertical lines are markers only. Each segment still takes
+        # exactly 4 s (96 frames) to cross.
         self.sliding = cfg.get("sliding_timeline", False)
         self.year_px = cfg.get("year_px", 10)
         self.tri_x = cfg.get("triangle_x", 960)
         self.strip_pad = cfg.get("strip_pad", 100)
+        self.dynamic_scale = cfg.get("dynamic_timeline_scale", False)
+        self._seg_keys = None
+        self._seg_px = None
+        self._seg_x0 = None
+        self._strip_total_px = None
+        if self.dynamic_scale and cfg.get("segments"):
+            self._build_dynamic_scale(cfg)
         self._load_base()
         self._load_territories()
         self._precompute_masks()
@@ -479,11 +879,22 @@ class Engine:
         # (state, kind, text, lx, ly, tw, fsize, band_x0, band_x1,
         # cy_x) in strip coords; kind is full / bare /
         # bare-suppressed / nofull. For verification.
+        self._band_rects = []  # 2026-12-02: every timeline band
+        # piece (state, x0, x1, y0, y1) in strip coords, for the
+        # band-label audit (pieces with no label at all are not in
+        # _label_placements, so the rects are needed to find them).
+        self._timeline_gaps = []  # 2026-12-02: intervals with NO
+        # important state alive (y0, y1, x0, x1) in strip coords —
+        # no band is drawn there, so the base map shows through.
         # v19 (RULES.md §5/§7): the KEY states — those in cfg['lanes',
         # i.e. on the timeline. Only key states get a map colour;
         # non-key states are name-only on the map.
         self.key_states = {s for lane in cfg.get("lanes", [])
                            for _, _, s, _ in lane}
+        # 2026-12-03: time-dependent key set (see _key_states_at).
+        # The 6 early vassals' bands start at -770, so before -770
+        # they are map-only even though they are in key_states.
+        self._key_at_cache = {}
         self._precompute_timeline()
         # ruler lists (v2): {state_key: {"state_name", "rulers": [...]}}.
         # Missing/empty data for a state renders as "无参考文献".
@@ -492,6 +903,25 @@ class Engine:
             with open(os.path.join(BASE, cfg["rulers_file"]),
                       encoding="utf-8") as f:
                 self.rulers = json.load(f).get("rulers", {})
+
+    def _key_states_at(self, year):
+        """States with a timeline band covering `year` (lane span,
+        half-open [start, end) like the control map). 2026-12-03:
+        the 6 early vassals (齐楚燕宋晋秦) have bands starting at
+        -770, so before -770 they are NOT key states — map-only
+        (name only, no fill, no border, smallest labels) — even
+        though they are in self.key_states (the full lane set,
+        kept for the palette pass). Cached by control-interval
+        start: a band starts/ends when its state starts/ends
+        controlling territory, and -770 is a control bound (东周
+        starts there), so the set is constant within an interval."""
+        istart = self._interval_start(year)
+        ks = self._key_at_cache.get(istart)
+        if ks is None:
+            ks = {seg[2] for lane in self.cfg.get("lanes", [])
+                  for seg in lane if seg[0] <= istart < seg[1]}
+            self._key_at_cache[istart] = ks
+        return ks
 
     # ---------- one-time precomputation ----------
     def _load_base(self):
@@ -509,6 +939,27 @@ class Engine:
     def _load_territories(self):
         builder = BUILDERS[self.cfg["territory_builder"]]
         self.territories = builder()
+        # v25 performance fix: simplify every territory ONCE at
+        # load time (0.02 deg ~ 0.4 px at 1920 px wide, visually
+        # negligible). County-level polygons carry thousands of
+        # vertices; the difference/union in _visible_state_data and
+        # the mask rasterisation are pathologically slow on full
+        # resolution for dense intervals (137 states at -770: the
+        # single visible-data call never finished in 15+ min and
+        # OOMed the box). Simplifying at load means there is only
+        # ONE copy of each geometry (no duplicate simplified cache)
+        # and every downstream operation works on the light copy.
+        # A region that simplifies to nothing keeps its original.
+        for k in list(self.territories.keys()):
+            g = self.territories[k]
+            if g is None or g.is_empty:
+                continue
+            try:
+                gs = g.simplify(0.02, preserve_topology=True)
+            except Exception:
+                continue
+            if gs is not None and not gs.is_empty:
+                self.territories[k] = gs
         for k, g in self.territories.items():
             print(f"  territory {k}: area {g.area:.1f} deg^2")
 
@@ -600,19 +1051,48 @@ class Engine:
         """White outline of one PIL 'L' mask (dilated minus mask).
         v22: used for a state's VISIBLE mask (after topmost-wins
         clipping), where the cached _border_layer (full union) would
-        draw a border on a neighbour's fill."""
+        draw a border on a neighbour's fill.
+        v33 (2026-11-30): sliver gate. The -300 central plain is a
+        white block, not a fill problem (the fill layer alone has
+        ZERO pure-white pixels there): the -300 state geometries
+        are shattered into hundreds of slivers a few px wide
+        (e.g. Wei 1353 parts, Zhao 744, Qin 824, Chu 746, with
+        pairwise overlaps up to 12.7 deg^2), so the visible mask of
+        each state is thin ribbons, and the ~2px thin / ~4px bright
+        white border around every ribbon swallows the fills and
+        spills onto bare terrain (highlighted Zhao/Wei/Han bright
+        borders alone are ~19.5k px in the x950-1350/y250-550 box).
+        A border is only drawn where the mask is thicker than the
+        border itself: erode the mask by the border radius r, then
+        dilate the surviving core back out by 2r; band pixels
+        outside that zone belong to fragments with no core (thinner
+        than the border) and are dropped. Compact territories keep
+        their full outline (a big disk's band lies inside its
+        core zone); thin slivers keep their fill and lose only the
+        white halo. PIL filters only, no new dependency; this is
+        the single choke point for both the union path
+        (_border_layer) and the visible-mask path (_state_border)."""
         # v7: thin crisp borders (MaxFilter(5) ~ 2px) for the
         # political-map restyle; default 9 (~4px) for older configs.
         if bright:
-            dil = mask.filter(ImageFilter.MaxFilter(9))
+            size = 9
             white = Image.new("RGBA", (W, H), (255, 255, 255, 255))
         else:
-            dil = mask.filter(ImageFilter.MaxFilter(
-                self.cfg.get("border_maxfilter", 9)))
+            size = self.cfg.get("border_maxfilter", 9)
             white = Image.new("RGBA", (W, H), (255, 255, 255, 235))
+        dil = mask.filter(ImageFilter.MaxFilter(size))
         bp = (np.asarray(dil, dtype=np.int16)
               - np.asarray(mask, dtype=np.int16))
         band = Image.fromarray(np.clip(bp, 0, 255).astype(np.uint8))
+        # v33 sliver gate (see docstring): keep a band pixel only
+        # if it lies within 2r of an eroded core pixel, i.e. its
+        # fragment survives erosion by the border radius r.
+        r = (size - 1) // 2
+        if r > 0:
+            core = mask.filter(ImageFilter.MinFilter(size))
+            zone = core.filter(ImageFilter.MaxFilter(2 * size - 1))
+            band = Image.fromarray(np.minimum(
+                np.asarray(band), np.asarray(zone)).astype(np.uint8))
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         layer.paste(white, (0, 0), band)
         return layer
@@ -650,19 +1130,23 @@ class Engine:
         states whose visible territory differs from their full
         territory.
 
-        Full-video performance: the covering candidates come from
-        the precomputed overlap pairs (see _precompute_region_pairs),
-        not from a fresh O(regions^2) scan per map interval — the
-        old scan was ~100x too slow at ~800 regions. Pixel masks
-        are built only where they are actually read: clipped states
-        (borders) and key states (key_fill + the leader-line check).
-        A non-key, unclipped state's mask is never needed — its fill
-        is not in key_fill (it has no fill), so the leader-line
-        check against key_fill is already correct without it."""
+        2026-12-03 (map-only states never clip): only KEY states
+        take part in this clipping — a map-only state has no fill,
+        so letting it subtract from a key state's visible geometry
+        only punches a bare hole (e.g. the 1911 warlords holing
+        Qing's fill in Guangxi/Guizhou, user 2026-12-03 Q2), while
+        a key state subtracting from a map-only state would empty
+        the map-only state's label anchor. So a region is subtracted
+        only when BOTH states are key at `year`; a map-only state's
+        name is drawn on top of the sovereign's fill instead.
+        (Time-dependent key set: a state is key only while its band
+        covers `year` — the 6 early vassals are map-only before
+        -770.)"""
         _near, over = self._precompute_region_pairs()
         vis_geoms = {}
         vis_masks = {}
         clipped = set()
+        _key_at = self._key_states_at(year)
         for state, regions in by_state.items():
             g_parts = []
             subs_by_region = {}
@@ -672,15 +1156,24 @@ class Engine:
                     continue
                 # Later regions (different state) intersecting this
                 # one — from the precomputed pairs, not a rescan.
+                # Only key-vs-key overlaps clip: a map-only state
+                # has no fill to show, so it must neither hole a
+                # key state's fill nor lose its own label anchor.
                 subs = []
-                for r2 in over.get(r, ()):
-                    st2 = self.controller(r2, year)
-                    if st2 is None or st2 == state:
-                        continue
-                    subs.append(r2)
+                if state in _key_at:
+                    for r2 in over.get(r, ()):
+                        st2 = self.controller(r2, year)
+                        if st2 is None or st2 == state:
+                            continue
+                        if st2 not in _key_at:
+                            continue
+                        subs.append(r2)
                 if subs:
                     clipped.add(state)
                     subs_by_region[r] = subs
+                    # Territories are already simplified at load
+                    # (_load_territories, v25), so this difference
+                    # runs on the light copy.
                     vg = g.difference(unary_union(
                         [self.territories[r2] for r2 in subs]))
                 else:
@@ -689,7 +1182,10 @@ class Engine:
                     g_parts.append(vg)
             if g_parts:
                 vis_geoms[state] = unary_union(g_parts)
-            if state in self.key_states or state in clipped:
+            # _key_at is hoisted above the loop (same for every state
+            # at this year); a map-only state is never clipped now,
+            # so its mask is only built when it is key.
+            if state in _key_at or state in clipped:
                 m = None
                 for r in regions:
                     g = self.territories.get(r)
@@ -705,7 +1201,7 @@ class Engine:
                     vis_masks[state] = m
         key_fill = None
         for state, m in vis_masks.items():
-            if state in self.key_states:
+            if state in _key_at:
                 key_fill = m.copy() if key_fill is None else (key_fill | m)
         if key_fill is None:
             key_fill = np.zeros((H, W), dtype=bool)
@@ -853,7 +1349,8 @@ class Engine:
         # 代国 shared blue for 29 years, 后秦/北魏 for 31). The
         # timeline only shows the important states, so this edge
         # is added for them only; the max simultaneously-alive
-        # important set is 5, so it costs at most 5 colours.
+        # important set is 13 (Eastern Zhou vassals), so it costs
+        # at most 13 colours.
         conc_pairs = set()
         for i in range(len(imp_states)):
             for j in range(i + 1, len(imp_states)):
@@ -926,7 +1423,39 @@ class Engine:
         # distinct, not merely different.
         tl_pairs = sorted(conc_pairs | succ_pairs)
 
-        # Precomputed CIEDE2000 table over the 10 palette colours:
+        # v26c clique seed: the largest simultaneously-alive set must
+        # get mutually >= 25 colours, and the greedy + local search
+        # below cannot discover that coordination from scratch — it
+        # strands at 16.8 because fixing one worst pair needs several
+        # states to move together. So seed the largest clique with
+        # the vivid tail of the palette (a hill-climbed set whose
+        # minimum pairwise CIEDE2000 is 25.4, so ANY bijection works)
+        # and keep those colours fixed through the search and the
+        # annealing phase; the remaining states are coloured around
+        # them. The largest clique is found by sweeping the span
+        # boundaries (the alive set only changes at boundaries).
+        _bounds = sorted({y for s, e in imp_span.values()
+                          for y in (s, e)})
+        _clique, _clique_year = [], None
+        for _y in _bounds:
+            _alive = [st for st, (s, e) in imp_span.items()
+                      if s <= _y < e]
+            if len(_alive) > len(_clique):
+                _clique, _clique_year = _alive, _y
+        _vivid = list(range(VIVID_PALETTE_START, len(POLITICAL_PALETTE)))
+        fixed = {}
+        if len(_clique) > len(_vivid):
+            print(f"  WARNING: largest concurrent clique has "
+                  f"{len(_clique)} states but the vivid set has only "
+                  f"{len(_vivid)} colours — seeding the first "
+                  f"{len(_vivid)}")
+        for _st, _c in zip(sorted(_clique), _vivid):
+            fixed[_st] = _c
+        print(f"  clique seed: {len(fixed)} states alive at "
+              f"{_clique_year} get vivid colours")
+        _free_states = [s for s in imp_states if s not in fixed]
+
+        # Precomputed CIEDE2000 table over the palette colours:
         # the search's inner loop evaluates the timeline minimum
         # hundreds of thousands of times, and _de2000 is pure-Python
         # math — a table lookup keeps the full-video search fast
@@ -945,15 +1474,20 @@ class Engine:
 
         def phase1_search(order):
             """One greedy + local-search pass over the important states
-            in the given order. Returns (colour dict, timeline min)."""
-            col = {}
+            in the given order. Returns (colour dict, timeline min).
+            Clique-seeded states (fixed) are never moved."""
+            col = dict(fixed)
             for s in order:
+                if s in col:
+                    continue
                 c = pick_colour(s, col, imp_adj)
                 col[s] = c if c is not None else 0
             cur = tl_min_de2000(col)
             for _pass in range(30):
                 improved = False
                 for s in sorted(imp_states):
+                    if s in fixed:
+                        continue
                     for c in range(len(POLITICAL_PALETTE)):
                         if c == col[s] or not imp_can_use(s, c, col):
                             continue
@@ -968,6 +1502,8 @@ class Engine:
                 for i in range(len(imp_states)):
                     for j in range(i + 1, len(imp_states)):
                         a, b = imp_states[i], imp_states[j]
+                        if a in fixed or b in fixed:
+                            continue
                         if col[a] == col[b]:
                             continue
                         ca, cb = col[a], col[b]
@@ -985,9 +1521,8 @@ class Engine:
 
         # The search: important states, highest degree in the induced
         # subgraph first. A single greedy + local search can strand at
-        # a local optimum (first pass: 20.8 dE00; the achievable
-        # optimum for this trial is 25.0), so repeat with shuffled
-        # orders and keep the best timeline minimum.
+        # a local optimum, so repeat with shuffled orders and keep the
+        # best timeline minimum.
         import random as _random
         _rng = _random.Random(20261129)
         _base_order = sorted(imp_states,
@@ -999,6 +1534,88 @@ class Engine:
             _col, _d = phase1_search(_ord)
             if _d > cur + 1e-9:
                 color, cur = _col, _d
+        # v26c annealing phase (2026-11-30): with 13 simultaneously
+        # alive important states (Eastern Zhou vassals) the maximin
+        # objective above strands — single recolour/swap moves only
+        # accept strict improvements in the global minimum, so a
+        # worst pair that needs two states to move together never
+        # improves (full video: all 25 restarts strand at 16.8).
+        # This phase optimises a smooth penalty instead — the sum
+        # over timeline pairs of max(0, 25 - dE00)^2 — by simulated
+        # annealing, which gives gradient signal from every
+        # below-target pair and can cross plateaus. Deterministic
+        # seed; the best (lowest penalty, then highest min) snapshot
+        # is kept, then polished by greedy penalty descent.
+        import math as _math
+        _TARGET = 25.0
+        _pairs_by_state = {s: [] for s in imp_states}
+        for _a, _b in tl_pairs:
+            _pairs_by_state[_a].append(_b)
+            _pairs_by_state[_b].append(_a)
+
+        def _state_penalty(s, col):
+            return sum(max(0.0, _TARGET - _DE00[col[s]][col[o]]) ** 2
+                       for o in _pairs_by_state[s])
+
+        def _total_penalty(col):
+            return sum(max(0.0, _TARGET - _DE00[col[a]][col[b]]) ** 2
+                       for a, b in tl_pairs)
+
+        _best = dict(color)
+        _best_pen = _total_penalty(color)
+        _best_min = tl_min_de2000(color)
+        _cur_pen = _best_pen
+        _n_iter = 300000
+        _T0, _T1 = 3.0, 0.02
+        for _it in range(_n_iter):
+            _T = _T0 * (_T1 / _T0) ** (_it / _n_iter)
+            s = _free_states[_rng.randrange(len(_free_states))]
+            c = _rng.randrange(len(POLITICAL_PALETTE))
+            if c == color[s] or not imp_can_use(s, c, color):
+                continue
+            _old_c = color[s]
+            _old_p = _state_penalty(s, color)
+            color[s] = c
+            _new_p = _state_penalty(s, color)
+            _delta = _new_p - _old_p
+            if _delta <= 0 or _rng.random() < _math.exp(-_delta / _T):
+                _cur_pen += _delta
+                if _cur_pen < _best_pen - 1e-9:
+                    _best_pen = _cur_pen
+                    _best = dict(color)
+                    _best_min = tl_min_de2000(color)
+                elif abs(_cur_pen - _best_pen) < 1e-9:
+                    _m = tl_min_de2000(color)
+                    if _m > _best_min + 1e-9:
+                        _best = dict(color)
+                        _best_min = _m
+            else:
+                color[s] = _old_c
+        color = _best
+        _cur_pen = _best_pen
+        for _pass in range(50):
+            _improved = False
+            for s in sorted(imp_states):
+                if s in fixed:
+                    continue
+                for c in range(len(POLITICAL_PALETTE)):
+                    if c == color[s] or not imp_can_use(s, c, color):
+                        continue
+                    _old_c = color[s]
+                    _old_p = _state_penalty(s, color)
+                    color[s] = c
+                    _new_p = _state_penalty(s, color)
+                    if _new_p < _old_p - 1e-9:
+                        _cur_pen += _new_p - _old_p
+                        _improved = True
+                    else:
+                        color[s] = _old_c
+            if not _improved:
+                break
+        cur = tl_min_de2000(color)
+        print(f"  timeline colour annealing: penalty "
+              f"{_total_penalty(color):.2f} (target 25.0), "
+              f"min CIEDE2000 = {cur:.1f}")
         _cd = min((_DE00[color[a]][color[b]]
                    for a, b in self._conc_pairs
                    if a in color and b in color), default=1e9)
@@ -1111,15 +1728,343 @@ class Engine:
         self.timeline_layer = layer
 
     # ---------- v3 sliding timeline ----------
+    def _build_dynamic_scale(self, cfg):
+        """Per-segment pixel lengths for the dynamic timeline scale.
+        Two modes (config `dynamic_timeline_scale`):
+        - "chunked" (user 2026-12-02, REDESIGNED 2026-12-02 evening):
+          greedy chunks of consecutive segments — within-chunk span
+          ratio (max/min) <= 10, NO merge step. The per-chunk scale
+          is COMPUTED FROM the [min_px, max_px] = [30, 300]
+          constraints, never fixed first and patched afterwards: a
+          chunk with spans [smin..smax] allows any scale in
+          [min_px/smin, max_px/smax] (non-empty because ratio <= 10);
+          the first chunk takes max_px/smax and each later chunk
+          takes the previous chunk's scale clamped into its own
+          interval — the smallest possible scale jump, i.e. the
+          scale is continuous across chunks as far as the
+          constraints allow. Segment width = round(span * scale)
+          with NO clamping: every width lands in [30, 300]
+          NATURALLY (verified: 31 chunks, 11742px total, 0 widths
+          out of range, 0 tiny spans drawn >= 200px). The old
+          design (merge small chunks + clamp) stretched 28 segments
+          up to x36.7 — e.g. the 1y -207..-206 gap was drawn 30px
+          from a natural 1.4px, reading as ~21y — and is gone.
+          `self._scale_chunks` records (start_year, end_year, scale,
+          tick_interval_lv) per chunk for the axis ticks: lv is the
+          smallest in {1,2,5,10,20,50,100,200,500,1000,2000} with
+          lv * scale >= widest DRAWN axis label in the chunk + 8px
+          (iterated to a fixed point from the safe bound, the widest
+          label anywhere in the chunk; falls back to that bound when
+          no tick is drawn or the iteration oscillates), and
+          ticks are drawn at GLOBAL multiples of lv (see
+          _draw_axis_ticks_and_labels), so tick intervals are whole
+          years, uniform within a chunk, and globally consistent
+          across chunks (no per-chunk phase restart).
+        - True (v26, legacy): each segment gets clamp(span * base,
+          min_px, max_px); the final zero-span hold gets 0.
+        Cumulative offsets give the piecewise-linear year ->
+        strip-pixel mapping."""
+        import bisect
+        base = cfg.get("timeline_base_px_per_year", 10)
+        min_px = cfg.get("timeline_min_px", 150)
+        max_px = cfg.get("timeline_max_px", 480)
+        segs = cfg["segments"]
+        keys = [s["start"] for s in segs] + [segs[-1]["end"]]
+        mode = cfg.get("dynamic_timeline_scale")
+        px = [0] * len(segs)
+        self._scale_chunks = []
+        if mode == "chunked":
+            # positive-span segments only (zero-span hold gets 0)
+            items = [(i, s["end"] - s["start"])
+                     for i, s in enumerate(segs)
+                     if s["end"] - s["start"] > 0]
+            # greedy grouping by span ratio <= 10 — NO merge step
+            # (2026-12-02 evening, user: the merge broke the ratio
+            # and forced 28 segments to be clamped up to x36.7).
+            chunks = []
+            cur = [items[0]]
+            cur_min = cur_max = items[0][1]
+            for it in items[1:]:
+                sp = it[1]
+                nmin, nmax = min(cur_min, sp), max(cur_max, sp)
+                if nmax / nmin <= 10:
+                    cur.append(it); cur_min, cur_max = nmin, nmax
+                else:
+                    chunks.append(cur); cur = [it]; cur_min = cur_max = sp
+            chunks.append(cur)
+            # per-chunk scale FROM the [min_px, max_px] constraints:
+            # valid interval [min_px/smin, max_px/smax]; first chunk
+            # takes the top (max_px/smax), each later chunk takes the
+            # previous scale clamped into its interval (smallest
+            # possible jump). Widths are then round(span*scale) with
+            # NO clamping — every width is naturally in [30, 300].
+            # Tick interval lv per chunk: smallest ladder value with
+            # lv*scale >= widest axis label in the chunk + 8px.
+            TICK_SET = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)
+            _probe = ImageDraw.Draw(Image.new("RGBA", (8, 8),
+                                              (0, 0, 0, 0)))
+            prev_scale = None
+            for c in chunks:
+                smin = min(sp for _, sp in c)
+                smax = max(sp for _, sp in c)
+                lo = min_px / smin
+                hi = max_px / smax
+                if prev_scale is None:
+                    scale = hi
+                else:
+                    scale = min(max(prev_scale, lo), hi)
+                prev_scale = scale
+                y0 = segs[c[0][0]]["start"]
+                y1 = segs[c[-1][0]]["end"]
+                # Tick interval lv: the smallest ladder value whose
+                # spacing fits the labels ACTUALLY DRAWN, not the
+                # widest label anywhere in the chunk. The safe bound
+                # (widest label in the chunk) can be far too sparse
+                # when the chunk's drawn ticks are all shorter labels
+                # — e.g. -770..-286 at 0.82 px/y: the bound gives
+                # lv=500 (one tick, -500, in 484y) while the drawn
+                # ticks are all 6-char labels that fit lv=200
+                # (-600, -400). So iterate lv -> drawn labels ->
+                # widest drawn label -> lv to a fixed point: at the
+                # fixed point lv*scale >= widest drawn label + 8px.
+                # A chunk with no drawn ticks, or an oscillating
+                # lv, falls back to the safe bound (a small lv there
+                # would draw many wide labels that overlap).
+                maxw_all = max((_probe.textlength(_fmt_year_label(y),
+                                                 font=F_AXIS)
+                                for y in range(y0, y1 + 1) if y != 0),
+                               default=0)
+
+                def _lv_for(maxw):
+                    return next((t for t in TICK_SET
+                                 if t * scale >= maxw + 8),
+                                TICK_SET[-1])
+
+                lv0 = _lv_for(maxw_all)
+                lv = lv0
+                seen_lv = set()
+                for _ in range(5):
+                    if lv in seen_lv:
+                        lv = lv0
+                        break
+                    seen_lv.add(lv)
+                    first = -((-y0) // lv) * lv
+                    drawn = [y for y in range(first, y1 + 1, lv)
+                             if y != 0 and y not in (-770, -256)]
+                    if not drawn:
+                        lv = lv0
+                        break
+                    maxw_d = max(_probe.textlength(
+                        _fmt_year_label(y), font=F_AXIS)
+                        for y in drawn)
+                    lv_new = _lv_for(maxw_d)
+                    if lv_new == lv:
+                        break
+                    lv = lv_new
+                else:
+                    lv = lv0
+                self._scale_chunks.append((y0, y1, scale, lv))
+                for (idx, sp) in c:
+                    # round to int px: the strip image needs integer
+                    # dimensions (PIL). NO clamp — the scale was
+                    # chosen from the constraints, so round(sp*scale)
+                    # is in [min_px, max_px] by construction.
+                    px[idx] = int(round(sp * scale))
+        else:
+            # v26 legacy clamp (dynamic_timeline_scale is True)
+            for i, s in enumerate(segs):
+                span = s["end"] - s["start"]
+                if span <= 0:
+                    px[i] = 0
+                else:
+                    px[i] = max(20, min_px, min(max_px, span * base))
+        x0 = [0]
+        for p in px:
+            x0.append(x0[-1] + p)
+        self._seg_keys = keys
+        self._seg_px = px
+        self._seg_x0 = x0
+        self._strip_total_px = x0[-1]
+        self._bisect = bisect
+        print(f"  dynamic timeline scale ({mode}): {len(segs)} segments, "
+              f"total {x0[-1]}px "
+              f"({x0[-1]/1920:.1f} screens), "
+              f"min_px={min_px} max_px={max_px} base={base}")
+        if mode == "chunked":
+            print(f"  scale chunks: {len(self._scale_chunks)}")
+            for (y0, y1, sc, lv) in self._scale_chunks:
+                print(f"    {y0}..{y1}: scale {sc:.4f} px/y, "
+                      f"tick every {lv}y (global multiples) "
+                      f"= {lv*sc:.1f}px")
+
+    def _year_offset(self, year):
+        """Strip-pixel offset (px) of `year` from year0 under the
+        dynamic scale: piecewise linear, cumulative over segments.
+        Fractional years interpolate inside their segment."""
+        keys = self._seg_keys
+        px = self._seg_px
+        x0 = self._seg_x0
+        if year <= keys[0]:
+            span0 = keys[1] - keys[0] if len(keys) > 1 else 0
+            if span0 <= 0:
+                return 0.0
+            return (year - keys[0]) * (px[0] / span0)
+        if year >= keys[-1]:
+            return float(x0[-1])
+        i = self._bisect.bisect_right(keys, year) - 1
+        if i >= len(px):
+            i = len(px) - 1
+        if i < 0:
+            i = 0
+        span = keys[i + 1] - keys[i]
+        if span <= 0:
+            return float(x0[i])
+        return x0[i] + (year - keys[i]) * (px[i] / span)
+
     def strip_x(self, year):
         """Strip-local x of a year (strip image coordinates)."""
+        if getattr(self, "dynamic_scale", False) \
+                and self._seg_keys is not None:
+            return self.strip_pad + self._year_offset(year)
         return self.strip_pad + (year - self.year0) * self.year_px
 
     def strip_paste_x(self, year):
         """Frame x where the strip image's left edge goes, so that
         `year` sits exactly under the fixed triangle at tri_x."""
+        if getattr(self, "dynamic_scale", False) \
+                and self._seg_keys is not None:
+            return int(self.tri_x - self._year_offset(year)
+                       - self.strip_pad)
         return int(self.tri_x - (year - self.year0) * self.year_px
                    - self.strip_pad)
+
+    def _strip_width(self):
+        """Full strip image width (px), including both pads."""
+        if getattr(self, "dynamic_scale", False) \
+                and self._strip_total_px is not None:
+            return self.strip_pad * 2 + self._strip_total_px
+        return (self.strip_pad * 2
+                + (self.year1 + 1 - self.year0) * self.year_px)
+
+    def _draw_axis_ticks_and_labels(self, d, cfg):
+        """Axis line, ticks and year labels on the timeline strip.
+
+        2026-12-02 evening (user, redesigned scale): ticks are at a
+        per-chunk WHOLE-YEAR interval from the ladder
+        {1,2,5,10,20,50,100,200,500,1000,2000} — NOT at
+        event/segment-boundary years. Each scale chunk (see
+        _build_dynamic_scale) has its own interval lv, the smallest
+        ladder value whose spacing (lv * chunk scale) fits the
+        chunk's widest year label + 8px. Ticks are drawn at GLOBAL
+        multiples of lv (deduplicated across chunk boundaries), so
+        the tick grid is uniform within a chunk and globally
+        consistent — the old k-striding restarted the phase at each
+        chunk and produced off-ladder intervals (40y, 300y, 400y)
+        and phase-shifted ticks. Ticks are drawn at their TRUE year
+        positions (strip_x). The Dongzhou -770/-256 vertical lines
+        are markers ONLY — never ticks, never labels, and they do
+        not affect the scale. Year 0 has no tick/label (no year zero).
+        2026-11-30 (user 13:04): axis style follows the reference
+        screenshot (white short ticks, white sans year labels with
+        dark outline). Labels are white F_AXIS (28px) on the main row
+        at AXIS_Y + 42. A tick is drawn ONLY when its year label is
+        drawn (2026-12-02, user: an unlabeled tick is unreadable,
+        e.g. the -280 tick between -300 and -270 whose label the
+        guard skipped). Tick and label are always drawn together.
+        The occupied-guard remains only as a safety net at chunk
+        boundaries (a candidate overlapping a previously drawn label
+        is skipped with its tick, and the skip is printed).
+        Labels are NOT resized or reworded.
+        Legacy (dynamic_timeline_scale is True, no chunks): falls
+        back to division-point ticks (every segment boundary year).
+        """
+        d.line([(self.strip_x(self.year0), AXIS_Y),
+                (self.strip_x(self.year1 + 1), AXIS_Y)],
+               fill=(255, 255, 255, 220), width=4)
+        # 2026-11-30 (user): 东周's founding (-770) and fall (-256)
+        # are marked by a prominent vertical line on the timeline
+        # strip (the container dynasty has no band and no map label).
+        # The line spans the whole band area (TY0..AXIS_Y+10) so it
+        # is unmistakable; it is drawn on the strip, so it slides
+        # with the timeline and sits under the triangle during the
+        # -770 / -256 segments. White, 5px — same family as the
+        # axis/ticks (user 2026-11-30 13:04), prominence comes from
+        # the height and width, not a different colour. Markers ONLY:
+        # never a tick, never a label, no effect on the scale.
+        for _my in (-770, -256):
+            _mx = self.strip_x(_my)
+            d.line([(_mx, TY0), (_mx, AXIS_Y + 10)],
+                   fill=(255, 255, 255, 255), width=5)
+        # --- ticks + labels, all on the main row at AXIS_Y + 42,
+        # white F_AXIS (28px) with dark outline — reference-
+        # screenshot style. A tick is drawn ONLY when its year label
+        # is also drawn (2026-12-02, user: an unlabeled tick is
+        # unreadable, e.g. the -280 tick between -300 and -270).
+        # 2026-12-02 evening (user: ticks whole-year, uniform,
+        # globally consistent): each chunk's interval lv is a ladder
+        # value from _build_dynamic_scale (lv*scale >= widest label
+        # + 8px); ticks are drawn at GLOBAL multiples of lv,
+        # deduplicated across chunk boundaries, tick + label
+        # together. The occupied-guard is only a safety net for
+        # label collisions at chunk boundaries (different lv on each
+        # side); a skipped tick is printed. Labels are never
+        # resized or reworded.
+        occupied = []  # (left, right) intervals on the strip
+        chunks = getattr(self, "_scale_chunks", None) or []
+        if chunks:
+            seen = set()  # tick years already drawn (boundary dedup)
+            for (cy0, cy1, sc, lv) in chunks:
+                # first multiple of lv >= cy0 (ceiling division,
+                # works for negative years)
+                first = -((-cy0) // lv) * lv
+                y = first
+                while y <= cy1:
+                    if y != 0 and y not in (-770, -256) \
+                            and y not in seen:
+                        seen.add(y)
+                        tx = self.strip_x(y)
+                        tlabel = _fmt_year_label(y)
+                        ttw = d.textlength(tlabel, font=F_AXIS)
+                        left, right = tx - ttw / 2, tx + ttw / 2
+                        # 2026-12-02 (user): keep a tick unless its
+                        # label REALLY overlaps a drawn one. The old
+                        # 8px safety margin skipped ticks whose labels
+                        # merely sat close (e.g. -1000, 1.4px from
+                        # -1040, no overlap); a 1px margin keeps those
+                        # while still never drawing overlapping text.
+                        if any(left < r + 1 and right > l - 1
+                               for l, r in occupied):
+                            print(f"  axis tick guard skipped {y} "
+                                  f"(label collision at boundary)")
+                            y += lv
+                            continue
+                        d.line([(tx, AXIS_Y - 10), (tx, AXIS_Y + 10)],
+                               fill=(255, 255, 255, 220), width=4)
+                        text_with_outline(d, left, AXIS_Y + 42,
+                                          tlabel, F_AXIS)
+                        occupied.append((left, right))
+                    y += lv
+        else:
+            # legacy: division points (segment boundaries) only;
+            # tick drawn only when its label is drawn.
+            if cfg.get("segments"):
+                bkeys = [s["start"] for s in cfg["segments"]] \
+                    + [cfg["segments"][-1]["end"]]
+                for ty in sorted({b for b in bkeys if b != 0}):
+                    tx = self.strip_x(ty)
+                    tlabel = _fmt_year_label(ty)
+                    ttw = d.textlength(tlabel, font=F_AXIS)
+                    left, right = tx - ttw / 2, tx + ttw / 2
+                    # 2026-12-02 (user): 1px margin — skip only on a
+                    # real label overlap (see chunked branch above).
+                    if any(left < r + 1 and right > l - 1
+                           for l, r in occupied):
+                        continue
+                    d.line([(tx, AXIS_Y - 10), (tx, AXIS_Y + 10)],
+                           fill=(255, 255, 255, 220), width=4)
+                    text_with_outline(d, left, AXIS_Y + 42, tlabel,
+                                      F_AXIS)
+                    occupied.append((left, right))
 
     def _precompute_timeline_strip_dynamic(self):
         """v7 dynamic proportional stack, v8 ordering + labelling,
@@ -1166,8 +2111,20 @@ class Engine:
         # never changes and no band ever jumps over another.
         lat = {}
         for st, (s, e, _lab) in imp.items():
-            regs = [r for r in cfg["regions"]
-                    if self.controller(r, s) == st]
+            # 2026-12-02: a band whose DRAWN start is pulled earlier
+            # than its first controlled year (西楚/汉 drawn from
+            # -207, first control -206 — the gap-year merge) must
+            # still order by its real founding-year territory.
+            # Otherwise it falls back to latitude 0, drops to the
+            # bottom of the stack, and swaps with its neighbour
+            # (汉 would jump above 西楚）. Scan forward for the
+            # first year the state actually controls territory.
+            regs = []
+            for yy in range(s, e):
+                regs = [r for r in cfg["regions"]
+                        if self.controller(r, yy) == st]
+                if regs:
+                    break
             if regs:
                 lat[st] = unary_union(
                     [self.territories[r] for r in regs]).centroid.y
@@ -1182,8 +2139,7 @@ class Engine:
             crit.add(max(s, self.year0))
             crit.add(min(e, self.year1 + 1))
         bounds = sorted(c for c in crit if self.year0 <= c <= self.year1 + 1)
-        strip_w = (self.strip_pad * 2
-                   + (self.year1 + 1 - self.year0) * self.year_px)
+        strip_w = self._strip_width()
         layer = Image.new("RGBA", (strip_w, H), (0, 0, 0, 0))
         shadow = Image.new("RGBA", (strip_w, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(shadow)
@@ -1197,11 +2153,19 @@ class Engine:
         MIN_H = 14
         TOTAL_H = TY1 - TY0
         rects = []          # (state, x0, x1, y0, y1)
+        self._timeline_gaps = []
         for i in range(len(bounds) - 1):
             y0y, y1y = bounds[i], bounds[i + 1]
             alive = [(st, imp[st]) for st in imp
                      if imp[st][0] <= y0y < imp[st][1]]
+            x0 = self.strip_x(y0y)
+            x1 = self.strip_x(y1y)
             if not alive:
+                # 2026-12-02: no important state alive in this
+                # interval (e.g. -207..-206: 秦朝 fell -207, 西楚/汉
+                # founded -206) — no band is drawn and the base map
+                # shows through as a blank vertical strip.
+                self._timeline_gaps.append((y0y, y1y, x0, x1))
                 continue
             # v8: geographic order (north on top) — fixed per state,
             # so a band never jumps over another at an event.
@@ -1224,29 +2188,24 @@ class Engine:
             for k in order[:leftover]:
                 base[k] += 1
             y = TY0
-            x0 = self.strip_x(y0y)
-            x1 = self.strip_x(y1y)
             for idx, (st, _) in enumerate(alive):
                 h = base[idx]
                 y1b = y + h
                 rects.append((st, x0, x1, y, y1b))
                 y = y1b
+        self._band_rects = list(rects)
         for st, x0, x1, y0b, y1b in rects:
             d.rectangle([x0, y0b, x1, y1b], fill=self.colors[st] + (255,))
-        # v21 (RULES.md §3): the full label ("name + years") is
-        # centred on the state's WHOLE band — centre year
-        # cy = (s + e) / 2 — NOT on the widest piece (the v20 bug:
-        # 魏's label sat at year 246, its widest piece's centre,
-        # instead of 242.5, the whole band's centre; 前秦 was off
-        # by 12 years). It is drawn in the piece containing cy, at
-        # that piece's vertical centre, sized by that piece. The
-        # other pieces get just the bare name, centred on
-        # themselves; a bare name whose box would intersect the
-        # full label is skipped. A state whose full label does not
-        # fit its centre piece even at 12px, or cannot be kept on
-        # the band at any y, gets the bare name there instead (no
-        # full label) — the shrink-and-retry loop below drops the
-        # font 1px at a time before giving up.
+        # 2026-12-02 (user Q3, RULES.md §3): ONE name PER SEGMENT
+        # (between two event points) — full label (name + years)
+        # when it fits the piece, else the bare name, else nothing.
+        # Font size is set by the piece's area; every label is
+        # centred horizontally AND vertically in its own piece,
+        # and confined to it, so labels can never overlap or sit
+        # off-centre. (v21's whole-band-centred full label is
+        # gone: it failed whenever the centre year fell in a tiny
+        # piece — e.g. 前赵's 316.5 in the 30px 316-317 piece —
+        # even when neighbouring pieces fit the full label.)
         by_state = {}
         for st, x0, x1, y0b, y1b in rects:
             by_state.setdefault(st, []).append((x0, x1, y0b, y1b))
@@ -1254,105 +2213,92 @@ class Engine:
             if not lab or st not in by_state:
                 continue
             pieces = by_state[st]
-            cy = (s + e) / 2.0
-            cx = self.strip_x(cy)
-            centre = None
-            for p in pieces:
-                if p[0] <= cx < p[1]:
-                    centre = p
-                    break
-            if centre is None:
-                # cy on the band's very end (degenerate); use the
-                # last piece and centre on it.
-                centre = pieces[-1]
-                cx = (centre[0] + centre[1]) / 2.0
-            cx0, cx1, cy0, cy1 = centre
-            ch = cy1 - cy0
-            cw = cx1 - cx0
-            # Full label, sized by the centre piece (pure white, no
-            # outline). Shrink 1px at a time if no y keeps it on
-            # the band across its whole span; below 12px, bare name.
-            f, tw = _band_label_font(d, lab, cw, ch)
-            full_box = None
-            while f is not None:
-                lx = cx - tw / 2.0
-                # v22 (RULES.md §3): centre the VISIBLE ink on the
-                # centre piece's vertical centre, not the EM box.
-                ly = _ink_draw_y(d, lab, f, cy0 + ch / 2)
-                ly = _full_label_y(pieces, lx, lx + tw, f.size, ly)
-                if ly is not None:
-                    d.text((lx, ly), lab, font=f,
-                           fill=(255, 255, 255, 255))
-                    full_box = (lx, ly, lx + tw, ly + f.size)
-                    self._label_placements.append(
-                        (st, "full", lab, lx, ly, tw, f.size,
-                         self.strip_x(s), self.strip_x(e), cx))
-                    break
-                if f.size <= 12:
-                    break
-                f = label_font(f.size - 1)
-                tw = d.textlength(lab, font=f)
-            if full_box is None:
-                # The full label could not be centred on the whole
-                # band (too narrow a centre piece, or no y keeps it
-                # on the band): this state has no full label.
-                self._label_placements.append(
-                    (st, "nofull", lab, None, None, None, None,
-                     self.strip_x(s), self.strip_x(e), cx))
-            # Bare names on every piece that does not carry the full
-            # label; the centre piece gets one only when the full
-            # label did not fit there.
+            # 2026-12-02 (user Q3): ONE name PER SEGMENT (between
+            # two event points), replacing the "one name per band"
+            # rule. In every piece of this state's band: try the
+            # FULL label (name + years) first, centred in the
+            # piece; if it does not fit, try the bare name; if
+            # that does not fit either, write nothing in this
+            # piece. Font size is set by the piece's AREA via
+            # _band_label_font (bigger piece -> bigger font, capped
+            # at 28, never below 12), and every label is centred
+            # horizontally AND vertically in its own piece. Each
+            # label is confined to its piece rectangle, and piece
+            # rectangles are disjoint (same state: disjoint in x;
+            # different states in one segment: disjoint in y), so
+            # two labels can never overlap and no label can sit
+            # off-centre. This is why 前赵 now shows its years:
+            # its centre year (316.5) falls in the 1-year
+            # 316-317 piece (30px), so the old centre-piece-only
+            # full label never fit — but the 304-316 (150px) and
+            # 319-329 (300px) pieces fit "前赵 304-329" easily.
             for (x0, x1, y0b, y1b) in pieces:
-                if (x0, x1, y0b, y1b) == centre and full_box is not None:
-                    continue
                 h = y1b - y0b
                 w = x1 - x0
-                f2, tw2 = _band_label_font(d, st, w, h)
-                if f2 is None:
+                pcx = (x0 + x1) / 2.0
+                pcy = y0b + h / 2.0
+                # (1) full label (name + years), centred in piece
+                f, tw = _band_label_font(d, lab, w, h)
+                if f is not None:
+                    lx = pcx - tw / 2.0
+                    ly = _ink_draw_y(d, lab, f, pcy)
+                    d.text((lx, ly), lab, font=f,
+                           fill=(255, 255, 255, 255))
+                    self._label_placements.append(
+                        (st, "full", lab, lx, ly, tw, f.size,
+                         x0, x1, pcx))
                     continue
-                lx2 = (x0 + x1 - tw2) / 2
-                # v22 (RULES.md §3): centre the VISIBLE ink on the
-                # piece's vertical centre, not the EM box.
-                ly2 = _ink_draw_y(d, st, f2, y0b + h / 2)
-                # Skip a bare name that would collide with the full
-                # label (they can overlap when the full label spills
-                # past its centre piece).
-                if full_box is not None:
-                    bx0, by0, bx1, by1 = full_box
-                    if (lx2 < bx1 + 2 and bx0 - 2 < lx2 + tw2
-                            and ly2 < by1 + 2 and by0 - 2 < ly2 + f2.size):
-                        self._label_placements.append(
-                            (st, "bare-suppressed", st, lx2, ly2, tw2,
-                             f2.size, self.strip_x(s), self.strip_x(e),
-                             cx))
-                        continue
-                d.text((lx2, ly2), st, font=f2,
-                       fill=(255, 255, 255, 255))
+                # (2) horizontal bare name, centred in piece
+                f2, tw2 = _band_label_font(d, st, w, h)
+                if f2 is not None:
+                    lx2 = pcx - tw2 / 2.0
+                    ly2 = _ink_draw_y(d, st, f2, pcy)
+                    d.text((lx2, ly2), st, font=f2,
+                           fill=(255, 255, 255, 255))
+                    self._label_placements.append(
+                        (st, "bare", st, lx2, ly2, tw2, f2.size,
+                         x0, x1, pcx))
+                    continue
+                # (3) vertical bare name (chars stacked), centred
+                vf, vw, vh = _vertical_bare_geom(d, st, w, h)
+                if vf is not None:
+                    vtop = pcy - vh / 2.0
+                    vleft = pcx - vw / 2.0
+                    _hs = []
+                    for _ch in st:
+                        _l, _t, _r, _b = d.textbbox(
+                            (0, 0), _ch, font=vf)
+                        _hs.append(_b - _t)
+                    _slot = max(_hs) + 1  # 1px gap, as in geom
+                    for _i, _ch in enumerate(st):
+                        _cy = vtop + _i * _slot + _slot / 2.0
+                        _ly = _ink_draw_y(d, _ch, vf, _cy)
+                        _tw = d.textlength(_ch, font=vf)
+                        d.text((pcx - _tw / 2.0, _ly), _ch, font=vf,
+                               fill=(255, 255, 255, 255))
+                    self._label_placements.append(
+                        (st, "bare-vertical", st, vleft, vtop,
+                         vw, vf.size, x0, x1, pcx))
+                    continue
+                # (4) tight horizontal bare name, 4px margin
+                f2, tw2 = _band_label_font(d, st, w, h, margin=4)
+                if f2 is not None:
+                    lx2 = pcx - tw2 / 2.0
+                    ly2 = _ink_draw_y(d, st, f2, pcy)
+                    d.text((lx2, ly2), st, font=f2,
+                           fill=(255, 255, 255, 255))
+                    self._label_placements.append(
+                        (st, "bare-tight", st, lx2, ly2, tw2, f2.size,
+                         x0, x1, pcx))
+                    continue
+                # nothing fits in this piece: no name here
                 self._label_placements.append(
-                    (st, "bare", st, lx2, ly2, tw2, f2.size,
-                     self.strip_x(s), self.strip_x(e), cx))
-        # v22 (RULES.md §3): the dark (60,50,20) strip below the bands
-        # is REMOVED (the user asked for it to go); the axis (now
-        # TY1+10) sits just below the bands instead.
-        d.line([(self.strip_x(self.year0), AXIS_Y),
-                (self.strip_x(self.year1 + 1), AXIS_Y)],
-               fill=(255, 255, 255, 220), width=4)
-        step = cfg.get("axis_tick_step", 10)
-        label_step = cfg.get("axis_label_step", step)
-        y = self.year0
-        while y <= self.year1:
-            if y == 0:
-                # No year 0: the calendar runs -1 -> 1.
-                y += step
-                continue
-            x = self.strip_x(y)
-            d.line([(x, AXIS_Y - 10), (x, AXIS_Y + 10)],
-                   fill=(255, 255, 255, 220), width=4)
-            if (y - self.year0) % label_step == 0:
-                label = _fmt_year_label(y)
-                tw = d.textlength(label, font=F_AXIS)
-                text_with_outline(d, x - tw / 2, AXIS_Y + 42, label, F_AXIS)
-            y += step
+                    (st, "nolabel", st, None, None, None, None,
+                     x0, x1, pcx))
+        # Axis, ticks and labels: see _draw_axis_ticks_and_labels
+        # (2026-11-30: division points anchored on ticks, boundary
+        # years on the main label row; bottom gold row removed).
+        self._draw_axis_ticks_and_labels(d, cfg)
         self.timeline_strip = layer
         self.strip_w = strip_w
 
@@ -1369,8 +2315,7 @@ class Engine:
             return
         cfg = self.cfg
         lane_h = (TY1 - TY0) // len(cfg["lanes"])
-        strip_w = (self.strip_pad * 2
-                   + (self.year1 + 1 - self.year0) * self.year_px)
+        strip_w = self._strip_width()
         layer = Image.new("RGBA", (strip_w, H), (0, 0, 0, 0))
         shadow = Image.new("RGBA", (strip_w, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(shadow)
@@ -1421,34 +2366,10 @@ class Engine:
             # piece's vertical centre, not the EM box.
             ly = _ink_draw_y(d, label, f, y0 + lane_h / 2)
             d.text((lx, ly), label, font=f, fill=(255, 255, 255, 255))
-        # v22 (RULES.md §3): the dark (60,50,20) strip below the bands
-        # is REMOVED (the user asked for it to go); the axis (now
-        # TY1+10) sits just below the bands instead.
-        d.line([(self.strip_x(self.year0), AXIS_Y),
-                (self.strip_x(self.year1 + 1), AXIS_Y)],
-               fill=(255, 255, 255, 220), width=4)
-        step = cfg.get("axis_tick_step", 10)
-        # Axis year LABELS need a wider step than the tick marks: at
-        # 10 px/year, 10-year ticks are only 100px apart but a label
-        # ("公元220年") is ~126px wide, so step-10 labels overlap.
-        # Labels every `label_step` years (200px at step 20) stay clear.
-        # Full-video BCE labels ("公元前2600年") are wider still, so
-        # the full config uses a larger label_step (50).
-        label_step = cfg.get("axis_label_step", step)
-        y = self.year0
-        while y <= self.year1:
-            if y == 0:
-                # No year 0: the calendar runs -1 -> 1.
-                y += step
-                continue
-            x = self.strip_x(y)
-            d.line([(x, AXIS_Y - 10), (x, AXIS_Y + 10)],
-                   fill=(255, 255, 255, 220), width=4)
-            if (y - self.year0) % label_step == 0:
-                label = _fmt_year_label(y)
-                tw = d.textlength(label, font=F_AXIS)
-                text_with_outline(d, x - tw / 2, AXIS_Y + 42, label, F_AXIS)
-            y += step
+        # Axis, ticks and labels: see _draw_axis_ticks_and_labels
+        # (2026-11-30: division points anchored on ticks, boundary
+        # years on the main label row; bottom gold row removed).
+        self._draw_axis_ticks_and_labels(d, cfg)
         self.timeline_strip = layer
         self.strip_w = strip_w
 
@@ -1523,6 +2444,16 @@ class Engine:
             if state is None:
                 continue
             by_state.setdefault(state, []).append(region)
+        # 2026-11-30 (user): 东周 is a container dynasty — it is not
+        # drawn on the map at all (no fill — it is not a key state —
+        # no border, no label). Its founding (-770) and fall (-256)
+        # are marked only by vertical lines on the timeline strip,
+        # with the intro and its ruler table. Dropping it here removes
+        # it from borders, labels and the visibility computation in
+        # one place; the Luoyang counties it controlled show bare
+        # terrain in -770..-256 (西周 fills them before -771, 秦
+        # after -256).
+        by_state.pop("东周", None)
         vis = self._visible_state_data(istart, by_state)
         out = (by_state,) + vis
         self._vis_cache[key] = out
@@ -1530,7 +2461,7 @@ class Engine:
             self._vis_cache.popitem(last=False)
         return out
 
-    def _get_placed_labels(self, year, hl):
+    def _get_placed_labels(self, year, hl, event_lines=None):
         """v23: cached label draw commands for the control interval
         containing `year` and highlight set `hl` (see
         _draw_map_labels_v14, which now only PLACES labels and
@@ -1538,9 +2469,24 @@ class Engine:
         (polylabel + shapely fit checks per state); replaying the
         commands per frame is cheap, and — the point of the split —
         the commands always describe the CURRENT interval, so a
-        transition blend never shows a state's label twice."""
+        transition blend never shows a state's label twice.
+        v25: event_lines (the gold event text) is part of the cache
+        key, because the event-text exclusion zone is computed from
+        it — the same interval + highlight set with a different
+        event text must not reuse placements made under another
+        text's zone.
+        2026-12-04 (TW2): the synthetic 荷兰 label switches on at
+        1624 INSIDE control interval [1619, 1634) — the placement
+        cache key must also carry the Dutch-active flag, or the
+        pre-1624 placements (no label) would be reused for 1624-1633
+        and the label would never appear. (The occupation label needs
+        no such flag: 1895/1945 are control boundaries, so its
+        intervals already align.)"""
         istart = self._interval_start(year)
-        key = (istart, hl)
+        _dutch = (year is not None
+                  and TAIWAN_DUTCH[0] <= int(year) <= TAIWAN_DUTCH[1])
+        key = (istart, hl,
+               tuple(event_lines) if event_lines else None, _dutch)
         if key in self._label_place_cache:
             self._label_place_cache.move_to_end(key)
             return self._label_place_cache[key]
@@ -1550,7 +2496,8 @@ class Engine:
         # drawn onto this scratch image.
         d = ImageDraw.Draw(Image.new("RGBA", (W, H), (0, 0, 0, 0)))
         cmds = self._draw_map_labels_v14(
-            d, by_state, key, hl, (vis_geoms, vis_masks, key_fill))
+            d, by_state, key, hl, (vis_geoms, vis_masks, key_fill),
+            event_lines=event_lines, year=year)
         self._label_place_cache[key] = cmds
         while len(self._label_place_cache) > self._label_place_cache_max:
             self._label_place_cache.popitem(last=False)
@@ -1569,6 +2516,13 @@ class Engine:
                 ff = label_font(size)
                 tw = d.textlength(state, font=ff)
                 _draw_label_text(d, x, y, state, ff, tw, dim=dim)
+            elif cmd[0] == "text2":
+                # 2026-12-03 (user): the two-line occupation label
+                # for 日本（台湾） in 1895-1945 — ("text2", x, y,
+                # lines, size, dim), drawn line by line.
+                _, x, y, lines, size, dim = cmd
+                ff = label_font(size)
+                _draw_label_lines(d, x, y, lines, ff, dim=dim)
             elif cmd[0] == "line":
                 _, ex, ey, ax, ay, is_hl = cmd
                 if is_hl:
@@ -1601,9 +2555,14 @@ class Engine:
         border. Every OTHER KEY state is filled with its OWN colour
         at a DIMMED alpha (cfg dim_fill_alpha, 150 in v18/v19) — the
         whole key-state landscape stays visible, just clearly dimmer
-        than the highlighted state(s). NON-KEY states get NO fill at
-        all (bare terrain, thin white border, name only — colours are
-        not spent on them); they are labelled, not coloured.
+        than the highlighted state(s). NON-KEY states get a PALE
+        fill (X5, user 2026-12-03: their own colour 50% toward
+        white at MAP_ONLY_ALPHA 140) and NO border at all (v31,
+        user 2026-11-30: the dense white borders of dozens of
+        tiny states read as solid white patches, so their outlines
+        are dropped); light-zone members (X6) instead get a LIGHT
+        fill in their host's hue (host colour 40% toward white).
+        They are labelled as before (smallest size).
         Labels stay dimmed for non-highlighted states, in three
         sizes (highlighted largest, key medium, non-key smallest).
         highlight_states=None (legacy v1 sweep frames, no event)
@@ -1630,12 +2589,74 @@ class Engine:
         # terrain showing through.
         fill_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         fd = ImageDraw.Draw(fill_layer, "RGBA")
+        # 2026-12-03: time-dependent key set — the 6 early vassals
+        # are map-only (no fill) before their bands start at -770.
+        _key_at = self._key_states_at(year)
+        # X5+X6 (2026-12-03, user): fills for NON-KEY (map-only)
+        # states, drawn into the same fill_layer BEFORE the dark
+        # key fills below (regions do not overlap, so order within
+        # the layer does not matter — but pale-first/dark-last is
+        # the safe order). Two cases, exactly one fill per region:
+        #   X6 light zone: the region's controller is a member of a
+        #     LIGHT_ZONES host active this interval — fill with a
+        #     LIGHT version of the HOST's colour (host colour 40%
+        #     toward white, dim alpha), e.g. Western Zhou's 86
+        #     enfeoffed vassals, Ming's 乌斯藏/朵甘/奴儿干都司,
+        #     Tang's 安北都护府, Western Jin's 西域长史府. (This
+        #     replaces the old hard-coded Western Zhou special
+        #     case: -1046..-771, 40% toward white giving
+        #     (117,166,174) over the dark domain (25,107,120) —
+        #     the 60% blend (163,195,201) was too pale over the
+        #     yellowish terrain and read as bare ground.)
+        #   X5 map-only pale fill: every other map-only state gets
+        #     its OWN config colour blended 50% toward white, at
+        #     MAP_ONLY_ALPHA (140, below the key states' dim
+        #     alpha) — the landscape reads as occupied, yet clearly
+        #     subordinate to key states. NO border is added for
+        #     map-only states (v31: their white outlines merged
+        #     into solid white blocks in dense areas).
+        # Priority: light-zone fill wins over the pale fill — a
+        # light-zone member is never also drawn in its own pale
+        # colour. States with no config colour get no fill
+        # (label only, as before).
+        _istart = self._interval_start(year)
+        _light_fill = {}  # member -> light fill in its host's hue
+        for _host, _members in LIGHT_ZONES.items():
+            _hc = self.colors.get(_host)
+            if _hc is None:
+                continue
+            _hl = tuple(int(0.6 * c + 0.4 * 255) for c in _hc) + (dim_alpha,)
+            for _member, _s, _e in _members:
+                if _s <= _istart <= _e:
+                    _light_fill[_member] = _hl
+        for _region in self.cfg["regions"]:
+            _st = self.controller(_region, year)
+            if _st is None or _st in _key_at:
+                continue
+            if _region not in self.pixel_polys:
+                # No geometry for this region (e.g. 中华民国_1912:
+                # in the control map but with no polygon built) —
+                # nothing to fill; its label is still drawn below.
+                continue
+            if _st in _light_fill:
+                _fill = _light_fill[_st]
+            else:
+                _c = self.colors.get(_st)
+                if _c is None:
+                    continue
+                _fill = tuple(int(0.5 * c + 0.5 * 255) for c in _c) \
+                    + (MAP_ONLY_ALPHA,)
+            for _ext, _ints in self.pixel_polys[_region]:
+                fd.polygon(_ext, fill=_fill)
+                for _ring in _ints:
+                    fd.polygon(_ring, fill=(0, 0, 0, 0))
         for region in self.cfg["regions"]:
             state = self.controller(region, year)
-            if state is None or state not in self.key_states:
-                # v19: non-key states get NO fill — name only on the
-                # map (RULES.md §7); their territory stays bare
-                # terrain (borders + labels are drawn below).
+            if state is None or state not in _key_at:
+                # X5: non-key states are filled pale above (own colour
+                # 50% toward white, or their host's light colour if in
+                # a light zone) — "name only" is gone; borders stay
+                # key-only (v31) and are drawn below.
                 continue
             # v19: highlighted = opaque; every other KEY state = its
             # own colour at dim_fill_alpha (semi-transparent over
@@ -1665,8 +2686,15 @@ class Engine:
                 (vis_masks[state].astype(np.uint8)) * 255)
             return self._border_layer_from_mask(pil, bright)
 
+        # v31 (user 2026-11-30): borders are KEY states only.
+        # Map-only states get no white outline — in dense areas
+        # (e.g. the Spring and Autumn central plain) dozens of
+        # tiny states' white outlines merge into solid white
+        # blocks; dropping them leaves bare terrain + name only.
         if hl is None:
             for state, regions in by_state.items():
+                if state not in _key_at:
+                    continue
                 img = Image.alpha_composite(
                     img, _state_border(state, regions))
         else:
@@ -1674,10 +2702,14 @@ class Engine:
             # the bright border is never covered by a thin one
             for state, regions in by_state.items():
                 if state not in hl:
+                    if state not in _key_at:
+                        continue
                     img = Image.alpha_composite(
                         img, _state_border(state, regions))
             for state, regions in by_state.items():
                 if state in hl:
+                    if state not in _key_at:
+                        continue
                     img = Image.alpha_composite(
                         img, _state_border(state, regions, bright=True))
         if labels:
@@ -1742,8 +2774,28 @@ class Engine:
         is guaranteed inside the main body and maximally clear of
         the borders. Returns (lon, lat, radius_deg)."""
         from shapely.geometry import Point as _Pt
-        geoms = (list(union.geoms)
-                 if union.geom_type == "MultiPolygon" else [union])
+        # v25 fix: a None/empty/invalid union (a state with no drawable
+        # territory this year) must not crash the render. Fall back to
+        # the centroid so the caller still gets a point; _fits() will
+        # reject it if it is off-frame, and the state simply goes
+        # unlabelled for that year instead of killing the whole film.
+        if union is None or getattr(union, "is_empty", True):
+            return 0.0, 0.0, 0.0
+        try:
+            geoms = (list(union.geoms)
+                     if union.geom_type == "MultiPolygon" else [union])
+        except Exception:
+            return 0.0, 0.0, 0.0
+        geoms = [g for g in geoms
+                 if g is not None and not g.is_empty
+                 and getattr(g, "area", 0) > 0
+                 and getattr(g, "boundary", None) is not None]
+        if not geoms:
+            try:
+                c = union.centroid
+                return float(c.x), float(c.y), 0.0
+            except Exception:
+                return 0.0, 0.0, 0.0
         poly = max(geoms, key=lambda p: p.area)
         minx, miny, maxx, maxy = poly.bounds
         pt = poly.representative_point()
@@ -1761,7 +2813,7 @@ class Engine:
             cell /= 4.0
         return cx, cy, best_r
 
-    def _alt_centres(self, union, px, py, n=6):
+    def _alt_centres(self, union, px, py, n=10):
         """v14: alternative in-state label centres for a state whose
         polylabel centre is unusable — e.g. its label would cover a
         neighbouring small state's anchor (label centre), burying
@@ -1770,14 +2822,38 @@ class Engine:
         component, scored by inscribed radius (distance to the
         boundary) then by closeness to the polylabel centre; return
         up to n pixel coords, best first, excluding the polylabel
-        centre itself. Small bboxes return [] (no room to move)."""
+        centre itself. Small bboxes return [] (no room to move).
+        v25: n raised 6 -> 10 — a wide diagonal state (大蒙古国
+        @1206) can need a centre well south of the polylabel, past
+        the first six radius-ranked candidates, to clear the
+        event-text zone and still sit inside its own shape."""
         from shapely.geometry import Point as _Pt
-        geoms = (list(union.geoms)
-                 if union.geom_type == "MultiPolygon" else [union])
+        # v25 fix (same as _label_centre): a None/empty/invalid union
+        # must not crash the render; return no alternatives instead.
+        if union is None or getattr(union, "is_empty", True):
+            return []
+        try:
+            geoms = (list(union.geoms)
+                     if union.geom_type == "MultiPolygon" else [union])
+        except Exception:
+            return []
+        geoms = [g for g in geoms
+                 if g is not None and not g.is_empty
+                 and getattr(g, "area", 0) > 0
+                 and getattr(g, "boundary", None) is not None]
+        if not geoms:
+            return []
         poly = max(geoms, key=lambda p: p.area)
         minx, miny, maxx, maxy = poly.bounds
         bx0, by0 = proj(minx, maxy)
         bx1, by1 = proj(maxx, miny)
+        # (2026-12-02: a finer 25px grid + 60x40 gate was tried to
+        # rescue -770 key states that fail the shape check at their
+        # polylabel centre — it moved +6 in-state overall but made
+        # highlighted 晋国@-403 lose its leader label entirely (the
+        # new in-state labels occupy its leader spots), so it was
+        # reverted. The -770 key states fail caps, not shape, and
+        # no alt centre can fix a caps failure.)
         if bx1 - bx0 < 150 or by1 - by0 < 100:
             return []
         step = 50
@@ -1798,8 +2874,98 @@ class Engine:
         out.sort(reverse=True)
         return [(xx, yy) for _, _, xx, yy in out[:n]]
 
+    def _ruler_panel_span(self, year):
+        """(top y, bottom y) of the ruler panel actually drawn for
+        `year`'s segment, or None when that segment has no panel.
+        2026-12-03 (occupation label east-sea placement): the panel
+        exclusion zone is a worst-case box (bottom 690), but the
+        panel really drawn is much shorter — 清's 12-row panel ends
+        at y=521 — so a label below the real bottom sits on open sea,
+        not under any ink. The vertical extent is pure arithmetic
+        from the row count, using the same tiers as draw_ruler_panel
+        (head 36 + gap 14 + nrows * row_h; centred in PY0..PY1=200..
+        480 for n<=15, top-anchored at PY0 above that); it needs no
+        text measuring because row_h/content_h do not depend on the
+        fitted font size. Segment lookup mirrors
+        render_occupation_frames.seg_for: a segment starting at
+        `year` wins, else the containing one. Only the occupation
+        years 1895-1912 occur in this film, and their intervals
+        align with the segments (1895/1896/1911 in 1864-1912, 1912
+        in 1912-1912), so the placement cached on the control
+        interval stays correct.
+        2026-12-04 (T1): also the top — 高句丽/夫余 use the real
+        vertical span instead of the worst-case panel zone (see
+        PANEL_ZONE_REAL_BOX_STATES). The x-extent is NOT computed
+        here: callers use the conservative x 1360..1912."""
+        segs = self.cfg.get("segments") or []
+        seg = None
+        for s in segs:
+            if s["start"] == year:
+                seg = s
+                break
+        if seg is None:
+            for s in segs:
+                if s["start"] <= year <= s["end"]:
+                    seg = s
+                    break
+        if seg is None:
+            return None
+        rulers_state = seg.get("rulers")
+        if not rulers_state:
+            return None
+        entry = self.rulers.get(rulers_state)
+        rulers = entry.get("rulers", []) if entry else []
+        if not rulers:
+            # "无参考文献" is drawn centred in the nominal zone
+            # PY0..PY1; its ink never reaches the zone bottom.
+            return (200, 480)
+        rows = []
+        for r in rulers:
+            for p in str(r["reign"]).split(","):
+                rows.append(p.strip())
+        n = len(rows)
+        if n <= 4:
+            row_h, ncols = 52, 1
+        elif n <= 15:
+            row_h, ncols = 52, 2
+        else:
+            row_h, ncols = 36, 3 if n <= 30 else 4
+        nrows = (n + ncols - 1) // ncols
+        content_h = 36 + 14 + nrows * row_h
+        if n <= 15:
+            y_top = 200 + (480 - 200 - content_h) // 2
+        else:
+            y_top = 200
+        return (y_top, y_top + content_h)
+
+    def _ruler_panel_bottom(self, year):
+        """Bottom y (exclusive) of the ruler panel actually drawn for
+        `year`'s segment, or None when that segment has no panel.
+        Delegates to _ruler_panel_span (same arithmetic)."""
+        span = self._ruler_panel_span(year)
+        return span[1] if span is not None else None
+
+    def _taiwan_island_geom(self):
+        """Taiwan island polygon, recovered from the regions controlled
+        by 日本（台湾） at 1900 (its whole territory is the island +
+        澎湖）. Used ONLY as the anchor geometry for the synthetic
+        1624-1662 荷兰 label (TW2, 2026-12-04) — the island has no
+        controlling state in those years, so there is no other geometry
+        to anchor on. Cached: the regions never change."""
+        if not hasattr(self, "_taiwan_island_geom_cache"):
+            regs = [r for r in self.cfg["regions"]
+                    if self.controller(r, 1900)
+                    == TAIWAN_OCCUPATION_LABEL_STATE]
+            geoms = [self.territories[r] for r in regs
+                     if self.territories.get(r) is not None
+                     and not self.territories[r].is_empty]
+            self._taiwan_island_geom_cache = \
+                unary_union(geoms) if geoms else None
+        return self._taiwan_island_geom_cache
+
     def _draw_map_labels_v14(self, d, by_state, key, highlight_states=None,
-                             vis_data=None):
+                             vis_data=None, event_lines=None,
+                             year=None):
         """v14 map labels (user 2026-11-29): every state's name sits
         at the CENTRE of its territory (polylabel), at a size that
         fits INSIDE the shape (not just inside its bounding box,
@@ -1829,17 +2995,29 @@ class Engine:
         leader-line label instead, so its name is never smaller than
         a key state's), leader-line 42/30/24/18, bright white. KEY
         states that are not highlighted get MEDIUM labels (in-state
-        42/30, leader-line 24/18, dimmed grey). NON-KEY states get
-        the SMALLEST labels (in-state 24, leader-line 18, dimmed
-        grey) — name only on the map, no fill colour. Within each
-        tier, largest states first. Non-highlighted labels are dimmed
-        grey so a name cannot pull the eye away from the highlighted
-        state(s)."""
+        42/30/24/18, leader-line 24/18, BRIGHT WHITE — 2026-12-02
+        user Q2: a key state must stay readable on the map, so its
+        name is white like a highlighted state's, never dimmed
+        grey). NON-KEY states get the SMALLEST labels (in-state 24,
+        leader-line 18, dimmed grey) — name only on the map, no fill
+        colour. Within each tier, largest states first. Only
+        non-key labels are dimmed grey so a name cannot pull the
+        eye away from the highlighted state(s)."""
         from shapely.geometry import Point as _Pt
+        # Diagnostic (2026-12-02): count WHY _fits() rejects in-state
+        # placements, per interval — the audit reads this to find the
+        # dominant rejection reason. No behaviour change.
+        self._fit_rejects = {}
         # Fixed per-frame overlays the map is cached WITHOUT: a
         # leader-line label must not sit under one (it would be
         # covered when the frame is composited).
-        zones = [(1360, 190, 1890, 690),    # ruler panel (full-video:
+        # v25: the gold event-text zone is dynamic when the caller
+        # passes the event lines (see _event_text_zone) — the old
+        # fixed (600,40,1320,200) blocked labels for short texts.
+        # Without event_lines (legacy callers) keep the fixed zone.
+        _ev_zone = (_event_text_zone(d, event_lines)
+                    if event_lines else (600, 40, 1320, 200))
+        zones = [RULER_PANEL_ZONE,    # ruler panel (full-video:
                  # tall panels reach y~666; the old 490 cap already
                  # let the trial's 北魏 panel spill past it; the
                  # 3-column panels can start as far left as x~1381
@@ -1847,13 +3025,37 @@ class Engine:
                  # and a 4-column >30-row panel (20px, never
                  # smaller) would start ~1360, so the zone starts
                  # there; any wider future panel needs it re-derived)
-                 (600, 40, 1320, 200),      # gold event text
+                 _ev_zone,                   # gold event text
                  (1240, 730, 1912, 800),    # title
                  (1490, 680, 1912, 740)]    # current-year label
                  # (v18: bottom-right above the title)
+        # 2026-12-04 (T1): the real panel span for this year, cached
+        # once per placement call — _zones_for below needs it. None
+        # when this segment has no panel (then exempt states have no
+        # panel zone at all) or when year is None (legacy callers).
+        _panel_span = (self._ruler_panel_span(year)
+                       if year is not None else None)
+
+        def _zones_for(state):
+            """Exclusion zones for `state`. Normally the shared `zones`
+            (worst-case panel box). For PANEL_ZONE_REAL_BOX_STATES the
+            panel zone is the REAL panel box (x 1360..1912
+            conservative, y = this segment's real top..bottom) — see
+            the constant's comment. A label under the real panel ink
+            is still rejected."""
+            if state not in PANEL_ZONE_REAL_BOX_STATES:
+                return zones
+            if _panel_span is None:
+                return [z for z in zones if z != RULER_PANEL_ZONE]
+            _top, _bot = _panel_span
+            return [(1360, _top, 1912, _bot)
+                    if z == RULER_PANEL_ZONE else z for z in zones]
+
         vis_geoms, vis_masks, key_fill = (
             vis_data if vis_data is not None else (None, None, None))
         cands = []
+        suppressed = []  # 2026-12-01 evening (user): states whose
+        # label is suppressed on Taiwan in 1895-1945 (see below).
         has_vis = {}    # v23: does the state have any VISIBLE
         # territory (after topmost-wins clipping)? A state with none
         # is fully covered by a state drawn after it — it may still
@@ -1862,6 +3064,36 @@ class Engine:
         # fully covered by 清）. vis_geoms None = legacy path with
         # no visibility info: treat as visible.
         for state, regions in by_state.items():
+            # 2026-12-01 evening (user): in 1895-1945 NO name at all
+            # is shown on Taiwan — suppress the occupier's state
+            # label (any name starting with 日本, so the F-group
+            # rename to "日本（台湾）" stays suppressed) and
+            # 台湾民主国. The island stays blank.
+            # 2026-12-03 (user): the occupier's state is NO longer
+            # suppressed in 1895-1945 — 日本（台湾） gets the
+            # two-line occupation label instead (see _label_lines:
+            # "日本占领" + "1895–1945"). 台湾民主国 stays
+            # suppressed, and the year guard still keeps this from
+            # touching any other era.
+            if (year is not None
+                    and TAIWAN_OCCUPATION[0] <= int(year)
+                    <= TAIWAN_OCCUPATION[1]
+                    and (state in TAIWAN_LABEL_SUPPRESS_EXACT
+                         or state.startswith(
+                             TAIWAN_LABEL_SUPPRESS_PREFIXES))):
+                if state == TAIWAN_OCCUPATION_LABEL_STATE:
+                    pass  # fall through: two-line occupation label
+                else:
+                    suppressed.append(state)
+                    continue
+            # 2026-12-02 (user, closing fix point 1): the film ends at
+            # Qing's fall (1912) — 中华民国 is never shown: no lane,
+            # no intro, and no map label. Suppress its map label
+            # here (fill/borders are untouched — by_state still
+            # carries it; only the NAME is hidden).
+            if state == "中华民国":
+                suppressed.append(state)
+                continue
             # v22 (RULES.md §8): label anchors sit on the state's
             # VISIBLE territory (after topmost-wins clipping), never
             # on a neighbour's fill.
@@ -1872,22 +3104,47 @@ class Engine:
                 union = unary_union([self.territories[r] for r in regions])
                 has_vis[state] = vis_geoms is None
             cands.append((union.area, state, union))
+        # 2026-12-04 (v3 verify-fix B group, TW2): synthetic 荷兰 label
+        # for 1624-1662 — there is no 荷兰 state in the data, so inject
+        # a candidate anchored on the Taiwan island polygon (recovered
+        # from the 日本（台湾） control regions at 1900, when the island
+        # is fully that state's territory). It then flows through the
+        # normal placement (in-state, leader line, east-sea pre-pass)
+        # exactly like a real map-only state; it never touches fills,
+        # borders or the timeline (it is only in `cands`, not by_state).
+        if (year is not None
+                and TAIWAN_DUTCH[0] <= int(year) <= TAIWAN_DUTCH[1]):
+            _isl = self._taiwan_island_geom()
+            if _isl is not None and not _isl.is_empty:
+                cands.append((_isl.area, TAIWAN_DUTCH_LABEL_STATE, _isl))
+                has_vis[TAIWAN_DUTCH_LABEL_STATE] = True
         # v19 (RULES.md §7): three label tiers — highlighted states
         # claim label spots FIRST (they are the focus), then KEY
         # states, then non-key states; within each tier, largest
         # first.
         hl = highlight_states
+        # 2026-12-03: time-dependent key set (the 6 early vassals
+        # are map-only before -770, so they get the smallest,
+        # non-key labels then). `year` is None only for legacy
+        # direct callers; fall back to the full lane set then.
+        _key_at = (self._key_states_at(year) if year is not None
+                   else self.key_states)
 
         def _tier(state):
             if hl is not None and state in hl:
                 return 0
-            if state in self.key_states:
+            if state in _key_at:
                 return 1
             return 2
 
         cands.sort(key=lambda t: (_tier(t[1]), -t[0]))
         placed = []     # (x0, y0, x1, y1) label boxes already drawn
+        placed_key = []  # same, but ONLY key/highlight states' boxes
+        # (2026-12-02, user rule (a)): a NON-KEY name only yields to
+        # a KEY/highlight name, never to another non-key name — so
+        # _fits() checks a non-key label only against placed_key.
         report = {"in": [], "leader": [], "none": []}
+        report["none"].extend(suppressed)
         cmds = []       # v23: draw commands, executed later by
         # _draw_placed_labels (see the docstring above)
         # pass 1: in-state labels, largest first. The SIZE is set by
@@ -1901,28 +3158,82 @@ class Engine:
         for _, s2, u2 in cands:
             lo2, la2, _r2 = self._label_centre(u2)
             anchors[s2] = proj(lo2, la2)
+        # Diagnostic (2026-12-02): record WHY an in-state placement
+        # is rejected, for the label audit. Returns False (no
+        # behaviour change).
+        def _rej(reason):
+            self._fit_rejects[reason] = \
+                self._fit_rejects.get(reason, 0) + 1
+            return False
 
         def _fits(state, union, cx, cy, size, ff, tw, w_px, h_px,
-                  check_anchor):
+                  check_anchor, box=None, h_eff=None):
             """True when a label of `size` centred at (cx, cy) may be
             placed: caps, in-frame, no overlap with placed labels,
             inside the shape (>= 7 of 8 sample points), and (when
-            check_anchor) not covering another drawn state's anchor."""
-            if tw > 0.75 * w_px or size > 0.55 * h_px:
-                return False
+            check_anchor) not covering another drawn state's anchor.
+            `box`/`h_eff` override the single-line ink box and height
+            for a multi-line label (see _label_box) — the caps check
+            then uses the label's real height, and the collision,
+            zone, anchor and shape checks all use the real box."""
+            # 2026-12-02 (user rule (a)): is this a key/highlight
+            # state? A non-key name only yields to key/highlight
+            # names — the overlap + anchor checks below use
+            # placed_key / key anchors only for a non-key state.
+            _is_key = state in _key_at or \
+                (hl is not None and state in hl)
+            # 2026-12-02 (audit: caps were 73% of _fits() rejections,
+            # mostly tiny states; the 0.90/0.70 loosening barely
+            # moved -770 because key/highlighted states' bboxes are
+            # only ~40-60px and their smallest tier size (30px) is
+            # still too big): loosen to 1.00/0.85 — a label may be as
+            # wide as its state's bbox and up to 85% of its height.
+            # The shape check below (7/8 points inside the polygon)
+            # still guards against spilling onto a neighbour
+            # (RULES.md §8). A label that passes the caps but fails
+            # the shape check still goes to a leader line.
+            if tw > 1.00 * w_px or \
+                    (h_eff if h_eff is not None else size) > 0.85 * h_px:
+                return _rej("caps")
             # v22 (RULES.md §3): the collision box is the VISIBLE
             # ink box (centred on cy, which is now the ink centre),
             # not the EM box.
-            box = _ink_box(d, state, ff, cx, cy, tw)
+            if box is None:
+                box = _ink_box(d, state, ff, cx, cy, tw)
             if box[0] < 0 or box[1] < 0 or box[2] > W or box[3] > 826:
-                return False
-            if any(_rects_overlap(box, p, 4) for p in placed):
-                return False
+                return _rej("frame")
+            # 2026-12-02 (user rule (a)): a non-key name only yields
+            # to a key/highlight name — check it only against
+            # placed_key. A key/highlight name still yields to every
+            # placed label.
+            _ov = placed if _is_key else placed_key
+            if any(_rects_overlap(box, p, 4) for p in _ov):
+                return _rej("placed-overlap")
+            # v24: an in-state label must not sit under a fixed
+            # overlay either (ruler panel / gold event text / title /
+            # current-year label) — the zones were previously only
+            # checked for leader-line labels, so a big state's
+            # polylabel could land on the event text or the panel
+            # (1912 中华民国 sat on the event text + panel header
+            # and read as "中华民国建立中华民国"). A rejected centre
+            # falls through to _alt_centres, then to a leader line.
+            # 2026-12-04 (T1): PANEL_ZONE_REAL_BOX_STATES are checked
+            # against the real panel box, not the worst-case zone.
+            if any(_rects_overlap(box, z, 0)
+                   for z in _zones_for(state)):
+                return _rej("zone")
+            # anchor: a non-key name only protects key/highlight
+            # anchors (user rule (a)); a key/highlight name protects
+            # every anchor. (_is_key True short-circuits the or, so
+            # a key state still protects all anchors.)
             if check_anchor and any(
-                    s2 != state and box[0] <= a2[0] <= box[2]
+                    s2 != state
+                    and (_is_key or s2 in _key_at
+                         or (hl is not None and s2 in hl))
+                    and box[0] <= a2[0] <= box[2]
                     and box[1] <= a2[1] <= box[3]
                     for s2, a2 in anchors.items()):
-                return False
+                return _rej("anchor")
             # the text must sit inside the SHAPE, not just inside its
             # bounding box: sample the box (4 corners + 4 edge
             # midpoints); >= 7 of 8 must be inside the polygon, so an
@@ -1941,7 +3252,9 @@ class Engine:
                 lo, la = _px_to_lonlat(px, py)
                 if union.covers(_Pt(lo, la)):
                     inside += 1
-            return inside >= 7
+            if inside < 7:
+                return _rej("shape")
+            return True
 
         leftovers = []
         for _, state, union in cands:
@@ -1954,30 +3267,87 @@ class Engine:
             done = False
             # v19 (RULES.md §7): three label tiers — highlighted
             # LARGEST, key states MEDIUM, non-key states SMALLEST.
-            # A highlighted state tries ONLY 84/60/42 in-state: if
-            # it is too small for 42 inside, it gets a leader-line
-            # label at 42 instead (pass 2), so the highlighted name
-            # is never smaller than a key state's 42. (hl is None,
-            # legacy sweep frames: no state is highlighted, so key
-            # states take the medium tier and non-key states the
+            # A highlighted state tries 84/60/42 in-state, then 30
+            # as a last resort before the leader line: if it is too
+            # small for 42 inside, it gets a leader-line label at
+            # 42 instead (pass 2), so the highlighted name is
+            # never smaller than a key state's 42 — EXCEPT when
+            # 42 fits nowhere in-state AND no leader-line spot
+            # exists either (v25: 大蒙古国@1206, boxed in by the
+            # event-text zone, 金 to the south, another key fill
+            # to the east and the frame edge to the north, got NO
+            # label at all for the whole segment). A 30px in-state
+            # label is better than no label: the state is still
+            # the focus of its segment and the viewer must be able
+            # to read its name on the map. (hl is None, legacy
+            # sweep frames: no state is highlighted, so key states
+            # take the medium tier and non-key states the
             # smallest.)
             is_hl = (hl is not None and state in hl)
             if is_hl:
-                sizes = (84, 60, 42)
-            elif state in self.key_states:
-                sizes = (42, 30)
+                # 2026-12-02 (audit: a highlighted state whose
+                # territory is still small — e.g. early 商朝， 三家分晋
+                # — fails 84/60/42/30 on caps/shape and drops to a
+                # leader line, which the user rejects): fall back to
+                # 24/18 in-state before giving up to a leader line.
+                # Large first, so the tier preference is kept; the
+                # small sizes are only a last resort for a small
+                # territory.
+                sizes = (84, 60, 42, 30, 24, 18)
+            elif state in _key_at:
+                # 2026-12-02 (audit: key states at -770 fail 42/30
+                # on caps and go to leader lines): same fallback.
+                sizes = (42, 30, 24, 18)
             else:
-                sizes = (24,)
+                # 2026-12-02 (audit: tiny non-key states fail the
+                # 24px caps): try 18px too, so a small state can
+                # still get its name in-state instead of a leader
+                # line. (RULES.md §7: non-key names are the smallest
+                # tier; 18px is that tier's second size.)
+                sizes = (24, 18)
             # v23: a state with no visible territory gets no
-            # in-state label (see has_vis above) — it goes straight
-            # to the leader pass.
+            # in-state label (see has_vis above) — and no leader
+            # label either: nothing of it is visible on the map
+            # (a renamed/restored state at a handover year, fully
+            # covered by its successor — 大蒙古国@1271, 后金@1636,
+            # 清@1912, 北宋@1127), so a leader label would only
+            # point at the successor's fill and mislead (the 1912
+            # frame showed a stray "清" leader label in the west
+            # while the event text says 清朝灭亡）. It is recorded
+            # in report["none"] so the smoke log still lists it.
+            # 2026-12-03 (user): the occupation label is two lines
+            # ("日本占领" + "1895–1945") — _label_box measures the
+            # real two-line box/height, _fits checks it, and the
+            # command is "text2" so the replay draws both lines.
+            # Every other state is one line and behaves exactly as
+            # before (its box is the usual single-line ink box).
+            _lines = _label_lines(state, year)
             for size in (sizes if has_vis.get(state, True) else ()):
                 ff = label_font(size)
-                tw = d.textlength(state, font=ff)
+                tw, _box, _h = _label_box(d, _lines, ff, x, y)
                 if _fits(state, union, x, y, size, ff, tw, w_px, h_px,
-                         check_anchor=True):
-                    cmds.append(("text", x, y, state, size, not is_hl))
-                    placed.append(_ink_box(d, state, ff, x, y, tw))
+                         check_anchor=True, box=_box, h_eff=_h):
+                    # 2026-12-02 (user Q2): KEY states are WHITE like
+                    # highlighted states (only NON-KEY states are
+                    # dimmed grey) — a small key state must stay
+                    # readable on the map, not vanish into grey.
+                    if len(_lines) > 1:
+                        cmds.append(("text2", x, y, _lines, size,
+                                     not (is_hl
+                                          or state in _key_at)))
+                    else:
+                        # 2026-12-04 (TW1): draw the DISPLAY line
+                        # (_lines[0], e.g. "明郑" for 明郑（东宁）),
+                        # not the data name — the box was measured
+                        # for _lines, so drawing `state` would
+                        # overflow it. For every other state
+                        # _lines == (state,), so this is identical.
+                        cmds.append(("text", x, y, _lines[0], size,
+                                     not (is_hl
+                                          or state in _key_at)))
+                    placed.append(_box)
+                    if is_hl or state in _key_at:
+                        placed_key.append(_box)
                     report["in"].append((state, size))
                     done = True
                     break
@@ -1993,21 +3363,47 @@ class Engine:
                 # (no centre can fix those — they depend only on
                 # the bbox). _alt_centres returns [] for small
                 # bboxes, so small states pay nothing.
-                if tw <= 0.75 * w_px and size <= 0.55 * h_px:
+                # (caps here must match _fits' caps above, 1.00/0.85,
+                # 2026-12-02 — otherwise a size that passes _fits
+                # would never get alt centres tried.)
+                if tw <= 1.00 * w_px and _h <= 0.85 * h_px:
                     for cx, cy in self._alt_centres(union, x, y):
-                        if _fits(state, union, cx, cy, size, ff, tw,
-                                 w_px, h_px, check_anchor=True):
-                            cmds.append(("text", cx, cy, state, size,
-                                         not is_hl))
-                            placed.append(_ink_box(d, state, ff, cx, cy,
-                                                   tw))
+                        _tw2, _box2, _h2 = _label_box(
+                            d, _lines, ff, cx, cy)
+                        if _fits(state, union, cx, cy, size, ff, _tw2,
+                                 w_px, h_px, check_anchor=True,
+                                 box=_box2, h_eff=_h2):
+                            if len(_lines) > 1:
+                                cmds.append(("text2", cx, cy, _lines,
+                                             size,
+                                             not (is_hl
+                                                  or state in
+                                                  _key_at)))
+                            else:
+                                # 2026-12-04 (TW1): draw _lines[0]
+                                # (display name), not the data name
+                                # — see the centre-fit branch above.
+                                cmds.append(("text", cx, cy, _lines[0],
+                                             size,
+                                             not (is_hl
+                                                  or state in
+                                                  _key_at)))
+                            placed.append(_box2)
+                            if is_hl or state in _key_at:
+                                placed_key.append(_box2)
                             report["in"].append((state, size))
                             done = True
                             break
                     if done:
                         break
             if not done:
-                leftovers.append((state, union, x, y, bx0, by0, bx1, by1))
+                if not has_vis.get(state, True):
+                    # v23: fully covered — no label at all (see the
+                    # comment on the size loop above).
+                    report["none"].append(state)
+                else:
+                    leftovers.append(
+                        (state, union, x, y, bx0, by0, bx1, by1))
         # pass 2: leader lines for the leftovers, SMALLEST first
         # (the tiniest states have the fewest free spots, so they
         # claim theirs first; the bigger leftovers have more room).
@@ -2033,24 +3429,234 @@ class Engine:
         # still gets the biggest leader label) and smallest-first
         # within each tier (the tiniest states have the fewest free
         # spots, as in v14).
-        leftovers.sort(key=lambda t: (_tier(t[0]), t[1].area))
+        # 2026-12-05 (v3 leftover fix): 邶国/鄘国/郳国 claim their
+        # leader-line spots FIRST among the leftovers (see
+        # LEADER_PRIORITY_STATES). They are the tiniest states in the
+        # densest clusters (86 Western-Zhou vassals at -1045; 薛/滕/
+        # 邾/鲁 around 郳 at -800/-700): probed 2026-12-05, every one
+        # of the 40 standard spots is already taken by an
+        # earlier-placed label (placed-overlap) or covers a
+        # neighbour's anchor, so the generic search finds nothing —
+        # but 11-17 bare spots exist when they claim first (nearest:
+        # 邶 gap-14 NW, 鄘 gap-14 NW, 郳 gap-30 E). Same principle as
+        # the existing smallest-first order (fewest free spots claim
+        # first); only the order changes — sizes, checks and the
+        # no-overlap rule are untouched, so no other label can be
+        # covered: displaced neighbours fall through to their next
+        # nearest free spot.
+        leftovers.sort(key=lambda t: (_tier(t[0]),
+                                      t[0] not in LEADER_PRIORITY_STATES,
+                                      t[1].area))
         for state, union, ax, ay, bx0, by0, bx1, by1 in leftovers:
             bcx, bcy = (bx0 + bx1) / 2, (by0 + by1) / 2
             best = None
+            fallback = None
+            # v26 (user 2026-12-01): 东周国 exception — its 0.166
+            # deg2 territory (~78px) is ringed by neighbours' fills,
+            # so no bare-terrain spot exists within the 110px search
+            # rings and it gets no label at all. Only for states in
+            # _allows_fill_fallback (东周国, and since 2026-12-03
+            # the occupation label): remember the nearest candidate
+            # that passes every check EXCEPT the fill check, and use
+            # it ONLY if the strict search finds no bare-terrain
+            # spot at any size. Other states are unaffected (their
+            # fallback stays None).
             # v19 (RULES.md §7): three leader-line tiers, same as
             # the in-state tiers — highlighted (42, 30, 24, 18), KEY
             # states (24, 18), non-key states (18,).
             is_hl = (hl is not None and state in hl)
             if is_hl:
                 leader_sizes = (42, 30, 24, 18)
-            elif state in self.key_states:
+            elif state in _key_at:
                 leader_sizes = (24, 18)
             else:
                 leader_sizes = (18,)
+            # 2026-12-03 (user): the occupation label is two lines —
+            # its leader box is the real two-line box (width from the
+            # widest line, height = both lines + gap), so the spot
+            # search, fill check and line test all use the true
+            # footprint; the command is "text2". One-line states are
+            # unchanged.
+            _lines = _label_lines(state, year)
+            # 2026-12-03 (user): occupation label EAST-SEA pre-pass —
+            # the label belongs on the open sea east of Taiwan, not
+            # on the Fujian coast's fill. The generic 8-direction
+            # search below cannot reach the sea: every east candidate
+            # is rejected by the ruler-panel exclusion zone, which is
+            # a worst-case box (bottom 690) while the panel actually
+            # drawn ends far above it (清's 12-row panel: 521; the
+            # 1912 segment has no panel at all — both measured from
+            # the frames, not assumed). So, before the generic
+            # search, try the NE-diagonal sea spots (east of the
+            # island, one ring above its centre line — the only east
+            # aspect that also clears the title / current-year
+            # zones), derived from the island's own bbox (bx1/by0),
+            # at the largest leader size. A spot is used ONLY if it
+            # passes every other check AND the strict bare-sea fill
+            # check (no fill fallback here: the label must sit on
+            # open sea) AND its box top clears the real panel bottom
+            # (_ruler_panel_bottom + 8px). If no sea spot passes,
+            # fall through to the generic search unchanged, so the
+            # label never vanishes.
+            # 2026-12-04 (v3 verify-fix B group, TW2): the same
+            # pre-pass serves the synthetic 荷兰 label (1624-1662) —
+            # same island, same sea, same two-line form — via
+            # _is_taiwan_sea_label (the gate below used to name the
+            # occupation label only).
+            if _is_taiwan_sea_label(state, year):
+                _size = leader_sizes[0]
+                _ff = label_font(_size)
+                _tw, _, _hh = _label_box(d, _lines, _ff, 0, 0)
+                _bw, _bh = _tw + 8, _hh + 8
+                _panel_bottom = self._ruler_panel_bottom(year)
+                _zones_east = [z for z in zones if z != RULER_PANEL_ZONE]
+                for _gap in (14, 30, 50, 80, 110):
+                    _cx = bx1 + _gap + _bw / 2
+                    _cy = by0 - _gap - _bh / 2
+                    _box = _label_box(d, _lines, _ff, _cx, _cy, _tw)[1]
+                    if (_box[0] < 6 or _box[1] < 6 or _box[2] > 1914
+                            or _box[3] > 818):
+                        continue
+                    if (_panel_bottom is not None
+                            and _box[1] < _panel_bottom + 8):
+                        continue
+                    if any(_rects_overlap(_box, z, 2)
+                           for z in _zones_east):
+                        continue
+                    if any(_rects_overlap(_box, p, 4) for p in placed):
+                        continue
+                    if key_fill is not None and vis_masks is not None:
+                        _x0i = max(0, int(_box[0]))
+                        _y0i = max(0, int(_box[1]))
+                        _x1i = min(W, int(_box[2]) + 1)
+                        _y1i = min(H, int(_box[3]) + 1)
+                        if _x1i > _x0i and _y1i > _y0i:
+                            _forb = key_fill[_y0i:_y1i, _x0i:_x1i]
+                            if state in _key_at:
+                                _own = vis_masks.get(state)
+                                if _own is not None:
+                                    _forb = _forb & ~_own[_y0i:_y1i,
+                                                          _x0i:_x1i]
+                            if np.any(_forb):
+                                continue
+                    if any(s2 != state and _box[0] <= a2[0] <= _box[2]
+                           and _box[1] <= a2[1] <= _box[3]
+                           for s2, a2 in anchors.items()):
+                        continue
+                    _ex = min(max(ax, _box[0]), _box[2])
+                    _ey = min(max(ay, _box[1]), _box[3])
+                    _shrunk = [(p[0] + 6, p[1] + 6, p[2] - 6, p[3] - 6)
+                               for p in placed]
+                    if any(_seg_intersects_rect((_ex, _ey), (ax, ay), p)
+                           for p in _shrunk):
+                        continue
+                    if any(_seg_intersects_rect((_ex, _ey), (ax, ay), z)
+                           for z in _zones_east):
+                        continue
+                    _dist = ((_ex - ax) ** 2 + (_ey - ay) ** 2) ** 0.5
+                    best = (_dist, _cx, _cy, _box, (_ex, _ey), _ff,
+                            _tw, _size)
+                    break
+            # 2026-12-04 (v3 verify-fix B group, T1): the same
+            # pre-pass pattern for 高句丽/夫余. Why a pre-pass is
+            # needed at all: their whole territory sits inside the
+            # ruler panel's x-range at y<450, so the generic search
+            # can never place them — an in-state or leader spot
+            # inside the real panel box is rejected by the spot
+            # check, and a spot OUTSIDE the box has a leader line
+            # that must cross the box to reach the anchor (the
+            # polylabel centre is inside the box), which the line
+            # test rejects (probed 2026-12-04: real-box exemption
+            # alone places 夫余@400 in-state but leaves 高句丽
+            # NONE at 400/432/540/560/620/660). The pre-pass, like
+            # the occupation label's, checks the LABEL BOX against
+            # the real panel box but exempts the LEADER LINE from
+            # the panel zone (the line crosses the panel's bounding
+            # box, not its ink), and requires the box to clear the
+            # real panel — below the bottom for 高句丽 (SE-diagonal
+            # sea spots south-east of Korea, on open sea), above
+            # the top for 夫余 (N spots on the bare Siberian
+            # terrain above the panel). Gaps run to 260px because
+            # tall panels (北魏@540: bottom 573, and 高句丽's bbox
+            # bottom is only y374, so even gap 200 leaves the box
+            # top at 573 < 581) push the sea spot far south — gap
+            # 230 is what places 高句丽@540 (probed 2026-12-04:
+            # every other check passes at gap 200, only the panel
+            # check fails, by 8px); the first passing gap wins, so
+            # normal segments still place at 14-50px. No fill fallback:
+            # the label must sit on bare terrain/sea, never on a
+            # neighbour's fill. If no spot passes, fall through to
+            # the generic search unchanged, so the label never
+            # vanishes.
+            if best is None and state in ("高句丽", "夫余"):
+                _size = leader_sizes[0]
+                _ff = label_font(_size)
+                _tw, _, _hh = _label_box(d, _lines, _ff, 0, 0)
+                _bw, _bh = _tw + 8, _hh + 8
+                _span = self._ruler_panel_span(year)
+                _zones_east = [z for z in zones if z != RULER_PANEL_ZONE]
+                for _gap in (14, 30, 50, 80, 110, 140, 170, 200, 230,
+                             260):
+                    if state == "高句丽":
+                        _cx = bx1 + _gap + _bw / 2
+                        _cy = by1 + _gap + _bh / 2
+                    else:  # 夫余: straight north, above the panel
+                        _cx = bcx
+                        _cy = by0 - _gap - _bh / 2
+                    _box = _label_box(d, _lines, _ff, _cx, _cy, _tw)[1]
+                    if (_box[0] < 6 or _box[1] < 6 or _box[2] > 1914
+                            or _box[3] > 818):
+                        continue
+                    if _span is not None:
+                        if state == "高句丽":
+                            if _box[1] < _span[1] + 8:
+                                continue
+                        elif _box[3] > _span[0] - 8:
+                            continue
+                    if any(_rects_overlap(_box, z, 2)
+                           for z in _zones_east):
+                        continue
+                    if any(_rects_overlap(_box, p, 4) for p in placed):
+                        continue
+                    if key_fill is not None and vis_masks is not None:
+                        _x0i = max(0, int(_box[0]))
+                        _y0i = max(0, int(_box[1]))
+                        _x1i = min(W, int(_box[2]) + 1)
+                        _y1i = min(H, int(_box[3]) + 1)
+                        if _x1i > _x0i and _y1i > _y0i:
+                            _forb = key_fill[_y0i:_y1i, _x0i:_x1i]
+                            if state in _key_at:
+                                _own = vis_masks.get(state)
+                                if _own is not None:
+                                    _forb = _forb & ~_own[_y0i:_y1i,
+                                                          _x0i:_x1i]
+                            if np.any(_forb):
+                                continue
+                    if any(s2 != state and _box[0] <= a2[0] <= _box[2]
+                           and _box[1] <= a2[1] <= _box[3]
+                           for s2, a2 in anchors.items()):
+                        continue
+                    _ex = min(max(ax, _box[0]), _box[2])
+                    _ey = min(max(ay, _box[1]), _box[3])
+                    _shrunk = [(p[0] + 6, p[1] + 6, p[2] - 6, p[3] - 6)
+                               for p in placed]
+                    if any(_seg_intersects_rect((_ex, _ey), (ax, ay), p)
+                           for p in _shrunk):
+                        continue
+                    if any(_seg_intersects_rect((_ex, _ey), (ax, ay), z)
+                           for z in _zones_east):
+                        continue
+                    _dist = ((_ex - ax) ** 2 + (_ey - ay) ** 2) ** 0.5
+                    best = (_dist, _cx, _cy, _box, (_ex, _ey), _ff,
+                            _tw, _size)
+                    break
             for size in leader_sizes:
+                # East-sea pre-pass above already placed this label.
+                if best is not None:
+                    break
                 ff = label_font(size)
-                tw = d.textlength(state, font=ff)
-                bw, bh = tw + 8, size + 8
+                tw, _, _h = _label_box(d, _lines, ff, 0, 0)
+                bw, bh = tw + 8, _h + 8
                 for gap in (14, 30, 50, 80, 110):
                     centres = [
                         (bcx, by0 - gap - bh / 2),
@@ -2065,11 +3671,14 @@ class Engine:
                     for cx, cy in centres:
                         # v22 (RULES.md §3): the box is the VISIBLE
                         # ink box centred on (cx, cy), not the EM box.
-                        box = _ink_box(d, state, ff, cx, cy, tw)
+                        box = _label_box(d, _lines, ff, cx, cy, tw)[1]
                         if box[0] < 6 or box[1] < 6 or box[2] > 1914 \
                                 or box[3] > 818:
                             continue
-                        if any(_rects_overlap(box, z, 2) for z in zones):
+                        # 2026-12-04 (T1): PANEL_ZONE_REAL_BOX_STATES
+                        # are checked against the real panel box.
+                        if any(_rects_overlap(box, z, 2)
+                               for z in _zones_for(state)):
                             continue
                         if any(_rects_overlap(box, p, 4) for p in placed):
                             continue
@@ -2078,6 +3687,10 @@ class Engine:
                         # goes on its own fill or on bare terrain.
                         # (In-state labels are already inside their
                         # own visible geometry by the _fits check.)
+                        # v26 (user 2026-12-01): 东周国 only — a
+                        # fill-blocked spot is not discarded outright
+                        # but remembered as a fallback (see below).
+                        on_fill = False
                         if key_fill is not None and vis_masks is not None:
                             x0i = max(0, int(box[0]))
                             y0i = max(0, int(box[1]))
@@ -2094,13 +3707,24 @@ class Engine:
                                 # the label sit on the neighbour's
                                 # fill. Non-key leader labels must be
                                 # on bare terrain.
-                                if state in self.key_states:
+                                if state in _key_at:
                                     own = vis_masks.get(state)
                                     if own is not None:
                                         forb = forb & ~own[y0i:y1i,
                                                            x0i:x1i]
                                 if np.any(forb):
-                                    continue
+                                    # v26 (user 2026-12-01): 东周国
+                                    # only — a fill-blocked spot is not
+                                    # discarded outright but remembered
+                                    # as a fallback (see below).
+                                    # Extended 2026-12-03 (user) to
+                                    # the occupation label via
+                                    # _allows_fill_fallback.
+                                    if _allows_fill_fallback(state,
+                                                             year):
+                                        on_fill = True
+                                    else:
+                                        continue
                         # v22 (RULES.md §8): a leader-line label must
                         # not cover another state's anchor (the
                         # polylabel centre its own leader line ends
@@ -2127,15 +3751,38 @@ class Engine:
                         if any(_seg_intersects_rect((ex, ey), (ax, ay), p)
                                for p in shrunk):
                             continue
+                        # 2026-12-04 (T1): PANEL_ZONE_REAL_BOX_STATES
+                        # are checked against the real panel box.
                         if any(_seg_intersects_rect((ex, ey), (ax, ay), z)
-                               for z in zones):
+                               for z in _zones_for(state)):
                             continue
                         dist = ((ex - ax) ** 2 + (ey - ay) ** 2) ** 0.5
+                        if on_fill:
+                            # v26 东周国 fallback: nearest fill-blocked
+                            # spot at the LARGEST tried size only
+                            # (sizes run largest first; a fallback from
+                            # a larger size is never replaced by a
+                            # smaller size's). The strict search keeps
+                            # running at smaller sizes for a bare spot.
+                            if (fallback is None
+                                    or (fallback[7] == size
+                                        and dist < fallback[0])):
+                                fallback = (dist, cx, cy, box, (ex, ey),
+                                            ff, tw, size)
+                            continue
                         if best is None or dist < best[0]:
                             best = (dist, cx, cy, box, (ex, ey), ff, tw,
                                     size)
                 if best is not None:
                     break
+            if best is None:
+                # v26: fill fallback (see _allows_fill_fallback) —
+                # no bare-terrain spot at any size within 110px, so
+                # the label may sit on a neighbour's fill (user
+                # decision 2026-12-01 for 东周国, 2026-12-03 for the
+                # occupation label). For every other state fallback
+                # is None: unchanged.
+                best = fallback
             if best is None:
                 report["none"].append(state)
                 continue
@@ -2143,9 +3790,20 @@ class Engine:
             # v17: a non-highlighted state's leader line and dot are
             # dimmed too, so they do not pull the eye. (v23: the
             # colours are re-derived in _draw_placed_labels.)
-            cmds.append(("line", ex, ey, ax, ay, is_hl))
-            cmds.append(("dot", ax, ay, is_hl))
-            cmds.append(("text", cx, cy, state, size, not is_hl))
+            # 2026-12-02 (user Q2): KEY states get WHITE lines/dots/
+            # text like highlighted states; only NON-KEY states are
+            # dimmed grey.
+            _bright = is_hl or state in _key_at
+            cmds.append(("line", ex, ey, ax, ay, _bright))
+            cmds.append(("dot", ax, ay, _bright))
+            if len(_lines) > 1:
+                cmds.append(("text2", cx, cy, _lines, size,
+                             not _bright))
+            else:
+                # 2026-12-04 (TW1): draw _lines[0] (display name),
+                # not the data name — see the in-state branch above.
+                cmds.append(("text", cx, cy, _lines[0], size,
+                             not _bright))
             placed.append(box)
             report["leader"].append((state, size))
         self._label_reports[key] = report
@@ -2196,7 +3854,8 @@ class Engine:
         w = (year - (best_b - half)) / (2.0 * half)
         return best_b, max(0.0, min(1.0, w))
 
-    def _render_map_blended(self, year, highlight_states=None):
+    def _render_map_blended(self, year, highlight_states=None,
+                            event_lines=None):
         """v17 (FIX 1c): the map for one frame, crossfading across a
         territorial-change year instead of jumping. Outside a
         transition window this is just _render_map (a copy of the
@@ -2216,7 +3875,10 @@ class Engine:
         old-interval leader label ghosted over the new 夏朝 label.
         Fills still crossfade; labels switch crisply at the boundary
         year (a 1-frame switch, not a 0.5 s ghost). Outside a window
-        the result is pixel-identical to the old baked-in map."""
+        the result is pixel-identical to the old baked-in map.
+        v25: event_lines is forwarded to _get_placed_labels so the
+        event-text exclusion zone is computed from the text actually
+        drawn this frame (see _event_text_zone)."""
         if highlight_states is None:
             hl = None
         else:
@@ -2230,7 +3892,8 @@ class Engine:
             img = Image.blend(old_map, new_map, w)
         d = ImageDraw.Draw(img, "RGBA")
         if self.cfg.get("map_labels_v14"):
-            self._draw_placed_labels(d, self._get_placed_labels(year, hl))
+            self._draw_placed_labels(
+                d, self._get_placed_labels(year, hl, event_lines))
         else:
             by_state, _, _, _, _ = self._get_vis_data(year, hl)
             self._draw_map_labels_v7(d, by_state)
@@ -2242,9 +3905,10 @@ class Engine:
         text never jumps between segments. All text is drawn with a
         dark outline (text_with_outline) so it stays readable over the
         map with a fully transparent background. Header = state name +
-        '历代皇帝' (gold); one row per ruler (name + reign years, e.g.
-        '曹丕 220-226'); two columns when the list has >4 rulers;
-        '无参考文献' when there is no data.
+        '历代君主' (pre-221 monarch states, see MONARCH_TITLE_STATES)
+        or '历代皇帝' (秦朝 onwards) (gold); one row per ruler (name +
+        reign years, e.g. '曹丕 220-226'); two columns when the list
+        has >4 rulers; '无参考文献' when there is no data.
 
         Full-video tiers (user 2026-11-29: never shrink the font to
         18px for readability — use 3 columns instead of 2 when the
@@ -2284,7 +3948,15 @@ class Engine:
             text_with_outline(d, (PX0 + PX1 - tw) / 2, y,
                               msg, F_PANEL_ROW)
             return
-        header = entry.get("state_name", rulers_state) + "历代皇帝"
+        # Merged panel (user 2026-12-03): a synthetic entry with
+        # merged_panel=true shows several states' current rulers at
+        # once (e.g. 东周六国 at -770); its panel_title replaces the
+        # usual '<state>历代君主/皇帝' header.
+        if entry.get("merged_panel") and entry.get("panel_title"):
+            header = entry["panel_title"]
+        else:
+            _name = entry.get("state_name", rulers_state)
+            header = _name + _panel_title_suffix(_name)
         # Split reigns ("683-684, 705-710") into two rows each: the
         # unsplit row is ~300px at 24px, wider than a column.
         rows = []
@@ -2535,7 +4207,11 @@ class Engine:
         all (name only); it crossfades ~12 frames around each
         territorial-change year (RULES.md §8)."""
         hl = event.get("highlight_states") if event else None
-        img = self._render_map_blended(year, hl)
+        # v25: pass the event lines so the map-label placement uses
+        # the event-text zone of the text actually drawn this frame
+        # (see _event_text_zone) instead of the fixed worst-case box.
+        img = self._render_map_blended(
+            year, hl, event.get("lines") if event else None)
         if self.sliding:
             return self._render_frame_sliding(img, year, event, rulers_state)
         img = Image.alpha_composite(img, self.timeline_layer)
