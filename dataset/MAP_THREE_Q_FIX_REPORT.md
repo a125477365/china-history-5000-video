@@ -1,0 +1,23 @@
+# 地图三问修复记录 (2026-12-03)
+
+- Q1 GADM MNG: valid, area 184.83 deg2
+- Q1 new change 1691: 1683 (605.46) UNION MNG (184.83) = 789.99 (overlap 0.29)
+- Q1 change 1720: 719.70 -> 904.23 (UNION MNG)
+- Q1 change 1724: 789.11 -> 973.64 (UNION MNG)
+- Q1 change 1759: 964.23 -> 1148.66 (UNION MNG)
+- Q1 change 1851: 943.18 -> 1127.62 (UNION MNG)
+- Q1 change 1853: 867.61 -> 1052.04 (UNION MNG)
+- Q1 change 1860: 857.69 -> 1042.12 (UNION MNG)
+- Q1 change 1863: 915.68 -> 1100.12 (UNION MNG)
+- Q1 change 1864: 964.23 -> 1148.66 (UNION MNG)
+- Q1 change 1867: 954.35 -> 1138.78 (UNION MNG)
+- Q1 change 1870: 952.39 -> 1136.83 (UNION MNG)
+- Q1 change 1877: 964.23 -> 1148.66 (UNION MNG)
+- Q1 change 1895: 960.84 -> 1145.27 (UNION MNG)
+- Q1 done: 23 changes (1691 added); 1911 untouched at 817.74
+- Q1 清 note: 外蒙古'超出覆盖范围'说法已改
+- Q2 清 1911 change deleted; 22 changes left; 1911 governing geometry = 1895版 1145.27 (含七省，含外蒙古——见终报残留)
+- Q3 澎湖: 5 polygons, area 0.0119, centroids [(119.44, 23.21), (119.5, 23.36), (119.51, 23.59), (119.59, 23.65), (119.62, 23.56)]; 与台湾省几何切出的澎湖部分一致
+- Q3 base 205.18 -> 205.16; 1141 204.71 -> 204.70 (各减澎湖 0.0119)
+- Q3 done: changes [1141,1171,1235,1253,1276]; 1171 area 205.18 (= old base)
+- territory_map.json notes updated for 清 and 南宋

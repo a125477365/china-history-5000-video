@@ -100,8 +100,8 @@ MANUAL = {
     # 民国 vs warlords: nominal central claim vs de facto provincial regimes
     # at 1912 (the video's last year). Clip shows the fragmentation honestly;
     # the audit defines 民国 base as nominal 全国 — do not carve it.
-    ("中华民国", "新疆（杨—金—盛）"): ("CLIP", "新疆（杨—金—盛）", "民国 nominal vs warlord de facto, 1912"),
-    ("中华民国", "西藏（噶厦政府）"): ("CLIP", "西藏（噶厦政府）", "民国 nominal vs warlord de facto, 1912"),
+    ("中华民国", "新疆"): ("CLIP", "新疆", "民国 nominal vs warlord de facto, 1912"),
+    ("中华民国", "西藏"): ("CLIP", "西藏", "民国 nominal vs warlord de facto, 1912"),
     ("中华民国", "青马"): ("CLIP", "青马", "民国 nominal vs warlord de facto, 1912"),
     ("中华民国", "川系"): ("CLIP", "川系", "民国 nominal vs warlord de facto, 1912"),
     ("中华民国", "滇系"): ("CLIP", "滇系", "民国 nominal vs warlord de facto, 1912"),
@@ -146,6 +146,14 @@ MANUAL = {
     # North-Wei Hanzhong residual (a) + Henan residual (d) in one pair:
     # carve 汉中+安康 from 北魏_439 (restore at 451); 河南 stays CLIP+residual.
     ("北魏", "刘宋"): ("SPECIAL", "刘宋", "adjudicated (a): 北魏 did not hold 汉中 until 451; carve 汉中+安康 from 北魏_439, add 北魏 change 451 = original 439. 河南 patch stays clip+residual (d): county split deferred"),
+    # 2026-12-04 v3 verification fix (A group): new overlaps from the 北魏
+    # 423/426 changes (T10) and the 阴平国 start 477 fix (§3).
+    ("北魏", "夏"): ("CLIP", "北魏",
+                     "426 年北魏取长安自夏；西安属北魏，夏_418 变化仍含西安为旧疆残留；"
+                     "overlap 0.99 deg2 只在 426 年（夏_427 变化已去掉西安）；clip，北魏后画"),
+    ("武兴国", "阴平国"): ("CLIP", "阴平国",
+                           "阴平国 477 年杨广香自立，文县属阴平郡；武兴国几何含文县为误；"
+                           "overlap 0.48 deg2（478-553）；clip，阴平国后画"),
     # 更始汉's province blanket wrongly includes 陕北/晋西 (匈奴's land).
     ("匈奴", "更始汉"): ("CARVE", "匈奴", "更始汉's blanket wrongly includes 陕北/晋西; carve from 更始汉 base (23-25)"),
     # 河西: 窦融归附东汉 29年, 河西为东汉凉州牧藩属 — suzerainty double-count.

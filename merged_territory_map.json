@@ -32,34 +32,6 @@
     }
    ]
   },
-  "东夷（九夷）": {
-   "name": "东夷（九夷）",
-   "start": -2600,
-   "end": -1046,
-   "intervals": [
-    [
-     -2600,
-     -1046
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "东夷（九夷）",
-     "start": -2600,
-     "source_entry_end": -1046,
-     "kind": "provinces",
-     "units": [
-      "山东省",
-      "江苏省",
-      "安徽省"
-     ],
-     "note": "集团统称非单一国家，按 territory_provinces 取山东、江苏、安徽三省；约，各部详见人方、林方、盂方、儿方等条。"
-    }
-   ]
-  },
   "夏朝": {
    "name": "夏朝",
    "start": -2070,
@@ -156,11 +128,11 @@
   "薛国": {
    "name": "薛国",
    "start": -2000,
-   "end": -327,
+   "end": -323,
    "intervals": [
     [
      -2000,
-     -327
+     -323
     ]
    ],
    "kind": "map-only",
@@ -170,7 +142,7 @@
     {
      "name": "薛国",
      "start": -2000,
-     "source_entry_end": -327,
+     "source_entry_end": -323,
      "kind": "counties",
      "units": [
       "薛城区",
@@ -253,6 +225,32 @@
     }
    ]
   },
+  "令支国": {
+   "name": "令支国",
+   "start": -1600,
+   "end": -660,
+   "intervals": [
+    [
+     -1600,
+     -660
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "令支国",
+     "start": -1600,
+     "source_entry_end": -660,
+     "kind": "counties",
+     "units": [
+      "迁安市"
+     ],
+     "note": "都今河北迁安西；约，以都城为准。"
+    }
+   ]
+  },
   "商朝": {
    "name": "商朝",
    "start": -1600,
@@ -279,10 +277,9 @@
       "山西省",
       "安徽省",
       "陕西省",
-      "辽宁省",
       "江苏省"
      ],
-     "note": "按 territory_provinces 取八省；核心为河南、河北南部、山东西部、山西南部、安徽北部，盘庚迁殷（安阳）后固定，武丁时达全盛。"
+     "note": "按 territory_provinces 取七省；核心为河南、河北南部、山东西部、山西南部、安徽北部，盘庚迁殷（安阳）后固定，武丁时达全盛。"
     }
    ]
   },
@@ -313,6 +310,32 @@
       "曲沃县"
      ],
      "note": "今山西汾河流域（临汾一带），取汾河中游县市；约，武丁时被征服。"
+    }
+   ]
+  },
+  "孤竹国": {
+   "name": "孤竹国",
+   "start": -1600,
+   "end": -660,
+   "intervals": [
+    [
+     -1600,
+     -660
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "孤竹国",
+     "start": -1600,
+     "source_entry_end": -660,
+     "kind": "counties",
+     "units": [
+      "卢龙县"
+     ],
+     "note": "都今河北卢龙一带，仅取都城卢龙县为代表；活动范围西至唐山、北达凌源朝阳、东抵葫芦岛，待考。"
     }
    ]
   },
@@ -784,30 +807,6 @@
       "滕州市"
      ],
      "note": "殷之东，今山东滕州一带，取滕州市（与薛同县，相邻并列）；约，东夷一支，伯爵。"
-    }
-   ]
-  },
-  "其他甲骨文所见方国（未定位）": {
-   "name": "其他甲骨文所见方国（未定位）",
-   "start": -1250,
-   "end": -1046,
-   "intervals": [
-    [
-     -1250,
-     -1046
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "其他甲骨文所见方国（未定位）",
-     "start": -1250,
-     "source_entry_end": -1046,
-     "kind": "none",
-     "units": [],
-     "note": "仅见于殷墟甲骨卜辞，无确切地望，无法在地图上定位，故不绘图；所列方国名见 period 文件 notes。"
     }
    ]
   },
@@ -2421,11 +2420,11 @@
   "吴国": {
    "name": "吴国",
    "start": -1096,
-   "end": -476,
+   "end": -473,
    "intervals": [
     [
      -1096,
-     -476
+     -473
     ]
    ],
    "kind": "map-only",
@@ -2464,6 +2463,32 @@
       "海盐县"
      ],
      "note": "江苏省全境为核心（太湖流域及长江下游），安徽东部、浙江北部取与江苏接壤的边境县；与越的分界沿太湖、钱塘江，精确江界分界为后续步骤。"
+    }
+   ]
+  },
+  "东虢": {
+   "name": "东虢",
+   "start": -1046,
+   "end": -767,
+   "intervals": [
+    [
+     -1046,
+     -767
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "东虢",
+     "start": -1046,
+     "source_entry_end": -767,
+     "kind": "counties",
+     "units": [
+      "荥阳市"
+     ],
+     "note": "东虢制邑，今河南荥阳；约，以都城为准。"
     }
    ]
   },
@@ -2792,11 +2817,11 @@
   "厉国": {
    "name": "厉国",
    "start": -1046,
-   "end": -538,
+   "end": -476,
    "intervals": [
     [
      -1046,
-     -538
+     -476
     ]
    ],
    "kind": "map-only",
@@ -2806,7 +2831,7 @@
     {
      "name": "厉国",
      "start": -1046,
-     "source_entry_end": -538,
+     "source_entry_end": -476,
      "kind": "counties",
      "units": [
       "随县",
@@ -3492,6 +3517,32 @@
     }
    ]
   },
+  "无终国": {
+   "name": "无终国",
+   "start": -1046,
+   "end": -476,
+   "intervals": [
+    [
+     -1046,
+     -476
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "无终国",
+     "start": -1046,
+     "source_entry_end": -476,
+     "kind": "counties",
+     "units": [
+      "迁安市"
+     ],
+     "note": "都无终山，今河北迁安燕山一带；与令支国同县重叠，县级精度约数，待考。"
+    }
+   ]
+  },
   "曹国": {
    "name": "曹国",
    "start": -1046,
@@ -3730,98 +3781,6 @@
     }
    ]
   },
-  "楚国": {
-   "name": "楚国",
-   "start": -1046,
-   "end": -223,
-   "intervals": [
-    [
-     -1046,
-     -223
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full within intervals",
-   "coverage_note": "12组共享 (name, start) 之一：territory_map 里两行同键，按文件顺序配对（分期02行在前、分期03行在后），各行只覆盖自己分期。注意：分期03行是整省级（provinces），而多边形按 build_polygons.py 用更精确的县级单位建（两片皆然），故不要仅凭 territory_map 分期03行重建多边形。",
-   "source_rows": [
-    {
-     "name": "楚国",
-     "start": -1046,
-     "source_entry_end": -476,
-     "kind": "mixed",
-     "units": [
-      "湖北省",
-      "湖南省",
-      "浉河区",
-      "平桥区",
-      "罗山县",
-      "光山县",
-      "新县",
-      "商城县",
-      "固始县",
-      "潢川县",
-      "息县",
-      "淮滨县",
-      "宛城区",
-      "卧龙区",
-      "唐河县",
-      "新野县",
-      "邓州市",
-      "淅川县",
-      "内乡县",
-      "金安区",
-      "裕安区",
-      "霍邱县",
-      "舒城县",
-      "寿县",
-      "颍上县",
-      "颍州区",
-      "颍泉区",
-      "颍东区",
-      "临泉县",
-      "太和县",
-      "谯城区",
-      "蒙城县",
-      "涡阳县",
-      "利辛县",
-      "浔阳区",
-      "柴桑区",
-      "瑞昌市",
-      "湖口县",
-      "都昌县",
-      "鄱阳县",
-      "信州区",
-      "广信区",
-      "弋阳县",
-      "盱眙县",
-      "泗洪县",
-      "柯城区",
-      "衢江区",
-      "江山市",
-      "常山县",
-      "开化县",
-      "龙游县"
-     ],
-     "note": "湖北、湖南全境为核心，河南南部、安徽、江西、江苏、浙江取与湖北湖南接壤或楚曾控制的边境县为代表；楚与吴的分界沿长江，精确江界分界为后续步骤；清单为鼎盛约数。"
-    },
-    {
-     "name": "楚国",
-     "start": -1046,
-     "source_entry_end": -223,
-     "kind": "provinces",
-     "units": [
-      "湖北省",
-      "湖南省",
-      "安徽省",
-      "江苏省",
-      "河南省",
-      "江西省",
-      "浙江省"
-     ],
-     "note": "按period文件territory_provinces取整省近似；河南仅南部、江苏仅中南部、浙江仅北部，整省是近似。changes记录前334年灭越后疆域达到极盛。"
-    }
-   ]
-  },
   "樊国": {
    "name": "樊国",
    "start": -1046,
@@ -3845,6 +3804,58 @@
       "新野县"
      ],
      "note": "约，以都城为准；与吕国同在新野一带，疆界难分。"
+    }
+   ]
+  },
+  "毕国": {
+   "name": "毕国",
+   "start": -1046,
+   "end": -476,
+   "intervals": [
+    [
+     -1046,
+     -476
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "毕国",
+     "start": -1046,
+     "source_entry_end": -476,
+     "kind": "counties",
+     "units": [
+      "渭城区"
+     ],
+     "note": "杜预注毕国在长安县西北，今陕西咸阳一带，取渭城区为代表，待考。"
+    }
+   ]
+  },
+  "毛国": {
+   "name": "毛国",
+   "start": -1046,
+   "end": -476,
+   "intervals": [
+    [
+     -1046,
+     -476
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "毛国",
+     "start": -1046,
+     "source_entry_end": -476,
+     "kind": "counties",
+     "units": [
+      "修武县"
+     ],
+     "note": "杜预注毛国在河内山阳县西，今河南焦作修武一带；约，以都城为准。"
     }
    ]
   },
@@ -4038,7 +4049,7 @@
      -222
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full within intervals",
    "coverage_note": "12组共享 (name, start) 之一：territory_map 里两行同键，按文件顺序配对（分期02行在前、分期03行在后），各行只覆盖自己分期。注意：分期03行是整省级（provinces），而多边形按 build_polygons.py 用更精确的县级单位建（两片皆然），故不要仅凭 territory_map 分期03行重建多边形。",
    "source_rows": [
@@ -4645,6 +4656,32 @@
     }
    ]
   },
+  "茅国": {
+   "name": "茅国",
+   "start": -1046,
+   "end": -476,
+   "intervals": [
+    [
+     -1046,
+     -476
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "茅国",
+     "start": -1046,
+     "source_entry_end": -476,
+     "kind": "counties",
+     "units": [
+      "金乡县"
+     ],
+     "note": "杜预注高平昌邑县西有茅乡，今山东金乡/巨野一带；约，以都城为准。"
+    }
+   ]
+  },
   "荀国": {
    "name": "荀国",
    "start": -1046,
@@ -4922,37 +4959,6 @@
     }
    ]
   },
-  "虢国": {
-   "name": "虢国",
-   "start": -1046,
-   "end": -655,
-   "intervals": [
-    [
-     -1046,
-     -655
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "虢国",
-     "start": -1046,
-     "source_entry_end": -655,
-     "kind": "counties",
-     "units": [
-      "荥阳市",
-      "陈仓区",
-      "陕州区",
-      "平陆县",
-      "夏县",
-      "垣曲县"
-     ],
-     "note": "东虢（荥阳制邑）、西虢（宝鸡雍邑，今陈仓区）、南虢（陕州区上阳）、北虢（平陆、夏县、垣曲）三处封地合记，非一地疆域。"
-    }
-   ]
-  },
   "蜀国": {
    "name": "蜀国",
    "start": -1046,
@@ -5081,6 +5087,33 @@
       "宜阳县"
      ],
      "note": "仅王畿直辖区：关中镐京一带与洛阳成周一带；直辖区以外为分封诸侯，名义统治不另作疆域。长安区指西安市长安区（adcode 610116，与石家庄市长安区130102重名，取西安）。"
+    }
+   ]
+  },
+  "西虢/南虢": {
+   "name": "西虢/南虢",
+   "start": -1046,
+   "end": -655,
+   "intervals": [
+    [
+     -1046,
+     -655
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "西虢/南虢",
+     "start": -1046,
+     "source_entry_end": -655,
+     "kind": "counties",
+     "units": [
+      "陈仓区",
+      "陕州区"
+     ],
+     "note": "西虢雍邑（陈仓区），西周末东迁南虢上阳（陕州区）；-771 变化见 polygon。"
     }
    ]
   },
@@ -5218,51 +5251,6 @@
     }
    ]
   },
-  "费国": {
-   "name": "费国",
-   "start": -1046,
-   "end": -249,
-   "intervals": [
-    [
-     -1046,
-     -476
-    ],
-    [
-     -350,
-     -249
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full within intervals",
-   "coverage_note": "每段区间各有一行映射；断档年份（吐谷浑 372..404；费国 -475..-351）无映射——按裁定不画，不算缺失。",
-   "source_rows": [
-    {
-     "name": "费国",
-     "start": -1046,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "费县",
-      "平邑县",
-      "蒙阴县"
-     ],
-     "note": "据疆域文本“费县、平邑北部、蒙阴南部一带”，以都城费县为核心取邻县。"
-    },
-    {
-     "name": "费国",
-     "start": -350,
-     "source_entry_end": -249,
-     "kind": "counties",
-     "units": [
-      "费县",
-      "平邑县",
-      "蒙阴县",
-      "沂南县"
-     ],
-     "note": "原鲁国季孙氏费邑，今山东费县一带；立国年代约前350年为推断，照抄period文件。"
-    }
-   ]
-  },
   "贾国": {
    "name": "贾国",
    "start": -1046,
@@ -5287,6 +5275,32 @@
       "襄汾县"
      ],
      "note": "据疆域文本“临汾一带”，以都城临汾为核心取邻县襄汾；临汾市区今尧都区。"
+    }
+   ]
+  },
+  "赖国": {
+   "name": "赖国",
+   "start": -1046,
+   "end": -538,
+   "intervals": [
+    [
+     -1046,
+     -538
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "赖国",
+     "start": -1046,
+     "source_entry_end": -538,
+     "kind": "counties",
+     "units": [
+      "息县"
+     ],
+     "note": "都今河南息县东北（褒信有赖亭）；与随州厉国为二国，勿混。"
     }
    ]
   },
@@ -5368,6 +5382,32 @@
       "息县"
      ],
      "note": "据疆域文本“确山、息县一带”，以都城确山为核心取邻县息县；息县为另一说，仍在清单内。"
+    }
+   ]
+  },
+  "邗国": {
+   "name": "邗国",
+   "start": -1046,
+   "end": -771,
+   "intervals": [
+    [
+     -1046,
+     -771
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "邗国",
+     "start": -1046,
+     "source_entry_end": -771,
+     "kind": "counties",
+     "units": [
+      "沁阳市"
+     ],
+     "note": "杜预注河内野王县西北有邗城，今河南沁阳西北；约，以都城为准。"
     }
    ]
   },
@@ -5457,8 +5497,8 @@
     }
    ]
   },
-  "邹国": {
-   "name": "邹国",
+  "邾国/邹国": {
+   "name": "邾国/邹国",
    "start": -1046,
    "end": -281,
    "intervals": [
@@ -5472,7 +5512,7 @@
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
     {
-     "name": "邹国",
+     "name": "邾国/邹国",
      "start": -1046,
      "source_entry_end": -281,
      "kind": "counties",
@@ -5482,37 +5522,10 @@
       "兖州区",
       "泗水县",
       "微山县",
-      "滕州市"
-     ],
-     "note": "邹城、曲阜、兖州一带的小国，县级拼出；邹国即邾国，战国改称邹。"
-    }
-   ]
-  },
-  "邾国": {
-   "name": "邾国",
-   "start": -1046,
-   "end": -476,
-   "intervals": [
-    [
-     -1046,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "邾国",
-     "start": -1046,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "邹城市",
       "滕州市",
       "任城区"
      ],
-     "note": "据疆域文本“邹城、滕州东部、济宁南部一带”，以都城邹城为核心取邻县。"
+     "note": "邾/邹同一国，邹城、曲阜、兖州、滕州、济宁南部一带县级拼出；鲁穆公时改称邹。"
     }
    ]
   },
@@ -5914,6 +5927,32 @@
     }
    ]
   },
+  "酆国": {
+   "name": "酆国",
+   "start": -1046,
+   "end": -476,
+   "intervals": [
+    [
+     -1046,
+     -476
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "酆国",
+     "start": -1046,
+     "source_entry_end": -476,
+     "kind": "counties",
+     "units": [
+      "鄠邑区"
+     ],
+     "note": "杜预注酆国在始平鄠县东，今陕西户县东；约，以都城为准。"
+    }
+   ]
+  },
   "钟吾国": {
    "name": "钟吾国",
    "start": -1046,
@@ -5968,6 +6007,32 @@
       "怀远县"
      ],
      "note": "据疆域文本“凤阳、蚌埠一带，淮河中游”，以都城凤阳临淮关镇为核心取邻县；蚌埠取蚌山区、龙子湖区、怀远县为代表。"
+    }
+   ]
+  },
+  "阳国": {
+   "name": "阳国",
+   "start": -1046,
+   "end": -660,
+   "intervals": [
+    [
+     -1046,
+     -660
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "阳国",
+     "start": -1046,
+     "source_entry_end": -660,
+     "kind": "counties",
+     "units": [
+      "沂水县"
+     ],
+     "note": "都今山东沂水/沂南一带，取沂水县为代表，待考。"
     }
    ]
   },
@@ -6484,7 +6549,7 @@
      -221
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full within intervals",
    "coverage_note": "12组共享 (name, start) 之一：territory_map 里两行同键，按文件顺序配对（分期02行在前、分期03行在后），各行只覆盖自己分期。注意：分期03行是整省级（provinces），而多边形按 build_polygons.py 用更精确的县级单位建（两片皆然），故不要仅凭 territory_map 分期03行重建多边形。",
    "source_rows": [
@@ -6571,6 +6636,98 @@
     }
    ]
   },
+  "楚国": {
+   "name": "楚国",
+   "start": -1042,
+   "end": -223,
+   "intervals": [
+    [
+     -1042,
+     -223
+    ]
+   ],
+   "kind": "important",
+   "coverage": "full within intervals",
+   "coverage_note": "12组共享 (name, start) 之一：territory_map 里两行同键，按文件顺序配对（分期02行在前、分期03行在后），各行只覆盖自己分期。注意：分期03行是整省级（provinces），而多边形按 build_polygons.py 用更精确的县级单位建（两片皆然），故不要仅凭 territory_map 分期03行重建多边形。",
+   "source_rows": [
+    {
+     "name": "楚国",
+     "start": -1042,
+     "source_entry_end": -476,
+     "kind": "mixed",
+     "units": [
+      "湖北省",
+      "湖南省",
+      "浉河区",
+      "平桥区",
+      "罗山县",
+      "光山县",
+      "新县",
+      "商城县",
+      "固始县",
+      "潢川县",
+      "息县",
+      "淮滨县",
+      "宛城区",
+      "卧龙区",
+      "唐河县",
+      "新野县",
+      "邓州市",
+      "淅川县",
+      "内乡县",
+      "金安区",
+      "裕安区",
+      "霍邱县",
+      "舒城县",
+      "寿县",
+      "颍上县",
+      "颍州区",
+      "颍泉区",
+      "颍东区",
+      "临泉县",
+      "太和县",
+      "谯城区",
+      "蒙城县",
+      "涡阳县",
+      "利辛县",
+      "浔阳区",
+      "柴桑区",
+      "瑞昌市",
+      "湖口县",
+      "都昌县",
+      "鄱阳县",
+      "信州区",
+      "广信区",
+      "弋阳县",
+      "盱眙县",
+      "泗洪县",
+      "柯城区",
+      "衢江区",
+      "江山市",
+      "常山县",
+      "开化县",
+      "龙游县"
+     ],
+     "note": "湖北、湖南全境为核心，河南南部、安徽、江西、江苏、浙江取与湖北湖南接壤或楚曾控制的边境县为代表；楚与吴的分界沿长江，精确江界分界为后续步骤；清单为鼎盛约数。"
+    },
+    {
+     "name": "楚国",
+     "start": -1042,
+     "source_entry_end": -223,
+     "kind": "provinces",
+     "units": [
+      "湖北省",
+      "湖南省",
+      "安徽省",
+      "江苏省",
+      "河南省",
+      "江西省",
+      "浙江省"
+     ],
+     "note": "按period文件territory_provinces取整省近似；河南仅南部、江苏仅中南部、浙江仅北部，整省是近似。changes记录前334年灭越后疆域达到极盛。"
+    }
+   ]
+  },
   "宋国": {
    "name": "宋国",
    "start": -1040,
@@ -6581,7 +6738,7 @@
      -286
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full within intervals",
    "coverage_note": "每片各有一行映射，按分期覆盖：分期02行覆盖至 -476，后一片行覆盖 -475 至合并终年；两行单位不同是两个条目各自独立建图所致，合并表不强行统一。",
    "source_rows": [
@@ -6719,21 +6876,21 @@
   "晋国": {
    "name": "晋国",
    "start": -1033,
-   "end": -476,
+   "end": -403,
    "intervals": [
     [
      -1033,
-     -476
+     -403
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full",
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
     {
      "name": "晋国",
      "start": -1033,
-     "source_entry_end": -476,
+     "source_entry_end": -403,
      "kind": "mixed",
      "units": [
       "山西省",
@@ -6809,7 +6966,7 @@
      -221
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full within intervals",
    "coverage_note": "每片各有一行映射，按分期覆盖：分期02行覆盖至 -476，后一片行覆盖 -475 至合并终年；两行单位不同是两个条目各自独立建图所致，合并表不强行统一。",
    "source_rows": [
@@ -7079,6 +7236,32 @@
     }
    ]
   },
+  "小虢": {
+   "name": "小虢",
+   "start": -800,
+   "end": -687,
+   "intervals": [
+    [
+     -800,
+     -687
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "小虢",
+     "start": -800,
+     "source_entry_end": -687,
+     "kind": "counties",
+     "units": [
+      "陈仓区"
+     ],
+     "note": "小虢居西虢故地，今陕西宝鸡陈仓区；与西虢早期疆域重叠，县级精度约数。"
+    }
+   ]
+  },
   "郳国": {
    "name": "郳国",
    "start": -800,
@@ -7193,14 +7376,14 @@
     }
    ]
   },
-  "栾氏": {
-   "name": "栾氏",
-   "start": -700,
-   "end": -550,
+  "北虢": {
+   "name": "北虢",
+   "start": -770,
+   "end": -658,
    "intervals": [
     [
-     -700,
-     -550
+     -770,
+     -658
     ]
    ],
    "kind": "map-only",
@@ -7208,43 +7391,16 @@
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
     {
-     "name": "栾氏",
-     "start": -700,
-     "source_entry_end": -550,
+     "name": "北虢",
+     "start": -770,
+     "source_entry_end": -658,
      "kind": "counties",
      "units": [
-      "栾城区",
-      "曲沃县",
-      "绛县"
+      "平陆县",
+      "夏县",
+      "垣曲县"
      ],
-     "note": "晋卿封邑：栾邑在今栾城区，后据曲沃、绛县一带，清单为两地合记。"
-    }
-   ]
-  },
-  "狐氏": {
-   "name": "狐氏",
-   "start": -700,
-   "end": -621,
-   "intervals": [
-    [
-     -700,
-     -621
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "狐氏",
-     "start": -700,
-     "source_entry_end": -621,
-     "kind": "counties",
-     "units": [
-      "尧都区",
-      "襄汾县"
-     ],
-     "note": "晋卿封邑，据疆域文本“临汾一带”，以临汾为核心取邻县襄汾；与贾国同在临汾，疆界难分。"
+     "note": "北虢夏阳，今山西平陆、夏县、垣曲一带；约，以都城为准。"
     }
    ]
   },
@@ -7276,358 +7432,6 @@
     }
    ]
   },
-  "韩氏": {
-   "name": "韩氏",
-   "start": -678,
-   "end": -476,
-   "intervals": [
-    [
-     -678,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "韩氏",
-     "start": -678,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "河津市",
-      "万荣县",
-      "夏县"
-     ],
-     "note": "晋卿封邑，以韩原（河津市）为核心取邻县；后扩至山西南部、河南北部约，清单为韩原核心。"
-    }
-   ]
-  },
-  "荀氏": {
-   "name": "荀氏",
-   "start": -677,
-   "end": -476,
-   "intervals": [
-    [
-     -677,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "荀氏",
-     "start": -677,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "新绛县",
-      "绛县",
-      "闻喜县"
-     ],
-     "note": "晋卿封邑，以荀邑（新绛县）为核心取邻县绛县、闻喜县。"
-    }
-   ]
-  },
-  "羊舌氏": {
-   "name": "羊舌氏",
-   "start": -676,
-   "end": -514,
-   "intervals": [
-    [
-     -676,
-     -514
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "羊舌氏",
-     "start": -676,
-     "source_entry_end": -514,
-     "kind": "counties",
-     "units": [
-      "洪洞县",
-      "沁县",
-      "尧都区"
-     ],
-     "note": "晋卿封邑，以羊舌邑（洪洞县）为核心取邻县沁县、临汾。"
-    }
-   ]
-  },
-  "赵氏": {
-   "name": "赵氏",
-   "start": -661,
-   "end": -476,
-   "intervals": [
-    [
-     -661,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "赵氏",
-     "start": -661,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "迎泽区",
-      "小店区",
-      "洪洞县",
-      "河津市",
-      "中牟县"
-     ],
-     "note": "晋卿封邑：晋阳（太原迎泽区、小店区）、赵城（洪洞县）、耿（河津市）、中牟四邑合记；后扩至山西大部、河北南部约，清单为四邑核心。"
-    }
-   ]
-  },
-  "魏氏": {
-   "name": "魏氏",
-   "start": -661,
-   "end": -476,
-   "intervals": [
-    [
-     -661,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "魏氏",
-     "start": -661,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "芮城县",
-      "盐湖区",
-      "尧都区",
-      "夏县"
-     ],
-     "note": "晋卿封邑：魏城（芮城县）、安邑（夏县）为核心，取运城盐湖区、临汾尧都区为邻地；后扩至山西南部、河南北部约，清单为核心。"
-    }
-   ]
-  },
-  "先氏": {
-   "name": "先氏",
-   "start": -650,
-   "end": -596,
-   "intervals": [
-    [
-     -650,
-     -596
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "先氏",
-     "start": -650,
-     "source_entry_end": -596,
-     "kind": "counties",
-     "units": [
-      "尧都区"
-     ],
-     "note": "封邑不详，约以山西临汾为准，极不确定。"
-    }
-   ]
-  },
-  "原氏": {
-   "name": "原氏",
-   "start": -650,
-   "end": -476,
-   "intervals": [
-    [
-     -650,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "原氏",
-     "start": -650,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "孟州市"
-     ],
-     "note": "封邑不详，或谓即原国故地济源；济源市不在GeoJSON县级名单中，以邻近的孟州市代指，存疑。"
-    }
-   ]
-  },
-  "柏氏": {
-   "name": "柏氏",
-   "start": -650,
-   "end": -476,
-   "intervals": [
-    [
-     -650,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "柏氏",
-     "start": -650,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "尧都区"
-     ],
-     "note": "封邑不详，约以山西临汾为准，极不确定。"
-    }
-   ]
-  },
-  "祁氏": {
-   "name": "祁氏",
-   "start": -650,
-   "end": -514,
-   "intervals": [
-    [
-     -650,
-     -514
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "祁氏",
-     "start": -650,
-     "source_entry_end": -514,
-     "kind": "counties",
-     "units": [
-      "祁县",
-      "太谷区"
-     ],
-     "note": "晋卿封邑，以祁邑（祁县）为核心取邻县太谷区。"
-    }
-   ]
-  },
-  "箕氏": {
-   "name": "箕氏",
-   "start": -650,
-   "end": -476,
-   "intervals": [
-    [
-     -650,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "箕氏",
-     "start": -650,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "尧都区"
-     ],
-     "note": "封邑不详，约以山西临汾为准，极不确定。"
-    }
-   ]
-  },
-  "续氏": {
-   "name": "续氏",
-   "start": -650,
-   "end": -476,
-   "intervals": [
-    [
-     -650,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "续氏",
-     "start": -650,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "尧都区"
-     ],
-     "note": "封邑不详，约以山西临汾为准，极不确定。"
-    }
-   ]
-  },
-  "胥氏": {
-   "name": "胥氏",
-   "start": -650,
-   "end": -574,
-   "intervals": [
-    [
-     -650,
-     -574
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "胥氏",
-     "start": -650,
-     "source_entry_end": -574,
-     "kind": "counties",
-     "units": [
-      "尧都区"
-     ],
-     "note": "封邑不详，约以山西临汾为准，极不确定。"
-    }
-   ]
-  },
-  "董氏": {
-   "name": "董氏",
-   "start": -650,
-   "end": -476,
-   "intervals": [
-    [
-     -650,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "董氏",
-     "start": -650,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "尧都区"
-     ],
-     "note": "封邑不详，约以山西临汾为准，极不确定。"
-    }
-   ]
-  },
   "滥国": {
    "name": "滥国",
    "start": -643,
@@ -7655,14 +7459,14 @@
     }
    ]
   },
-  "郤氏": {
-   "name": "郤氏",
-   "start": -633,
-   "end": -574,
+  "陆浑之戎": {
+   "name": "陆浑之戎",
+   "start": -638,
+   "end": -525,
    "intervals": [
     [
-     -633,
-     -574
+     -638,
+     -525
     ]
    ],
    "kind": "map-only",
@@ -7670,126 +7474,14 @@
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
     {
-     "name": "郤氏",
-     "start": -633,
-     "source_entry_end": -574,
+     "name": "陆浑之戎",
+     "start": -638,
+     "source_entry_end": -525,
      "kind": "counties",
      "units": [
-      "沁水县",
-      "泽州县",
-      "阳城县"
+      "伊川县"
      ],
-     "note": "晋卿封邑，郤邑今地有争议，取沁水一带约，邻县泽州县、阳城县为代表。"
-    }
-   ]
-  },
-  "中行氏": {
-   "name": "中行氏",
-   "start": -620,
-   "end": -493,
-   "intervals": [
-    [
-     -620,
-     -493
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "中行氏",
-     "start": -620,
-     "source_entry_end": -493,
-     "kind": "counties",
-     "units": [
-      "平遥县",
-      "太谷区",
-      "祁县"
-     ],
-     "note": "晋卿封邑，中行邑今地有争议，取平遥一带约，邻县太谷区、祁县为代表；太原以南约。"
-    }
-   ]
-  },
-  "籍氏": {
-   "name": "籍氏",
-   "start": -620,
-   "end": -476,
-   "intervals": [
-    [
-     -620,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "籍氏",
-     "start": -620,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "侯马市",
-      "曲沃县"
-     ],
-     "note": "晋卿封邑，封邑不详，约以晋都新绛附近（侯马市、曲沃县）为准。"
-    }
-   ]
-  },
-  "张氏": {
-   "name": "张氏",
-   "start": -600,
-   "end": -476,
-   "intervals": [
-    [
-     -600,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "张氏",
-     "start": -600,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "侯马市",
-      "曲沃县"
-     ],
-     "note": "晋卿封邑，封邑不详，约以山西南部晋都附近（侯马市、曲沃县）为准。"
-    }
-   ]
-  },
-  "智氏": {
-   "name": "智氏",
-   "start": -600,
-   "end": -476,
-   "intervals": [
-    [
-     -600,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "智氏",
-     "start": -600,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "沁县",
-      "迎泽区",
-      "阳曲县"
-     ],
-     "note": "晋卿封邑，以智邑（沁县）为核心，取太原迎泽区、阳曲县为晋中、晋北邻地。"
+     "note": "前638年迁于伊川，今河南洛阳伊川县；约，以都城为准。"
     }
    ]
   },
@@ -7899,33 +7591,6 @@
     }
    ]
   },
-  "范氏": {
-   "name": "范氏",
-   "start": -594,
-   "end": -493,
-   "intervals": [
-    [
-     -594,
-     -493
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "范氏",
-     "start": -594,
-     "source_entry_end": -493,
-     "kind": "counties",
-     "units": [
-      "范县",
-      "夏县"
-     ],
-     "note": "晋卿封邑：范邑在河南范县，安邑在山西夏县，两地合记。"
-    }
-   ]
-  },
   "刘国": {
    "name": "刘国",
    "start": -592,
@@ -7951,32 +7616,6 @@
       "宜阳县"
      ],
      "note": "据疆域文本“偃师、巩义西部、宜阳东部一带”，以都城偃师缑氏镇西南为核心取邻县。"
-    }
-   ]
-  },
-  "步氏": {
-   "name": "步氏",
-   "start": -590,
-   "end": -476,
-   "intervals": [
-    [
-     -590,
-     -476
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "步氏",
-     "start": -590,
-     "source_entry_end": -476,
-     "kind": "counties",
-     "units": [
-      "尧都区"
-     ],
-     "note": "步邑今地不详，约以临汾为准，极不确定。"
     }
    ]
   },
@@ -8098,6 +7737,41 @@
     }
    ]
   },
+  "西周国": {
+   "name": "西周国",
+   "start": -440,
+   "end": -256,
+   "intervals": [
+    [
+     -440,
+     -256
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "西周国",
+     "start": -440,
+     "source_entry_end": -256,
+     "kind": "counties",
+     "units": [
+      "老城区",
+      "西工区",
+      "涧西区",
+      "瀍河回族区",
+      "洛龙区",
+      "洛宁县",
+      "伊川县",
+      "嵩县",
+      "栾川县",
+      "汝阳县"
+     ],
+     "note": "新增（2026-12-01）：瀍水以西、洛河以南，洛阳三川郡10县；adcode 410302/410303/410305/410304/410311/410328/410329/410325/410324/410326。"
+    }
+   ]
+  },
   "邳国": {
    "name": "邳国",
    "start": -418,
@@ -8132,21 +7806,21 @@
   "赵国": {
    "name": "赵国",
    "start": -403,
-   "end": -222,
+   "end": -228,
    "intervals": [
     [
      -403,
-     -222
+     -228
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full",
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
     {
      "name": "赵国",
      "start": -403,
-     "source_entry_end": -222,
+     "source_entry_end": -228,
      "kind": "provinces",
      "units": [
       "河北省",
@@ -8154,7 +7828,7 @@
       "内蒙古自治区",
       "陕西省"
      ],
-     "note": "按period文件territory_provinces取整省近似；内蒙古仅南部、陕西仅东部，整省是近似。changes记录前306年赵武灵王胡服骑射北破林胡楼烦后得云中、雁门、代。"
+     "note": "按period文件territory_provinces取整省近似；内蒙古仅南部、陕西仅东部，整省是近似。changes记录前306年赵武灵王胡服骑射北破林胡楼烦后得云中、雁门、代。 基底及全部变化删关中五市+汉中北四县 (赵国从未据关中, 关中属秦)。"
     }
    ]
   },
@@ -8168,7 +7842,7 @@
      -230
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full",
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
@@ -8209,7 +7883,7 @@
      -225
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full",
    "coverage_note": "同名不同实，各自单行覆盖。",
    "source_rows": [
@@ -8225,7 +7899,7 @@
       "陕西省",
       "山东省"
      ],
-     "note": "按period文件territory_provinces取整省近似；河北仅南部、陕西仅东部、山东仅西部，整省是近似；都城由安邑迁大梁不改疆域大势，故无changes。"
+     "note": "按period文件territory_provinces取整省近似；河北仅南部、陕西仅东部、山东仅西部，整省是近似；都城由安邑迁大梁不改疆域大势，故无changes。 -230 变化已删 (洛阳属秦)。"
     }
    ]
   },
@@ -8263,6 +7937,62 @@
       "略阳县"
      ],
      "note": "按四川广元、陕西汉中一带的县拼出；广元市、汉中市等地级市名不在县级文件里，故用所辖区县。"
+    }
+   ]
+  },
+  "东周国": {
+   "name": "东周国",
+   "start": -367,
+   "end": -249,
+   "intervals": [
+    [
+     -367,
+     -249
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "东周国",
+     "start": -367,
+     "source_entry_end": -249,
+     "kind": "counties",
+     "units": [
+      "巩义市",
+      "偃师区"
+     ],
+     "note": "新增（2026-12-01）：巩城及周边七邑，巩义市、偃师区2县；adcode 410181/410381。七邑名目未载，几何为近似。"
+    }
+   ]
+  },
+  "费国": {
+   "name": "费国",
+   "start": -350,
+   "end": -249,
+   "intervals": [
+    [
+     -350,
+     -249
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "费国",
+     "start": -350,
+     "source_entry_end": -249,
+     "kind": "counties",
+     "units": [
+      "费县",
+      "平邑县",
+      "蒙阴县",
+      "沂南县"
+     ],
+     "note": "原鲁国季孙氏费邑，今山东费县一带；立国年代约前350年为推断，照抄period文件。"
     }
    ]
   },
@@ -8354,6 +8084,62 @@
       "九寨沟县"
      ],
      "note": "西南夷君长，按四川西北部汶川、茂县、理县一带的县拼出；阿坝藏族羌族自治州名不在县级文件里，故用所辖区县。"
+    }
+   ]
+  },
+  "哀牢": {
+   "name": "哀牢",
+   "start": -300,
+   "end": 76,
+   "intervals": [
+    [
+     -300,
+     76
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "哀牢",
+     "start": -300,
+     "source_entry_end": 76,
+     "kind": "counties",
+     "units": [
+      "临翔区",
+      "云县",
+      "凤庆县",
+      "勐海县",
+      "勐腊县",
+      "双江拉祜族佤族布朗族傣族自治县",
+      "墨江哈尼族自治县",
+      "孟连傣族拉祜族佤族自治县",
+      "宁洱哈尼族彝族自治县",
+      "思茅区",
+      "施甸县",
+      "昌宁县",
+      "景东彝族自治县",
+      "景洪市",
+      "景谷傣族彝族自治县",
+      "梁河县",
+      "永德县",
+      "江城哈尼族彝族自治县",
+      "沧源佤族自治县",
+      "澜沧拉祜族自治县",
+      "瑞丽市",
+      "盈江县",
+      "耿马傣族佤族自治县",
+      "腾冲市",
+      "芒市",
+      "西盟佤族自治县",
+      "镇康县",
+      "镇沅彝族哈尼族拉祜族自治县",
+      "陇川县",
+      "隆阳区",
+      "龙陵县"
+     ],
+     "note": "保山、德宏、临沧、普洱、西双版纳五地市州县级拼合；缅甸北部在县级数据覆盖范围外，未入几何。建国年不详，约前3世纪（B-U11），start -300 为约数。"
     }
    ]
   },
@@ -8557,6 +8343,40 @@
     }
    ]
   },
+  "代国（赵嘉）": {
+   "name": "代国（赵嘉）",
+   "start": -228,
+   "end": -222,
+   "intervals": [
+    [
+     -228,
+     -222
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "代国（赵嘉）",
+     "start": -228,
+     "source_entry_end": -222,
+     "kind": "counties",
+     "units": [
+      "蔚县",
+      "阳原县",
+      "怀安县",
+      "涿鹿县",
+      "代县",
+      "繁峙县",
+      "灵丘县",
+      "广灵县",
+      "浑源县"
+     ],
+     "note": "【大修2026-12-01 新增】赵嘉（代王嘉）, 都城 代（今河北蔚县代王城一带）; 来源 中文维基“代国 (战国）”“代王嘉”；《史记·秦始皇本纪》; 疆域 代地：今河北蔚县、阳原、怀安、涿鹿一带及山西代县、繁峙、灵丘一带（古代郡）。"
+    }
+   ]
+  },
   "秦朝": {
    "name": "秦朝",
    "start": -221,
@@ -8604,6 +8424,98 @@
     }
    ]
   },
+  "东胡": {
+   "name": "东胡",
+   "start": -209,
+   "end": -209,
+   "intervals": [
+    [
+     -209,
+     -209
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "东胡",
+     "start": -209,
+     "source_entry_end": -209,
+     "kind": "counties",
+     "units": [
+      "义县",
+      "乌兰浩特市",
+      "元宝山区",
+      "克什克腾旗",
+      "兴城市",
+      "凌河区",
+      "凌海市",
+      "凌源市",
+      "北票市",
+      "北镇市",
+      "南票区",
+      "双塔区",
+      "古塔区",
+      "喀喇沁左翼蒙古族自治县",
+      "喀喇沁旗",
+      "太和区",
+      "太平区",
+      "奈曼旗",
+      "宁城县",
+      "巴林右旗",
+      "巴林左旗",
+      "库伦旗",
+      "建平县",
+      "建昌县",
+      "开鲁县",
+      "彰武县",
+      "扎兰屯市",
+      "扎赉特旗",
+      "扎赉诺尔区",
+      "扎鲁特旗",
+      "敖汉旗",
+      "新巴尔虎右旗",
+      "新巴尔虎左旗",
+      "新邱区",
+      "朝阳县",
+      "松山区",
+      "林西县",
+      "根河市",
+      "海州区",
+      "海拉尔区",
+      "清河门区",
+      "满洲里市",
+      "牙克石市",
+      "科尔沁区",
+      "科尔沁右翼中旗",
+      "科尔沁右翼前旗",
+      "科尔沁左翼中旗",
+      "科尔沁左翼后旗",
+      "突泉县",
+      "红山区",
+      "细河区",
+      "绥中县",
+      "翁牛特旗",
+      "莫力达瓦达斡尔族自治旗",
+      "连山区",
+      "鄂伦春自治旗",
+      "鄂温克族自治旗",
+      "阜新蒙古族自治县",
+      "阿尔山市",
+      "阿荣旗",
+      "阿鲁科尔沁旗",
+      "陈巴尔虎旗",
+      "霍林郭勒市",
+      "额尔古纳市",
+      "黑山县",
+      "龙城区",
+      "龙港区"
+     ],
+     "note": "内蒙古东部（呼伦贝尔、兴安盟、通辽、赤峰）+ 辽宁西部（锦州、阜新、朝阳、葫芦岛）地市州县级拼合，约数边界；建国年不详（B-U10），start -209 为灭亡年、非建国年。"
+    }
+   ]
+  },
   "匈奴": {
    "name": "匈奴",
    "start": -209,
@@ -8631,6 +8543,312 @@
       "陕西省"
      ],
      "note": "按period文件territory_provinces取整省近似；核心在蒙古高原，今蒙古国大部在文件覆盖范围之外，无法画出，仅以境内省份示意。"
+    }
+   ]
+  },
+  "汉": {
+   "name": "汉",
+   "start": -206,
+   "end": -202,
+   "intervals": [
+    [
+     -206,
+     -202
+    ]
+   ],
+   "kind": "important",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "汉",
+     "start": -206,
+     "source_entry_end": -202,
+     "kind": "counties",
+     "units": [
+      "万源市",
+      "三台县",
+      "东兴区",
+      "东坡区",
+      "中江县",
+      "丹棱县",
+      "乐至县",
+      "五通桥区",
+      "井研县",
+      "什邡市",
+      "仁寿县",
+      "仪陇县",
+      "佛坪县",
+      "兴文县",
+      "利州区",
+      "前锋区",
+      "剑阁县",
+      "勉县",
+      "北川羌族自治县",
+      "华蓥市",
+      "南江县",
+      "南溪区",
+      "南郑区",
+      "南部县",
+      "双流区",
+      "叙州区",
+      "叙永县",
+      "古蔺县",
+      "合江县",
+      "名山区",
+      "嘉陵区",
+      "城固县",
+      "大安区",
+      "大竹县",
+      "大英县",
+      "大邑县",
+      "天全县",
+      "夹江县",
+      "威远县",
+      "宁强县",
+      "宁陕县",
+      "安居区",
+      "安岳县",
+      "安州区",
+      "宝兴县",
+      "宣汉县",
+      "富顺县",
+      "射洪市",
+      "屏山县",
+      "岚皋县",
+      "岳池县",
+      "峨眉山市",
+      "峨边彝族自治县",
+      "崇州市",
+      "巴州区",
+      "市中区",
+      "平利县",
+      "平昌县",
+      "平武县",
+      "广安区",
+      "广汉市",
+      "开江县",
+      "彭山区",
+      "彭州市",
+      "恩阳区",
+      "成华区",
+      "新津区",
+      "新都区",
+      "旌阳区",
+      "旬阳市",
+      "旺苍县",
+      "昭化区",
+      "朝天区",
+      "梓潼县",
+      "武侯区",
+      "武胜县",
+      "汉台区",
+      "汉源县",
+      "汉滨区",
+      "汉阴县",
+      "江安县",
+      "江油市",
+      "江阳区",
+      "沐川县",
+      "沙湾区",
+      "沿滩区",
+      "泸县",
+      "洋县",
+      "洪雅县",
+      "涪城区",
+      "渠县",
+      "温江区",
+      "游仙区",
+      "犍为县",
+      "珙县",
+      "留坝县",
+      "略阳县",
+      "白河县",
+      "盐亭县",
+      "石棉县",
+      "石泉县",
+      "筠连县",
+      "简阳市",
+      "紫阳县",
+      "纳溪区",
+      "绵竹市",
+      "罗江区",
+      "翠屏区",
+      "自流井区",
+      "船山区",
+      "芦山县",
+      "苍溪县",
+      "荣县",
+      "荥经县",
+      "营山县",
+      "蒲江县",
+      "蓬安县",
+      "蓬溪县",
+      "西乡县",
+      "西充县",
+      "贡井区",
+      "资中县",
+      "达川区",
+      "通川区",
+      "通江县",
+      "邛崃市",
+      "邻水县",
+      "郫都区",
+      "都江堰市",
+      "金口河区",
+      "金堂县",
+      "金牛区",
+      "锦江区",
+      "镇坪县",
+      "镇巴县",
+      "长宁县",
+      "阆中市",
+      "隆昌市",
+      "雁江区",
+      "雨城区",
+      "青川县",
+      "青白江区",
+      "青神县",
+      "青羊区",
+      "顺庆区",
+      "马边彝族自治县",
+      "高县",
+      "高坪区",
+      "龙泉驿区",
+      "龙马潭区"
+     ],
+     "note": "都南郑，巴、蜀、汉中三郡；150县 + 重庆市省界 proxy，覆盖 -206..-202。"
+    }
+   ]
+  },
+  "西楚": {
+   "name": "西楚",
+   "start": -206,
+   "end": -202,
+   "intervals": [
+    [
+     -206,
+     -202
+    ]
+   ],
+   "kind": "important",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "西楚",
+     "start": -206,
+     "source_entry_end": -202,
+     "kind": "counties",
+     "units": [
+      "东明县",
+      "东海县",
+      "丰县",
+      "临泉县",
+      "云龙区",
+      "五河县",
+      "八公山区",
+      "凤台县",
+      "利辛县",
+      "单县",
+      "台儿庄区",
+      "商水县",
+      "嘉祥县",
+      "固镇县",
+      "埇桥区",
+      "夏邑县",
+      "大通区",
+      "太和县",
+      "太康县",
+      "宁陵县",
+      "定陶区",
+      "宿城区",
+      "宿豫区",
+      "寿县",
+      "山亭区",
+      "峄城区",
+      "川汇区",
+      "巨野县",
+      "市中区",
+      "微山县",
+      "怀远县",
+      "成武县",
+      "扶沟县",
+      "新沂市",
+      "曹县",
+      "杜集区",
+      "柘城县",
+      "梁园区",
+      "民权县",
+      "永城市",
+      "沈丘县",
+      "沛县",
+      "沭阳县",
+      "泉山区",
+      "泗县",
+      "泗洪县",
+      "泗阳县",
+      "洪泽区",
+      "海州区",
+      "涟水县",
+      "涡阳县",
+      "淮上区",
+      "淮安区",
+      "淮阳区",
+      "淮阴区",
+      "清江浦区",
+      "滕州市",
+      "潘集区",
+      "濉溪县",
+      "灌云县",
+      "灌南县",
+      "灵璧县",
+      "烈山区",
+      "牡丹区",
+      "田家庵区",
+      "界首市",
+      "盱眙县",
+      "相山区",
+      "睢县",
+      "睢宁县",
+      "睢阳区",
+      "砀山县",
+      "禹会区",
+      "舒城县",
+      "萧县",
+      "蒙城县",
+      "薛城区",
+      "虞城县",
+      "蚌山区",
+      "裕安区",
+      "西华县",
+      "谢家集区",
+      "谯城区",
+      "贾汪区",
+      "赣榆区",
+      "连云区",
+      "邳州市",
+      "郓城县",
+      "郯城县",
+      "郸城县",
+      "鄄城县",
+      "金乡县",
+      "金安区",
+      "金湖县",
+      "铜山区",
+      "阜南县",
+      "霍邱县",
+      "项城市",
+      "颍上县",
+      "颍东区",
+      "颍州区",
+      "颍泉区",
+      "鱼台县",
+      "鹿邑县",
+      "鼓楼区",
+      "龙子湖区"
+     ],
+     "note": "都彭城，梁、楚九郡；106县，覆盖 -206..-202。"
     }
    ]
   },
@@ -8708,7 +8926,7 @@
       "辽宁省",
       "内蒙古自治区"
      ],
-     "note": "按period文件territory_provinces取末期疆域整省近似；新疆、辽宁、内蒙古均仅部分在汉境内，整省是近似。changes记录前60年置西域都护府后达到该疆域。"
+     "note": "按period文件territory_provinces取末期疆域整省近似；新疆、辽宁、内蒙古均仅部分在汉境内，整省是近似。changes记录前60年置西域都护府后达到该疆域。 -111 变化去海南主岛 (前 110 年正式纳入)。"
     }
    ]
   },
@@ -8741,16 +8959,20 @@
   "夫余": {
    "name": "夫余",
    "start": -200,
-   "end": 220,
+   "end": 494,
    "intervals": [
     [
      -200,
      220
+    ],
+    [
+     220,
+     494
     ]
    ],
    "kind": "map-only",
    "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "coverage_note": "续接条目：两段区间连续（220 年衔接），无断档；分期03行覆盖至 220，续接行覆盖 220..494。",
    "source_rows": [
     {
      "name": "夫余",
@@ -8784,6 +9006,39 @@
       "阿城区"
      ],
      "note": "按吉林中部农安、扶余与黑龙江南部哈尔滨一带的县拼出；长春市、哈尔滨市等地级市名不在县级文件里，故用所辖区县。"
+    },
+    {
+     "name": "夫余",
+     "start": 220,
+     "source_entry_end": 494,
+     "kind": "mixed",
+     "units": [
+      "农安县",
+      "扶余市",
+      "德惠市",
+      "榆树市",
+      "九台区",
+      "公主岭市",
+      "梨树县",
+      "双辽市",
+      "伊通满族自治县",
+      "长岭县",
+      "乾安县",
+      "前郭尔罗斯蒙古族自治县",
+      "呼兰区",
+      "双城区",
+      "五常市",
+      "尚志市",
+      "宾县",
+      "巴彦县",
+      "木兰县",
+      "通河县",
+      "方正县",
+      "依兰县",
+      "延寿县",
+      "阿城区"
+     ],
+     "note": "【大修2026-12-01 新增】夫余王, 都城 今吉林长春市农安县（夫余城）; 来源 吉林省政区沿革；开原市志；维基“夫余”; 疆域 吉林一带（沿用 220 年版）。"
     }
    ]
   },
@@ -8880,16 +9135,20 @@
   "高句丽": {
    "name": "高句丽",
    "start": -37,
-   "end": 220,
+   "end": 668,
    "intervals": [
     [
      -37,
      220
+    ],
+    [
+     220,
+     668
     ]
    ],
    "kind": "map-only",
    "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "coverage_note": "续接条目：两段区间连续（220 年衔接），无断档；分期03行覆盖至 220，续接行覆盖 220..668。",
    "source_rows": [
     {
      "name": "高句丽",
@@ -8924,6 +9183,40 @@
       "汪清县"
      ],
      "note": "按吉林东南部、辽宁东部一带的县拼出；后期都城平壤在今朝鲜，在文件覆盖范围之外，无法画出。"
+    },
+    {
+     "name": "高句丽",
+     "start": 220,
+     "source_entry_end": 668,
+     "kind": "mixed",
+     "units": [
+      "集安市",
+      "桓仁满族自治县",
+      "宽甸满族自治县",
+      "凤城市",
+      "东港市",
+      "通化县",
+      "柳河县",
+      "梅河口市",
+      "辉南县",
+      "抚松县",
+      "靖宇县",
+      "临江市",
+      "长白朝鲜族自治县",
+      "浑江区",
+      "江源区",
+      "东昌区",
+      "二道江区",
+      "延吉市",
+      "图们市",
+      "珲春市",
+      "龙井市",
+      "和龙市",
+      "敦化市",
+      "安图县",
+      "汪清县"
+     ],
+     "note": "【大修2026-12-01 新增】朱蒙（东明王）, 都城 国内城（今吉林集安市；后迁平壤）; 来源 《吉林省政区沿革》；维基“高句丽”; 疆域 辽东 + 朝鲜半岛北部（沿用 220 年版）。"
     }
    ]
   },
@@ -9040,7 +9333,7 @@
      25
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full",
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
@@ -9229,6 +9522,8 @@
      "units": [
       "四川省",
       "重庆市",
+      "云南省",
+      "贵州省",
       "汉台区",
       "南郑区",
       "勉县",
@@ -9262,7 +9557,7 @@
       "来凤县",
       "鹤峰县"
      ],
-     "note": "核心在四川、重庆（整省近似，重庆县级数据缺失故用直辖市级）；陕西南部汉中、安康与湖北西部十堰、恩施一带用县拼出。"
+     "note": "核心在四川、重庆（整省近似，重庆县级数据缺失故用直辖市级）；陕西南部汉中、安康与湖北西部十堰、恩施一带用县拼出；云南、贵州为益州南部（整省近似，实为云南中北部+贵州全省）。"
     }
    ]
   },
@@ -9560,16 +9855,19 @@
      "source_entry_end": 376,
      "kind": "mixed",
      "units": [
-      "甘肃省",
-      "宁夏回族自治区",
-      "新疆维吾尔自治区",
+      "武威市",
+      "金昌市",
+      "张掖市",
+      "酒泉市",
+      "嘉峪关市",
       "乐都区",
       "平安区",
       "互助土族自治县",
       "湟中区",
-      "大通回族土族自治县"
+      "大通回族土族自治县",
+      "海晏县"
      ],
-     "note": "河西走廊及陇右为甘肃全省加宁夏西部（省级近似）；青海东部只取湟水流域诸县；新疆大部极盛时为羁縻/都护性质，省级近似。"
+     "note": "301–323年基底=河西走廊（武威/金昌/张掖/酒泉/嘉峪关）+西平郡（乐都/平安/互助/湟中/大通）+西海郡（海晏）；陇右（金城/陇西/天水）当时属晋之秦州，324年变化再加陇右。青海东部只取湟水流域诸县；新疆大部极盛时为羁縻/都护性质，省级近似。【C组修复2026-12-01】"
     }
    ]
   },
@@ -9593,9 +9891,16 @@
      "source_entry_end": 329,
      "kind": "provinces",
      "units": [
-      "山西省"
+      "离石区",
+      "柳林县",
+      "中阳县",
+      "方山县",
+      "交口县",
+      "石楼县",
+      "临县",
+      "兴县"
      ],
-     "note": "304 年刘渊仅据山西离石/左国城一带，基底取山西省作省级近似；316 年灭西晋后疆域大扩，见 changes。"
+     "note": "304 年刘渊仅据山西离石/左国城一带，基底取山西省作省级近似；316 年灭西晋后疆域大扩，见 changes。 基底缩为离石一带 1.49 (304 年刘渊初据离石)。"
     }
    ]
   },
@@ -9617,12 +9922,28 @@
      "name": "成汉",
      "start": 304,
      "source_entry_end": 347,
-     "kind": "provinces",
+     "kind": "mixed",
      "units": [
-      "四川省",
+      "成都市",
+      "自贡市",
+      "泸州市",
+      "德阳市",
+      "绵阳市",
+      "广元市",
+      "遂宁市",
+      "内江市",
+      "乐山市",
+      "南充市",
+      "眉山市",
+      "宜宾市",
+      "广安市",
+      "达州市",
+      "雅安市",
+      "巴中市",
+      "资阳市",
       "重庆市"
      ],
-     "note": "益州全境，成都平原为核心；按 period 文件 territory_provinces 取四川加重庆，省级近似。"
+     "note": "304–313年基底=成都平原及巴蜀盆地（去川西高原阿坝/甘孜、凉山/攀枝花，去汉中）；314年变化加汉中，334年变化加宁州（云南）。【C组修复2026-12-01】"
     }
    ]
   },
@@ -9707,16 +10028,12 @@
    "intervals": [
     [
      313,
-     371
-    ],
-    [
-     405,
      663
     ]
    ],
    "kind": "map-only",
    "coverage": "full within intervals",
-   "coverage_note": "每段区间各有一行映射；断档年份（吐谷浑 372..404；费国 -475..-351）无映射——按裁定不画，不算缺失。",
+   "coverage_note": "每段区间各有一行映射；断档年份（吐谷浑 372..404）无映射——按裁定不画，不算缺失。",
    "source_rows": [
     {
      "name": "吐谷浑",
@@ -9734,7 +10051,7 @@
       "红原县",
       "阿坝县"
      ],
-     "note": "青海全境用省，其余甘肃南部、川西北、新疆且末若羌一带用县表示；西端止于若羌、且末，未及整个新疆。"
+     "note": "青海全境用省，其余甘肃南部、川西北、新疆且末若羌一带用县表示；西端止于若羌、且末，未及整个新疆。 (313,663) 条目 changes 为 [329,414,500], 无 371/405 断点; (329,589) 条目已废弃 (其 405 变化与基底相同, 无实际变化), 不动。"
     },
     {
      "name": "吐谷浑",
@@ -9752,7 +10069,7 @@
       "红原县",
       "阿坝县"
      ],
-     "note": "青海大部取全省，甘肃南部及四川西北部取接壤诸县；极盛时西及鄯善（今新疆若羌一带）未单列。371 年为前秦所灭，405 年复国，疆域同前，见 changes。"
+     "note": "青海大部取全省，甘肃南部及四川西北部取接壤诸县；极盛时西及鄯善（今新疆若羌一带）未单列。371年碎奚向前秦称臣，非灭亡；王系连续无断，405年“复国”不存在（2026-12-01大修批裁定单区间[313,663]）。【C组修复2026-12-01】"
     }
    ]
   },
@@ -9812,9 +10129,10 @@
      "source_entry_end": 351,
      "kind": "provinces",
      "units": [
-      "河北省"
+      "邢台市",
+      "邯郸市"
      ],
-     "note": "319 年石勒仅据河北襄国（邢台）一带，基底取河北省作省级近似；329 年灭前赵后基本统一北方，见 changes。"
+     "note": "319 年石勒仅据河北襄国（邢台）一带，基底取河北省作省级近似；329 年灭前赵后基本统一北方，见 changes。 基底缩为襄国/冀南 2.48 (319 年石勒初据襄国)。"
     }
    ]
   },
@@ -9978,14 +10296,15 @@
      "source_entry_end": 407,
      "kind": "mixed",
      "units": [
-      "河北省",
-      "辽宁省",
-      "山东省",
-      "河南省",
-      "北京市",
-      "天津市"
+      "石家庄市",
+      "邢台市",
+      "邯郸市",
+      "定州市",
+      "安阳市",
+      "朝阳市",
+      "葫芦岛市"
      ],
-     "note": "384 年据河北、辽宁、山东、河南一带，省级近似；397 年中山陷于北魏后仅剩辽西一隅，见 changes。"
+     "note": "384 年据河北、辽宁、山东、河南一带，省级近似；397 年中山陷于北魏后仅剩辽西一隅，见 changes。 基底缩为冀中南+辽西 8.04 (384 年慕容垂初据中山/辽西)。"
     }
    ]
   },
@@ -10157,7 +10476,7 @@
       "怀安县",
       "蔚县"
      ],
-     "note": "386 年拓跋珪复代国，基底为代地（内蒙古中南部、山西北部、河北西北部），取沿线诸县；439 年灭北凉统一北方，见 changes。"
+     "note": "386 年拓跋珪复代国，基底为代地（内蒙古中南部、山西北部、河北西北部），取沿线诸县；439 年灭北凉统一北方，见 changes。 397/410 删河南+辽宁全省包络; 436=新410+辽西走廊; 443=新439+仇池; 451 变化删除。"
     }
    ]
   },
@@ -10570,6 +10889,116 @@
     }
    ]
   },
+  "邓至国": {
+   "name": "邓至国",
+   "start": 430,
+   "end": 554,
+   "intervals": [
+    [
+     430,
+     554
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "邓至国",
+     "start": 430,
+     "source_entry_end": 554,
+     "kind": "counties",
+     "units": [
+      "文县",
+      "九寨沟县",
+      "松潘县"
+     ],
+     "note": "【C组修复2026-12-01 新增】像舒治，都城 邓至城（今四川九寨沟县西）；来源 《周书》卷四十九·邓至传《魏书》卷一百零一·邓至传；疆域 白水江及岷江上游，今甘肃文县至四川松潘一带。起年430年为约数。"
+    }
+   ]
+  },
+  "武都国": {
+   "name": "武都国",
+   "start": 443,
+   "end": 477,
+   "intervals": [
+    [
+     443,
+     477
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "武都国",
+     "start": 443,
+     "source_entry_end": 477,
+     "kind": "counties",
+     "units": [
+      "陇南市"
+     ],
+     "note": "【C组修复2026-12-01 新增】杨文德，都城 葭芦（今甘肃陇南市武都区）；来源 《魏书·氐传》；疆域 武都及周边，今甘肃陇南市一带。"
+    }
+   ]
+  },
+  "高昌国": {
+   "name": "高昌国",
+   "start": 460,
+   "end": 640,
+   "intervals": [
+    [
+     460,
+     640
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "高昌国",
+     "start": 460,
+     "source_entry_end": 640,
+     "kind": "counties",
+     "units": [
+      "吐鲁番市"
+     ],
+     "note": "【C组修复2026-12-01 新增】阚伯周，都城 高昌（今新疆吐鲁番市高昌区）；来源 《魏书·高昌传》《周书》《新唐书·高昌传》；疆域 吐鲁番盆地，今新疆吐鲁番市一带。"
+    }
+   ]
+  },
+  "武兴国": {
+   "name": "武兴国",
+   "start": 478,
+   "end": 553,
+   "intervals": [
+    [
+     478,
+     553
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "武兴国",
+     "start": 478,
+     "source_entry_end": 553,
+     "kind": "counties",
+     "units": [
+      "略阳县",
+      "宁强县",
+      "武都区",
+      "文县",
+      "康县"
+     ],
+     "note": "【C组修复2026-12-01 新增】杨文弘，都城 武兴（今陕西略阳）；来源 《魏书·氐传》《水经注疏》；疆域 略阳、武都一带，今陕西汉中市西部、甘肃陇南市东部。"
+    }
+   ]
+  },
   "南齐": {
    "name": "南齐",
    "start": 479,
@@ -10590,19 +11019,22 @@
      "source_entry_end": 502,
      "kind": "provinces",
      "units": [
-      "江苏省",
-      "浙江省",
-      "福建省",
-      "江西省",
-      "湖南省",
-      "湖北省",
+      "云南省",
+      "四川省",
       "安徽省",
       "广东省",
       "广西壮族自治区",
-      "四川省",
-      "重庆市"
+      "江苏省",
+      "江西省",
+      "河南省",
+      "浙江省",
+      "湖北省",
+      "湖南省",
+      "福建省",
+      "重庆市",
+      "陕西省"
      ],
-     "note": "疆域同刘宋，省级近似：南方诸省为全境，江苏/安徽/湖北只取淮河—长江以南、四川只东部。"
+     "note": "疆域同刘宋，省级近似：南方诸省为全境，江苏/安徽/湖北只取淮河—长江以南、四川只东部。 基底加汉中/安康+南阳/信阳 (479 年均属南齐)。"
     }
    ]
   },
@@ -10626,19 +11058,21 @@
      "source_entry_end": 557,
      "kind": "provinces",
      "units": [
-      "江苏省",
-      "浙江省",
-      "福建省",
-      "江西省",
-      "湖南省",
-      "湖北省",
+      "云南省",
+      "四川省",
       "安徽省",
       "广东省",
       "广西壮族自治区",
-      "四川省",
-      "重庆市"
+      "江苏省",
+      "江西省",
+      "浙江省",
+      "湖北省",
+      "湖南省",
+      "福建省",
+      "重庆市",
+      "陕西省"
      ],
-     "note": "疆域同刘宋、南齐；侯景之乱（548–552）后元气大伤，554 年江陵陷于西魏、四川为西魏所夺，见 changes。"
+     "note": "疆域同刘宋、南齐；侯景之乱（548–552）后元气大伤，554 年江陵陷于西魏、四川为西魏所夺，见 changes。 基底加汉中/安康 (502 年属梁); 河南 0.02 正确不动 (南阳 498 已失)。"
     }
    ]
   },
@@ -10782,60 +11216,14 @@
     }
    ]
   },
-  "东突厥": {
-   "name": "东突厥",
-   "start": 552,
-   "end": 630,
-   "intervals": [
-    [
-     552,
-     630
-    ]
-   ],
-   "kind": "map-only",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "东突厥",
-     "start": 552,
-     "source_entry_end": 630,
-     "kind": "mixed",
-     "units": [
-      "内蒙古自治区",
-      "云冈区",
-      "云州区",
-      "阳高县",
-      "天镇县",
-      "浑源县",
-      "广灵县",
-      "灵丘县",
-      "朔城区",
-      "平鲁区",
-      "山阴县",
-      "应县",
-      "怀仁市",
-      "怀安县",
-      "万全区",
-      "尚义县",
-      "张北县",
-      "沽源县",
-      "丰宁满族自治县",
-      "围场满族蒙古族自治县",
-      "承德县"
-     ],
-     "note": "主体在今蒙古国境内，超出覆盖范围；境内部分为内蒙古全境加山西北部、河北北部诸县。"
-    }
-   ]
-  },
   "突厥": {
    "name": "突厥",
    "start": 552,
-   "end": 581,
+   "end": 583,
    "intervals": [
     [
      552,
-     581
+     583
     ]
    ],
    "kind": "map-only",
@@ -10845,7 +11233,7 @@
     {
      "name": "突厥",
      "start": 552,
-     "source_entry_end": 581,
+     "source_entry_end": 583,
      "kind": "counties",
      "units": [
       "阿勒泰市",
@@ -10866,6 +11254,34 @@
       "阿巴嘎旗"
      ],
      "note": "漠北及阿尔泰山游牧汗国，实疆为蒙古高原及西域北部，大部在今蒙古国境内，超出 GeoJSON 覆盖；本表仅取今中国境内阿尔泰山及内蒙古北部边境诸县旗作示意。"
+    }
+   ]
+  },
+  "阴平国": {
+   "name": "阴平国",
+   "start": 553,
+   "end": 580,
+   "intervals": [
+    [
+     553,
+     580
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "阴平国",
+     "start": 553,
+     "source_entry_end": 580,
+     "kind": "counties",
+     "units": [
+      "文县",
+      "青川县",
+      "平武县"
+     ],
+     "note": "【C组修复2026-12-01 新增】杨广香，都城 阴平（今甘肃文县）；来源 《魏书·氐传》《北史·氐传》；疆域 阴平一带，今甘肃文县及四川青川、平武一带。"
     }
    ]
   },
@@ -10954,6 +11370,65 @@
     }
    ]
   },
+  "梁（萧庄）": {
+   "name": "梁（萧庄）",
+   "start": 557,
+   "end": 560,
+   "intervals": [
+    [
+     557,
+     560
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "梁（萧庄）",
+     "start": 557,
+     "source_entry_end": 560,
+     "kind": "counties",
+     "units": [
+      "武昌区",
+      "鄂城区",
+      "华容区",
+      "梁子湖区",
+      "黄石港区",
+      "西塞山区",
+      "下陆区",
+      "铁山区",
+      "阳新县",
+      "大冶市",
+      "咸安区",
+      "嘉鱼县",
+      "通城县",
+      "崇阳县",
+      "通山县",
+      "赤壁市",
+      "黄州区",
+      "团风县",
+      "浠水县",
+      "蕲春县",
+      "武穴市",
+      "黄梅县",
+      "长沙市",
+      "株洲市",
+      "湘潭市",
+      "衡阳市",
+      "邵阳市",
+      "岳阳市",
+      "常德市",
+      "益阳市",
+      "郴州市",
+      "永州市",
+      "怀化市",
+      "娄底市"
+     ],
+     "note": "【C组修复2026-12-01 新增】萧庄（王琳拥立），都城 郢州夏口城（今湖北武汉市武昌区）；来源 《梁书》《南史·王琳传》《资治通鉴》卷一百六十七至一百六十八；疆域 郢州、湘州，今湖北东部、湖南大部。"
+    }
+   ]
+  },
   "陈": {
    "name": "陈",
    "start": 557,
@@ -10972,18 +11447,17 @@
      "name": "陈",
      "start": 557,
      "source_entry_end": 589,
-     "kind": "provinces",
+     "kind": "mixed",
      "units": [
       "江苏省",
       "浙江省",
       "福建省",
       "江西省",
-      "湖南省",
       "广东省",
       "广西壮族自治区",
       "安徽省"
      ],
-     "note": "南朝末朝，长江以南：浙江/福建/江西/湖南/广东/广西为全境，江苏/安徽只取长江以南；湖北江陵已属西梁/北周，不在其内。"
+     "note": "南朝末朝，长江以南：浙江/福建/江西/湖南/广东/广西为全境，江苏/安徽只取长江以南；湖北江陵已属西梁/北周，不在其内。560年克王琳得郢州（鄂东）、湘州（湖南），见changes；557–559年郢州、湘州属王琳—萧庄梁余部。【C组修复2026-12-01】【FIX-EXT 2026-12-02】base units 去湖南省。"
     }
    ]
   },
@@ -11027,6 +11501,52 @@
       "云南省"
      ],
      "note": "照 period 文件 territory_provinces 的 18 省；交趾（今越南北部）超出覆盖范围，未列入。"
+    }
+   ]
+  },
+  "东突厥": {
+   "name": "东突厥",
+   "start": 583,
+   "end": 630,
+   "intervals": [
+    [
+     583,
+     630
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "东突厥",
+     "start": 583,
+     "source_entry_end": 630,
+     "kind": "mixed",
+     "units": [
+      "内蒙古自治区",
+      "云冈区",
+      "云州区",
+      "阳高县",
+      "天镇县",
+      "浑源县",
+      "广灵县",
+      "灵丘县",
+      "朔城区",
+      "平鲁区",
+      "山阴县",
+      "应县",
+      "怀仁市",
+      "怀安县",
+      "万全区",
+      "尚义县",
+      "张北县",
+      "沽源县",
+      "丰宁满族自治县",
+      "围场满族蒙古族自治县",
+      "承德县"
+     ],
+     "note": "主体在今蒙古国境内，超出覆盖范围；境内部分为内蒙古全境加山西北部、河北北部诸县。 行起点 552→583 (merged 起年 583); governing 变化为 581, 555/577 已在跨度外 (ignored)。"
     }
    ]
   },
@@ -11078,6 +11598,458 @@
       "阿图什市"
      ],
      "note": "主体在中亚（七河、河中、费尔干纳），超出覆盖范围；境内部分取新疆西部、北部诸县（伊犁、塔城、阿克苏、喀什一带）。"
+    }
+   ]
+  },
+  "魏（翟让）": {
+   "name": "魏（翟让）",
+   "start": 613,
+   "end": 617,
+   "intervals": [
+    [
+     613,
+     617
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "魏（翟让）",
+     "start": 613,
+     "source_entry_end": 617,
+     "kind": "counties",
+     "units": [
+      "滑县",
+      "浚县",
+      "淇县",
+      "卫辉市",
+      "辉县市",
+      "获嘉县",
+      "原阳县",
+      "延津县",
+      "封丘县",
+      "长垣市",
+      "濮阳市",
+      "清丰县",
+      "南乐县",
+      "范县",
+      "台前县",
+      "安阳市",
+      "汤阴县",
+      "内黄县",
+      "林州市"
+     ],
+     "note": "【大修2026-12-01 新增】翟让, 都城 瓦岗（今河南滑县一带）; 来源 维基“翟让”；隋末唐初群雄一览; 疆域 河南北部：滑县、浚县、淇县、卫辉、安阳、濮阳一带。"
+    }
+   ]
+  },
+  "楚（林士弘）": {
+   "name": "楚（林士弘）",
+   "start": 616,
+   "end": 622,
+   "intervals": [
+    [
+     616,
+     622
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "楚（林士弘）",
+     "start": 616,
+     "source_entry_end": 622,
+     "kind": "counties",
+     "units": [
+      "章贡区",
+      "南康区",
+      "赣县区",
+      "信丰县",
+      "大余县",
+      "上犹县",
+      "崇义县",
+      "安远县",
+      "龙南市",
+      "定南县",
+      "全南县",
+      "宁都县",
+      "于都县",
+      "兴国县",
+      "瑞金市",
+      "会昌县",
+      "石城县",
+      "寻乌县",
+      "吉安市",
+      "抚州市",
+      "南昌市",
+      "九江市",
+      "潮州市",
+      "梅州市",
+      "河源市",
+      "韶关市"
+     ],
+     "note": "【大修2026-12-01 新增】林士弘, 都城 虔州（今江西赣州市章贡区）; 来源 维基“林士弘”；隋唐五代地方政权君主列表; 疆域 江西大部及广东东部、北部：赣州、吉安、抚州、南昌、九江、潮州、梅州、河源、韶关一带。"
+    }
+   ]
+  },
+  "吴（杜伏威）": {
+   "name": "吴（杜伏威）",
+   "start": 617,
+   "end": 619,
+   "intervals": [
+    [
+     617,
+     619
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "吴（杜伏威）",
+     "start": 617,
+     "source_entry_end": 619,
+     "kind": "counties",
+     "units": [
+      "和县",
+      "含山县",
+      "巢湖市",
+      "庐江县",
+      "无为市",
+      "芜湖市",
+      "宣城市",
+      "马鞍山市",
+      "南京市",
+      "扬州市",
+      "泰州市",
+      "镇江市",
+      "常州市"
+     ],
+     "note": "【大修2026-12-01 新增】杜伏威, 都城 历阳（今安徽和县）; 来源 维基“杜伏威”；唐朝开国战争; 疆域 江淮：安徽南部（和县、巢湖、芜湖、宣城、马鞍山）及江苏中部（南京、扬州、泰州、镇江、常州）。"
+    }
+   ]
+  },
+  "定阳（刘武周）": {
+   "name": "定阳（刘武周）",
+   "start": 617,
+   "end": 620,
+   "intervals": [
+    [
+     617,
+     620
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "定阳（刘武周）",
+     "start": 617,
+     "source_entry_end": 620,
+     "kind": "counties",
+     "units": [
+      "朔城区",
+      "平鲁区",
+      "山阴县",
+      "应县",
+      "怀仁市",
+      "云冈区",
+      "云州区",
+      "浑源县",
+      "代县",
+      "繁峙县",
+      "原平市",
+      "忻府区",
+      "定襄县",
+      "五台县",
+      "岢岚县",
+      "宁武县",
+      "神池县",
+      "五寨县",
+      "河曲县",
+      "保德县",
+      "偏关县"
+     ],
+     "note": "【大修2026-12-01 新增】刘武周, 都城 马邑（今山西朔州市）; 来源 维基“刘武周”; 疆域 山西北部：朔州、大同、忻州北部一带。"
+    }
+   ]
+  },
+  "梁（萧铣）": {
+   "name": "梁（萧铣）",
+   "start": 617,
+   "end": 621,
+   "intervals": [
+    [
+     617,
+     621
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "梁（萧铣）",
+     "start": 617,
+     "source_entry_end": 621,
+     "kind": "counties",
+     "units": [
+      "江陵区",
+      "荆州区",
+      "公安县",
+      "石首市",
+      "监利市",
+      "洪湖市",
+      "仙桃市",
+      "天门市",
+      "潜江市",
+      "宜昌市",
+      "枝江市",
+      "当阳市",
+      "襄阳市",
+      "长沙市",
+      "岳阳市",
+      "常德市",
+      "益阳市",
+      "衡阳市",
+      "邵阳市",
+      "永州市",
+      "郴州市",
+      "桂林市",
+      "柳州市",
+      "梧州市",
+      "贺州市",
+      "韶关市",
+      "清远市"
+     ],
+     "note": "【大修2026-12-01 新增】萧铣, 都城 江陵（今湖北荆州市）; 来源 维基“萧铣”；谭其骧《中国历史地图集》隋末唐初图；人教版唐朝统一战争; 疆域 长江中游：湖北、湖南、广西大部及广东北部；南到交趾，北到汉水，西达三峡，东及九江。 巴东：重庆全市代理（用户2026-12-01定；重庆无县级数据，几何用重庆市全域 7.71 平方度；超覆风险：奉节夔州一带本属唐，代理涂成萧铣色，用户已知并接受；621年随萧铣故地归唐）。 621年灭亡，故地尽归唐（含粤北/桂东残留 9.64，用户2026-12-01定；其中韶关/梧州 2.75 与冯盎、楚既有重叠）。"
+    }
+   ]
+  },
+  "秦（薛举）": {
+   "name": "秦（薛举）",
+   "start": 617,
+   "end": 618,
+   "intervals": [
+    [
+     617,
+     618
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "秦（薛举）",
+     "start": 617,
+     "source_entry_end": 618,
+     "kind": "counties",
+     "units": [
+      "城关区",
+      "七里河区",
+      "安宁区",
+      "榆中县",
+      "皋兰县",
+      "永登县",
+      "秦安县",
+      "甘谷县",
+      "武山县",
+      "秦州区",
+      "麦积区",
+      "泾川县",
+      "灵台县",
+      "崇信县",
+      "华亭市",
+      "庄浪县",
+      "静宁县",
+      "庆城县",
+      "环县",
+      "华池县",
+      "合水县",
+      "正宁县",
+      "宁县",
+      "镇原县"
+     ],
+     "note": "【大修2026-12-01 新增】薛举, 都城 金城（今甘肃兰州市）; 来源 《资治通鉴》卷183–184；维基“薛举”; 疆域 陇西：兰州、天水、平凉、庆阳一带。"
+    }
+   ]
+  },
+  "魏（李密）": {
+   "name": "魏（李密）",
+   "start": 617,
+   "end": 618,
+   "intervals": [
+    [
+     617,
+     618
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "魏（李密）",
+     "start": 617,
+     "source_entry_end": 618,
+     "kind": "counties",
+     "units": [
+      "巩义市",
+      "荥阳市",
+      "郑州市",
+      "新郑市",
+      "新密市",
+      "登封市",
+      "偃师区",
+      "孟津区",
+      "洛阳市",
+      "开封市",
+      "许昌市"
+     ],
+     "note": "【大修2026-12-01 新增】李密, 都城 洛口（今河南巩义市）; 来源 维基“李密”；隋末唐初表（魏公 617–618，金墉城）; 疆域 河南：巩义、郑州、洛阳东部一带（瓦岗军）。"
+    }
+   ]
+  },
+  "鲁（徐圆朗）": {
+   "name": "鲁（徐圆朗）",
+   "start": 617,
+   "end": 623,
+   "intervals": [
+    [
+     617,
+     623
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "鲁（徐圆朗）",
+     "start": 617,
+     "source_entry_end": 623,
+     "kind": "counties",
+     "units": [
+      "兖州区",
+      "任城区",
+      "邹城市",
+      "曲阜市",
+      "泗水县",
+      "微山县",
+      "鱼台县",
+      "金乡县",
+      "嘉祥县",
+      "汶上县",
+      "梁山县",
+      "郓城县",
+      "鄄城县",
+      "东明县",
+      "曹县",
+      "成武县",
+      "单县",
+      "巨野县",
+      "临沂市",
+      "郯城县",
+      "商丘市",
+      "虞城县",
+      "夏邑县",
+      "永城市",
+      "周口市",
+      "淮阳区",
+      "太康县",
+      "鹿邑县",
+      "郸城县"
+     ],
+     "note": "【大修2026-12-01 新增】徐圆朗, 都城 兖州（今山东济宁市兖州区）; 来源 维基“徐圆朗”；唐灭徐圆朗之战; 疆域 鲁西南及豫东：济宁、菏泽、临沂西部、商丘、周口东部一带。"
+    }
+   ]
+  },
+  "冯盎": {
+   "name": "冯盎",
+   "start": 618,
+   "end": 622,
+   "intervals": [
+    [
+     618,
+     622
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "冯盎",
+     "start": 618,
+     "source_entry_end": 622,
+     "kind": "counties",
+     "units": [
+      "高州市",
+      "化州市",
+      "信宜市",
+      "电白区",
+      "茂名市",
+      "阳江市",
+      "湛江市",
+      "广州市",
+      "韶关市",
+      "肇庆市",
+      "玉林市",
+      "梧州市",
+      "北海市",
+      "钦州市",
+      "防城港市",
+      "海口市",
+      "三亚市"
+     ],
+     "note": "【大修2026-12-01 新增】冯盎, 都城 高州（今广东高州市）; 来源 维基“冯盎”；隋唐五代地方政权君主列表（越国公、耿国公，618–622）; 疆域 岭南：广东、广西、海南一带（高州、罗州、广州、玉林、北海、海口）。"
+    }
+   ]
+  },
+  "凉（李轨）": {
+   "name": "凉（李轨）",
+   "start": 618,
+   "end": 619,
+   "intervals": [
+    [
+     618,
+     619
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "凉（李轨）",
+     "start": 618,
+     "source_entry_end": 619,
+     "kind": "counties",
+     "units": [
+      "凉州区",
+      "甘州区",
+      "肃州区",
+      "敦煌市",
+      "玉门市",
+      "金昌市",
+      "民勤县",
+      "古浪县",
+      "山丹县",
+      "民乐县",
+      "临泽县",
+      "高台县",
+      "瓜州县",
+      "肃北县",
+      "阿克塞县"
+     ],
+     "note": "【大修2026-12-01 新增】李轨, 都城 姑臧（今甘肃武威市凉州区）; 来源 《资治通鉴》卷183–184；谭其骧《中国历史地图集》隋末唐初图; 疆域 河西五郡：武威、张掖、酒泉、敦煌、金昌一带。"
     }
    ]
   },
@@ -11149,34 +12121,444 @@
      "kind": "provinces",
      "units": [
       "陕西省",
-      "河南省",
       "山西省",
-      "山东省",
-      "河北省",
-      "江苏省",
-      "安徽省",
-      "浙江省",
-      "湖北省",
-      "湖南省",
-      "江西省",
-      "福建省",
-      "广东省",
-      "广西壮族自治区",
       "四川省",
-      "重庆市",
-      "贵州省",
-      "云南省",
       "甘肃省",
-      "宁夏回族自治区",
-      "青海省",
-      "新疆维吾尔自治区",
-      "内蒙古自治区",
-      "北京市",
-      "天津市",
-      "上海市",
-      "海南省"
+      "宁夏回族自治区"
      ],
-     "note": "照 period 文件 territory_provinces 的 27 省（全盛疆域）；朝鲜半岛、中亚咸海、贝加尔湖、越南中部一带超出覆盖范围，未列入。"
+     "note": "照 period 文件 territory_provinces 的 27 省（全盛疆域）；朝鲜半岛、中亚咸海、贝加尔湖、越南中部一带超出覆盖范围，未列入。 基底已修正为 618 年实控: 陕西省 (除夏州五州, 梁师都) + 山西省 + 甘肃省陇东 (庆阳/平凉/天水) + 宁夏固原 (原州, 唐属); 四川巴蜀 617 年李孝恭招降三十余州，618 年归唐，在基底内；河西属李轨凉国、灵州属梁师都、巴东（重庆）属萧铣梁国，均不在 618 年基底内。（巴东用重庆全市代理，见梁（萧铣）注。） (注: 旧基底宁夏 1.06 实测为固原五县, 非灵州, 故保留。)"
+    }
+   ]
+  },
+  "梁（梁师都）": {
+   "name": "梁（梁师都）",
+   "start": 618,
+   "end": 628,
+   "intervals": [
+    [
+     618,
+     628
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "梁（梁师都）",
+     "start": 618,
+     "source_entry_end": 628,
+     "kind": "counties",
+     "units": [
+      "灵武市",
+      "吴忠市",
+      "盐池县",
+      "同心县",
+      "榆林市",
+      "横山区",
+      "靖边县",
+      "定边县",
+      "鄂托克前旗",
+      "鄂托克旗",
+      "乌审旗"
+     ],
+     "note": "【大修2026-12-01 新增】梁师都, 都城 朔方（灵州，今宁夏灵武市）; 来源 《资治通鉴》；维基“梁师都”; 疆域 朔方及陕北、鄂尔多斯一带：今宁夏灵武、陕西榆林、内蒙古鄂尔多斯。"
+    }
+   ]
+  },
+  "梁（沈法兴）": {
+   "name": "梁（沈法兴）",
+   "start": 618,
+   "end": 621,
+   "intervals": [
+    [
+     618,
+     621
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "梁（沈法兴）",
+     "start": 618,
+     "source_entry_end": 621,
+     "kind": "counties",
+     "units": [
+      "常州市",
+      "溧阳市",
+      "金坛区",
+      "宜兴市",
+      "无锡市",
+      "江阴市",
+      "苏州市",
+      "吴江区",
+      "昆山市",
+      "湖州市",
+      "德清县",
+      "安吉县",
+      "杭州市",
+      "余杭区",
+      "临安区",
+      "嘉兴市",
+      "桐乡市",
+      "海宁市"
+     ],
+     "note": "【大修2026-12-01 新增】沈法兴, 都城 毗陵（今江苏常州市）; 来源 维基“沈法兴”（统治 618–621）; 疆域 苏南浙北：常州、无锡、苏州、湖州、杭州、嘉兴一带。"
+    }
+   ]
+  },
+  "燕（罗艺）": {
+   "name": "燕（罗艺）",
+   "start": 618,
+   "end": 623,
+   "intervals": [
+    [
+     618,
+     623
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "燕（罗艺）",
+     "start": 618,
+     "source_entry_end": 623,
+     "kind": "counties",
+     "units": [
+      "北京市",
+      "蓟州区",
+      "宝坻区",
+      "武清区",
+      "廊坊市",
+      "三河市",
+      "大厂县",
+      "香河县",
+      "涿州市",
+      "易县",
+      "涞水县",
+      "承德市",
+      "唐山市"
+     ],
+     "note": "【大修2026-12-01 新增】罗艺（李艺）, 都城 幽州（今北京市）; 来源 维基“罗艺”；隋唐五代地方政权君主列表（616–619，627 年）; 疆域 幽州一带：北京、天津北部、河北北部（廊坊、涿州、承德、唐山）。"
+    }
+   ]
+  },
+  "燕（高开道）": {
+   "name": "燕（高开道）",
+   "start": 618,
+   "end": 624,
+   "intervals": [
+    [
+     618,
+     624
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "燕（高开道）",
+     "start": 618,
+     "source_entry_end": 624,
+     "kind": "counties",
+     "units": [
+      "卢龙县",
+      "昌黎县",
+      "抚宁区",
+      "秦皇岛市",
+      "唐山市",
+      "迁安市",
+      "遵化市",
+      "蓟州区",
+      "玉田县",
+      "丰润区",
+      "滦州市",
+      "乐亭县",
+      "绥中县",
+      "兴城市"
+     ],
+     "note": "【大修2026-12-01 新增】高开道, 都城 北平（今河北卢龙县）; 来源 维基“唐灭高开道之战”；隋末唐初表（燕王 618–624，渔阳）; 疆域 冀北辽西：河北东北部（卢龙、秦皇岛、唐山、遵化）及天津蓟州一带。"
+    }
+   ]
+  },
+  "秦（薛仁杲）": {
+   "name": "秦（薛仁杲）",
+   "start": 618,
+   "end": 618,
+   "intervals": [
+    [
+     618,
+     618
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "秦（薛仁杲）",
+     "start": 618,
+     "source_entry_end": 618,
+     "kind": "counties",
+     "units": [
+      "城关区",
+      "七里河区",
+      "秦州区",
+      "麦积区",
+      "泾川县",
+      "庆城县"
+     ],
+     "note": "【大修2026-12-01 新增】薛仁杲（薛举子）, 都城 金城（今甘肃兰州市）; 来源 《资治通鉴》；维基“薛仁杲”; 疆域 同秦（薛举）：陇西一带。"
+    }
+   ]
+  },
+  "许（宇文化及）": {
+   "name": "许（宇文化及）",
+   "start": 618,
+   "end": 619,
+   "intervals": [
+    [
+     618,
+     619
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "许（宇文化及）",
+     "start": 618,
+     "source_entry_end": 619,
+     "kind": "counties",
+     "units": [
+      "大名县",
+      "魏县",
+      "馆陶县",
+      "邱县",
+      "曲周县",
+      "肥乡区",
+      "广平县",
+      "成安县",
+      "临漳县",
+      "聊城市",
+      "冠县",
+      "莘县",
+      "阳谷县",
+      "茌平区",
+      "临清市"
+     ],
+     "note": "【大修2026-12-01 新增】宇文化及, 都城 魏县（今河北大名县）; 来源 维基“宇文化及”；隋末唐初表（许 618–619，魏）; 疆域 河北大名、山东聊城一带。"
+    }
+   ]
+  },
+  "吴（李子通）": {
+   "name": "吴（李子通）",
+   "start": 619,
+   "end": 621,
+   "intervals": [
+    [
+     619,
+     621
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "吴（李子通）",
+     "start": 619,
+     "source_entry_end": 621,
+     "kind": "counties",
+     "units": [
+      "扬州市",
+      "江都区",
+      "仪征市",
+      "高邮市",
+      "宝应县",
+      "泰州市",
+      "靖江市",
+      "泰兴市",
+      "兴化市",
+      "南通市",
+      "如皋市",
+      "海安市",
+      "如东县"
+     ],
+     "note": "【大修2026-12-01 新增】李子通, 都城 江都（今江苏扬州市）; 来源 维基“李子通”；隋末唐初表（吴 619–621，江都）; 疆域 江都一带：扬州、泰州、南通。"
+    }
+   ]
+  },
+  "夏（窦建德）": {
+   "name": "夏（窦建德）",
+   "start": 619,
+   "end": 621,
+   "intervals": [
+    [
+     619,
+     621
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "夏（窦建德）",
+     "start": 619,
+     "source_entry_end": 621,
+     "kind": "counties",
+     "units": [
+      "献县",
+      "泊头市",
+      "沧州市",
+      "衡水市",
+      "冀州区",
+      "邢台市",
+      "邯郸市",
+      "永年区",
+      "武安市",
+      "馆陶县",
+      "临清市",
+      "德州市",
+      "聊城市",
+      "冠县",
+      "莘县",
+      "阳谷县"
+     ],
+     "note": "【大修2026-12-01 新增】窦建德, 都城 乐寿（今河北献县）; 来源 人教版唐朝统一战争；维基“窦建德”; 疆域 河北大部及山东北部：乐寿、冀州、邢台、邯郸、沧州、德州、聊城一带。"
+    }
+   ]
+  },
+  "郑（王世充）": {
+   "name": "郑（王世充）",
+   "start": 619,
+   "end": 621,
+   "intervals": [
+    [
+     619,
+     621
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "郑（王世充）",
+     "start": 619,
+     "source_entry_end": 621,
+     "kind": "counties",
+     "units": [
+      "洛阳市",
+      "偃师区",
+      "巩义市",
+      "孟津区",
+      "新安县",
+      "伊川县",
+      "嵩县",
+      "郑州市",
+      "新郑市",
+      "登封市",
+      "新密市",
+      "荥阳市",
+      "开封市",
+      "许昌市",
+      "禹州市",
+      "长葛市",
+      "鄢陵县",
+      "扶沟县"
+     ],
+     "note": "【大修2026-12-01 新增】王世充, 都城 洛阳（东都，今河南洛阳市）; 来源 人教版唐朝统一战争；维基“王世充”; 疆域 河南中部：洛阳、郑州、开封、许昌一带。"
+    }
+   ]
+  },
+  "汉东（刘黑闼）": {
+   "name": "汉东（刘黑闼）",
+   "start": 621,
+   "end": 623,
+   "intervals": [
+    [
+     621,
+     623
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "汉东（刘黑闼）",
+     "start": 621,
+     "source_entry_end": 623,
+     "kind": "counties",
+     "units": [
+      "永年区",
+      "邯郸市",
+      "武安市",
+      "涉县",
+      "磁县",
+      "临漳县",
+      "成安县",
+      "魏县",
+      "大名县",
+      "馆陶县",
+      "邱县",
+      "曲周县",
+      "鸡泽县",
+      "邢台市",
+      "清河县",
+      "威县",
+      "临西县",
+      "南宫市",
+      "衡水市",
+      "枣强县",
+      "故城县",
+      "景县"
+     ],
+     "note": "【大修2026-12-01 新增】刘黑闼, 都城 洺州（今河北邯郸市永年区）; 来源 维基“刘黑闼”；唐朝开国战争; 疆域 河北南部：邯郸、邢台、衡水南部一带。"
+    }
+   ]
+  },
+  "宋（辅公祏）": {
+   "name": "宋（辅公祏）",
+   "start": 623,
+   "end": 624,
+   "intervals": [
+    [
+     623,
+     624
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "宋（辅公祏）",
+     "start": 623,
+     "source_entry_end": 624,
+     "kind": "counties",
+     "units": [
+      "南京市",
+      "镇江市",
+      "丹阳市",
+      "句容市",
+      "扬中市",
+      "宣城市",
+      "宁国市",
+      "广德市",
+      "郎溪县",
+      "马鞍山市",
+      "芜湖市"
+     ],
+     "note": "【大修2026-12-01 新增】辅公祏, 都城 丹阳（今江苏南京市）; 来源 维基“辅公祏”；隋末唐初表（宋 623–624，丹阳）; 疆域 南京、镇江、宣城一带。"
     }
    ]
   },
@@ -11426,7 +12808,7 @@
       "山东省",
       "陕西省"
      ],
-     "note": "照 period 文件 territory_provinces 的 5 省；实为河北、河南、山西、山东及关中一带，各省均只占一部分，省名作近似表示。"
+     "note": "河北、河南、山东三省为大部，山西仅晋南（临汾、运城、晋城三市）、陕西仅关中东部（西安、咸阳、渭南、铜川、宝鸡五市）；757年失关中，762年后仅保莫州一带（任丘、河间）。"
     }
    ]
   },
@@ -11549,11 +12931,36 @@
       "天祝藏族自治县",
       "肃州区",
       "金塔县",
-      "瓜州县",
-      "敦煌市",
       "玉门市"
      ],
      "note": "按 territory 文本取河西走廊中段张掖、酒泉、武威一带诸县；瓜州、青海北部余部未单列。"
+    }
+   ]
+  },
+  "归义军": {
+   "name": "归义军",
+   "start": 851,
+   "end": 1036,
+   "intervals": [
+    [
+     851,
+     1036
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "归义军",
+     "start": 851,
+     "source_entry_end": 1036,
+     "kind": "counties",
+     "units": [
+      "敦煌市",
+      "瓜州县"
+     ],
+     "note": "瓜、沙二州（敦煌、瓜州），今甘肃省敦煌市、瓜州县；初辖河西十一州，890年后缩为瓜、沙二州（本行取末年瓜沙二州为全程几何）。"
     }
    ]
   },
@@ -11596,10 +13003,9 @@
       "轮台县",
       "库车市",
       "尉犁县",
-      "焉耆回族自治县",
-      "敦煌市"
+      "焉耆回族自治县"
      ],
-     "note": "按 territory 文本取天山东部、吐鲁番盆地、准噶尔南部及塔里木北缘诸县，东抵敦煌、西至龟兹一带。"
+     "note": "按 territory 文本取天山东部、吐鲁番盆地、准噶尔南部及塔里木北缘诸县，东抵伊州、西至龟兹一带。"
     }
    ]
   },
@@ -11727,7 +13133,7 @@
       "清水河县",
       "和林格尔县"
      ],
-     "note": "河东大部用山西省；913 年灭燕后所得黄河以北（河北大部）及内蒙古南部用县表示。"
+     "note": "河东大部用山西省；913 年灭燕后所得黄河以北（河北大部）及内蒙古南部用县表示。 加 910 变化（成德、义武二镇）；加 915 变化（魏博六州）；913 变化重建。"
     }
    ]
   },
@@ -11835,7 +13241,7 @@
       "兴山县",
       "巴东县"
      ],
-     "note": "四川、重庆用省；甘肃东南部、陕西南部、湖北西部用县表示。"
+     "note": "四川、重庆用省；甘肃东南部、陕西南部、湖北西部用县表示。 基底/变化补汉中全境 (903 年王建取山南西道)。"
     }
    ]
   },
@@ -11881,7 +13287,7 @@
       "利通区",
       "盐池县"
      ],
-     "note": "河南、山东两省用省；陕西、湖北、河北、山西、江苏、安徽、宁夏的一部分用县表示。"
+     "note": "河南、山东两省用省；陕西、湖北、河北、山西、江苏、安徽、宁夏的一部分用县表示。 基底加河北三镇（907–910属后梁）；加 910 变化（成德、义武）；加 915 变化（魏博六州归晋）。"
     }
    ]
   },
@@ -12010,39 +13416,6 @@
     }
    ]
   },
-  "辽": {
-   "name": "辽",
-   "start": 907,
-   "end": 1125,
-   "intervals": [
-    [
-     907,
-     1125
-    ]
-   ],
-   "kind": "important",
-   "coverage": "full",
-   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
-   "source_rows": [
-    {
-     "name": "辽",
-     "start": 907,
-     "source_entry_end": 1125,
-     "kind": "provinces",
-     "units": [
-      "内蒙古自治区",
-      "辽宁省",
-      "吉林省",
-      "黑龙江省",
-      "河北省",
-      "山西省",
-      "北京市",
-      "天津市"
-     ],
-     "note": "照 period 文件 territory_provinces 的 8 省；蒙古国东部超出覆盖范围，未列入。"
-    }
-   ]
-  },
   "闽": {
    "name": "闽",
    "start": 909,
@@ -12130,6 +13503,39 @@
     }
    ]
   },
+  "辽": {
+   "name": "辽",
+   "start": 916,
+   "end": 1125,
+   "intervals": [
+    [
+     916,
+     1125
+    ]
+   ],
+   "kind": "important",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "辽",
+     "start": 916,
+     "source_entry_end": 1125,
+     "kind": "provinces",
+     "units": [
+      "内蒙古自治区",
+      "辽宁省",
+      "吉林省",
+      "黑龙江省",
+      "河北省",
+      "山西省",
+      "北京市",
+      "天津市"
+     ],
+     "note": "照 period 文件 territory_provinces 的 8 省；蒙古国东部超出覆盖范围，未列入。 936 变化只加幽云十六州, 不含河北中南部 (河北 7.08 为幽云/沿边, 北京/涿州/石家庄/保定/邯郸/大同均 OUT)。 行起点 907→916 (merged 起年 916, 契丹建国); 911/913 年早于建国（916）的两个变化已删（冗余，渲染永不生效；913 版与基底相同）。"
+    }
+   ]
+  },
   "南汉": {
    "name": "南汉",
    "start": 917,
@@ -12190,11 +13596,6 @@
       "山西省",
       "陕西省",
       "河北省",
-      "青羊区",
-      "锦江区",
-      "利州区",
-      "昭化区",
-      "剑阁县",
       "西峰区",
       "环县",
       "利通区",
@@ -12371,7 +13772,7 @@
       "埇桥区",
       "谯城区"
      ],
-     "note": "河南、山东、山西、陕西用省；河北南部（燕云十六州已割让契丹）、宁夏、湖北、江苏、安徽的一部分用县表示。"
+     "note": "河南、山东、山西、陕西用省；河北南部（燕云十六州已割让契丹）、宁夏、湖北、江苏、安徽的一部分用县表示。 基底补河北中南部 (除幽云十六州)。"
     }
    ]
   },
@@ -12486,7 +13887,7 @@
       "谯城区",
       "埇桥区"
      ],
-     "note": "河南、山东、山西用省；河北南部、湖北北部、陕西北部、安徽北部用县表示；与后晋大体相同。"
+     "note": "河南、山东、山西用省；河北南部、湖北北部、陕西北部、安徽北部用县表示；与后晋大体相同。 基底补河北中南部 (除幽云十六州)。"
     }
    ]
   },
@@ -12587,9 +13988,175 @@
       "襄城区",
       "云龙区",
       "埇桥区",
-      "谯城区"
+      "谯城区",
+      "尖草坪区",
+      "娄烦县",
+      "古交市",
+      "左云县",
+      "城区",
+      "矿区",
+      "郊区",
+      "平定县",
+      "盂县",
+      "上党区",
+      "屯留区",
+      "潞城区",
+      "平顺县",
+      "黎城县",
+      "壶关县",
+      "长子县",
+      "武乡县",
+      "沁县",
+      "沁源县",
+      "陵川县",
+      "榆社县",
+      "左权县",
+      "和顺县",
+      "昔阳县",
+      "寿阳县",
+      "灵石县",
+      "盐湖区",
+      "临猗县",
+      "万荣县",
+      "闻喜县",
+      "稷山县",
+      "新绛县",
+      "绛县",
+      "垣曲县",
+      "夏县",
+      "平陆县",
+      "芮城县",
+      "永济市",
+      "河津市",
+      "宁武县",
+      "静乐县",
+      "神池县",
+      "五寨县",
+      "岢岚县",
+      "河曲县",
+      "保德县",
+      "偏关县",
+      "尧都区",
+      "曲沃县",
+      "翼城县",
+      "襄汾县",
+      "洪洞县",
+      "古县",
+      "安泽县",
+      "浮山县",
+      "吉县",
+      "乡宁县",
+      "大宁县",
+      "隰县",
+      "永和县",
+      "蒲县",
+      "汾西县",
+      "侯马市",
+      "霍州市",
+      "兴县",
+      "临县",
+      "柳林县",
+      "石楼县",
+      "岚县",
+      "方山县",
+      "中阳县",
+      "交口县",
+      "新城区",
+      "碑林区",
+      "莲湖区",
+      "灞桥区",
+      "未央区",
+      "阎良区",
+      "临潼区",
+      "长安区",
+      "高陵区",
+      "鄠邑区",
+      "蓝田县",
+      "周至县",
+      "王益区",
+      "印台区",
+      "耀州区",
+      "宜君县",
+      "渭滨区",
+      "金台区",
+      "陈仓区",
+      "凤翔区",
+      "岐山县",
+      "扶风县",
+      "眉县",
+      "陇县",
+      "千阳县",
+      "麟游县",
+      "凤县",
+      "太白县",
+      "秦都区",
+      "杨陵区",
+      "渭城区",
+      "三原县",
+      "泾阳县",
+      "乾县",
+      "礼泉县",
+      "永寿县",
+      "长武县",
+      "旬邑县",
+      "淳化县",
+      "武功县",
+      "兴平市",
+      "彬州市",
+      "华州区",
+      "潼关县",
+      "大荔县",
+      "合阳县",
+      "澄城县",
+      "蒲城县",
+      "白水县",
+      "富平县",
+      "韩城市",
+      "华阴市",
+      "宝塔区",
+      "安塞区",
+      "延长县",
+      "延川县",
+      "志丹县",
+      "吴起县",
+      "甘泉县",
+      "富县",
+      "洛川县",
+      "宜川县",
+      "黄龙县",
+      "黄陵县",
+      "子长市",
+      "榆阳区",
+      "横山区",
+      "府谷县",
+      "靖边县",
+      "定边县",
+      "绥德县",
+      "米脂县",
+      "佳县",
+      "吴堡县",
+      "清涧县",
+      "子洲县",
+      "神木市",
+      "汉滨区",
+      "汉阴县",
+      "石泉县",
+      "宁陕县",
+      "紫阳县",
+      "岚皋县",
+      "平利县",
+      "镇坪县",
+      "旬阳市",
+      "白河县",
+      "商州区",
+      "洛南县",
+      "丹凤县",
+      "商南县",
+      "山阳县",
+      "镇安县",
+      "柞水县"
      ],
-     "note": "河南、山东用省；山西南部、河北中南部、陕西中部、甘肃东部、湖北北部及江苏、安徽江北地区用县表示。"
+     "note": "河南、山东用省；山西南部、河北中南部、陕西大部（汉中属后蜀除外）、甘肃东部、湖北北部及江苏、安徽江北地区用县表示。 基底补河北中南部 (除幽云十六州)。"
     }
    ]
   },
@@ -12619,7 +14186,6 @@
       "山西省",
       "陕西省",
       "甘肃省",
-      "宁夏回族自治区",
       "安徽省",
       "江苏省",
       "浙江省",
@@ -12633,7 +14199,7 @@
       "重庆市",
       "海南省"
      ],
-     "note": "照 period 文件 territory_provinces 的 18 省，另加 territory 文本明确提到的海南省；燕云十六州在辽手中，故无北京、天津及河北北部。"
+     "note": "照 period 文件 territory_provinces 的 17 省，另加 territory 文本明确提到的海南省；燕云十六州大部在辽手中，故无北京、天津；河北北部仅易州、霸州属宋。【FIX-EXT 2026-12-02】units 去宁夏（period 文件 17 省）；易州、霸州已在几何内。"
     }
    ]
   },
@@ -12906,13 +14472,14 @@
       "湖北省",
       "广东省",
       "广西壮族自治区",
+      "海南省",
       "四川省",
       "重庆市",
       "贵州省",
       "河南省",
       "陕西省"
      ],
-     "note": "照 period 文件 territory_provinces 的 14 省；江苏、安徽、河南、陕西仅秦岭—淮河以南部分，省名作近似表示。"
+     "note": "照 period 文件 territory_provinces 的 15 省；江苏、安徽、河南、陕西仅秦岭—淮河以南部分，省名作近似表示。 base/1141/1235/1253 去台湾本岛, 保留澎湖。【FIX-EXT 2026-12-02】1141/1235/1253 年变化亦剔钓鱼岛、彭佳屿（与 N6 base 同源）；units 补海南省。 base/1141去澎湖（1171年前不属南宋），1171年起含澎湖。"
     }
    ]
   },
@@ -12956,7 +14523,7 @@
       "云南省",
       "重庆市"
      ],
-     "note": "照 period 文件 territory_provinces 的 19 省；名义上还包括西征所得中亚、波斯、东欧及四大汗国，超出覆盖范围，未列入。"
+     "note": "照 period 文件 territory_provinces 的 19 省；名义上还包括西征所得中亚、波斯、东欧及四大汗国，超出覆盖范围，未列入。【FIX-EXT 2026-12-02】1235 年变化亦剔喀什、伊犁（察合台汗国地，直辖口径；1227/1234/1253 已剔）。"
     }
    ]
   },
@@ -13148,7 +14715,42 @@
       "宁夏回族自治区",
       "新疆维吾尔自治区"
      ],
-     "note": "照 period 文件 territory_provinces 的 32 省；约当今中国全境（台湾除外）及蒙古国、外东北、外西北部分地区，后者超出覆盖范围。"
+     "note": "照 period 文件 territory_provinces 的 32 省；约当今中国全境（台湾除外）及蒙古国、外东北、外西北部分地区，后者超出覆盖范围。【FIX-EXT 2026-12-02】1276 年变化亦剔喀什、伊犁（察合台汗国地，直辖口径；base 已剔）。"
+    }
+   ]
+  },
+  "北元": {
+   "name": "北元",
+   "start": 1368,
+   "end": 1402,
+   "intervals": [
+    [
+     1368,
+     1402
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "北元",
+     "start": 1368,
+     "source_entry_end": 1402,
+     "kind": "mixed",
+     "units": [
+      "正蓝旗",
+      "锡林浩特市",
+      "阿巴嘎旗",
+      "苏尼特左旗",
+      "苏尼特右旗",
+      "二连浩特市",
+      "镶黄旗",
+      "正镶白旗",
+      "太仆寺旗",
+      "多伦县"
+     ],
+     "note": "【大修2026-12-01 新增】元顺帝妥懽帖睦尔（北逃）, 都城 上都（开平，今内蒙古正蓝旗），后迁哈拉和林; 来源 高中必修《中外历史纲要》上；中文维基“元朝”; 疆域 蒙古高原（今蒙古国全境及内蒙古北部一带）。"
     }
    ]
   },
@@ -13193,10 +14795,9 @@
       "陕西省",
       "甘肃省",
       "辽宁省",
-      "台湾省",
       "海南省"
      ],
-     "note": "按 period 文件的 territory_provinces（23 省）照录；实际控制以长城为北界，台湾省仅名义（澎湖），交趾（今越南）1428 年放弃，已超出文件覆盖范围，故不另列 changes。"
+     "note": "按 period 文件的 territory_provinces（22 省）照录；实际控制以长城为北界，台湾省已删（明朝仅设澎湖巡检司，台湾本岛不在版图内），交趾（今越南）1428 年放弃，已超出文件覆盖范围，故不另列 changes。"
     }
    ]
   },
@@ -13280,7 +14881,7 @@
       "新疆维吾尔自治区",
       "台湾省"
      ],
-     "note": "按 period 文件的 territory_provinces（31 个省级单位）照录；全盛疆域还包括外蒙古、外东北、外西北等地，已超出文件覆盖范围，仅在注中说明；1895 年《马关条约》割让台湾，故列该年 changes（去台湾省）。"
+     "note": "按 period 文件的 territory_provinces（31 个省级单位）照录；全盛疆域还包括外蒙古（1691–1910 年属清，几何已补：1691 年变化 ∪ GADM 蒙古国边界；1911 年独立见“外蒙古”条目）、外东北、外西北等地（已超出文件覆盖范围，仅在注中说明）；1895 年《马关条约》割让台湾，故列该年 changes（去台湾省）。"
     }
    ]
   },
@@ -13339,22 +14940,20 @@
      "kind": "provinces",
      "units": [
       "四川省",
-      "重庆市",
-      "陕西省",
-      "湖北省"
+      "重庆市"
      ],
-     "note": "按 period 文件的 territory_provinces（四川、重庆、陕西、湖北）照录；核心为四川大部，陕西、湖北仅南部边缘，省名为包络。"
+     "note": "旧 provinces 曾列（四川、重庆、陕西、湖北）；核心为四川大部，陕西、湖北仅南部边缘，省名为包络。 基底缩为四川+重庆 53.49 (1644 年张献忠只占四川; 旧基底 91.42 含陕西/湖北是错的)。"
     }
    ]
   },
   "大顺": {
    "name": "大顺",
    "start": 1644,
-   "end": 1645,
+   "end": 1646,
    "intervals": [
     [
      1644,
-     1645
+     1646
     ]
    ],
    "kind": "map-only",
@@ -13364,7 +14963,7 @@
     {
      "name": "大顺",
      "start": 1644,
-     "source_entry_end": 1645,
+     "source_entry_end": 1646,
      "kind": "provinces",
      "units": [
       "陕西省",
@@ -13375,7 +14974,7 @@
       "湖北省",
       "北京市"
      ],
-     "note": "按 period 文件的 territory_provinces（7 个省级单位）照录；政权仅存 1644–1645 年，省名为包络，实际控制为陕西、山西、河南、河北、山东及湖北大部。"
+     "note": "按 period 文件的 territory_provinces（7 个省级单位）照录；政权仅存 1644–1646 年，省名为包络，实际控制为陕西、山西、河南、河北、山东及湖北大部。"
     }
    ]
   },
@@ -13402,7 +15001,7 @@
       "台湾省",
       "金门县"
      ],
-     "note": "台湾岛无对应县名（GeoJSON 中台湾本岛无县级要素，只有福建的金门县），故台湾按省（台湾省）列，沿海据点按县（金门县，adcode 350527，福建泉州）；1663 年失厦门、金门后仅剩台湾。"
+     "note": "台湾岛无对应县名（GeoJSON 中台湾本岛无县级要素，只有福建的金门县），故台湾按省（台湾省）列，沿海据点按县（金门县，adcode 350527，福建泉州）；1663 年失厦门、金门后仅剩台湾。 1661 版只含台南一带; 加 1662 变化。"
     }
    ]
   },
@@ -13437,7 +15036,7 @@
       "陕西省",
       "湖北省"
      ],
-     "note": "起点按 period 文件的 territory_provinces（全盛 10 省）照录；1678 年吴三桂死后退守云贵，故列该年 changes。耿精忠（福建）、尚之信（广东）附于此条，已含在起点省份内。"
+     "note": "起点为三藩全盛包络（10 省）；1680 年吴周退守云贵，故列该年 changes。【FIX-EXT 2026-12-02】变化年份 1678→1680（1678 年称帝时吴周仍据云贵湘川桂；1679 年失岳州、湖南不保，1680 年清军入黔，吴周退守云贵；与 polygons 1680 变化一致）。耿精忠（福建）、尚之信（广东）附于此条，已含在起点省份内。"
     }
    ]
   },
@@ -13451,7 +15050,7 @@
      1864
     ]
    ],
-   "kind": "map-only",
+   "kind": "important",
    "coverage": "full",
    "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
    "source_rows": [
@@ -13476,7 +15075,7 @@
       "山西省",
       "陕西省"
      ],
-     "note": "起点按 period 文件的 territory_provinces（14 省）照录，为全盛包络；1860 年后北伐、西征受挫，退守长江中下游核心七省，故列该年 changes。实际控制为各省部分地区，非全省。"
+     "note": "起点为全盛包络（14 省）；1860 年后北伐、西征受挫，退守长江中下游核心七省，故列该年 changes。实际控制为各省部分地区，非全省。"
     }
    ]
   },
@@ -13541,6 +15140,32 @@
     }
    ]
   },
+  "日本（台湾）": {
+   "name": "日本（台湾）",
+   "start": 1895,
+   "end": 1945,
+   "intervals": [
+    [
+     1895,
+     1945
+    ]
+   ],
+   "kind": "map-only",
+   "coverage": "full",
+   "coverage_note": "单一条目，territory_map 单行覆盖全部年份。",
+   "source_rows": [
+    {
+     "name": "日本（台湾）",
+     "start": 1895,
+     "source_entry_end": 1945,
+     "kind": "provinces",
+     "units": [
+      "台湾省"
+     ],
+     "note": "【大修2026-12-01 新增】大日本帝国, 都城 台北（台湾总督府驻地，1895 年后）; 来源 《马关条约》（1895）；人教版八年级上册；中国历史纪年表; 疆域 台湾本岛 + 澎湖列岛。"
+    }
+   ]
+  },
   "外蒙古": {
    "name": "外蒙古",
    "start": 1911,
@@ -13563,7 +15188,7 @@
      "units": [
       "内蒙古自治区"
      ],
-     "note": "代理映射：真实疆域为今蒙古国全境，已超出文件覆盖范围；按 period 文件暂列内蒙古自治区作地图定位代理，仅用于标示大致方位。"
+     "note": "代理映射：真实疆域为今蒙古国全境，已超出文件覆盖范围；territory_provinces 列蒙古国（polygons 用 GADM 蒙古国边界）；境内仅内蒙古北部可作示意。"
     }
    ]
   },
@@ -13591,7 +15216,7 @@
       "内蒙古自治区",
       "河北省"
      ],
-     "note": "核心为山西省全境；内蒙古自治区（绥远）、河北省为 1929–1930 年一度控制的地盘，1930 年中原大战失败后退守山西，故列该年 changes。"
+     "note": "核心为山西省全境；内蒙古自治区（绥远）、河北省为 1929–1930 年一度控制的地盘，1930 年中原大战失败后退守山西，故列该年 changes。 内蒙古全省包络改为察哈尔+绥远一带示意。"
     }
    ]
   },
@@ -13621,7 +15246,7 @@
       "湖北省",
       "安徽省"
      ],
-     "note": "起点按 period 文件的 territory_provinces（5 省）照录，含新桂系统一两广后的扩张（广东、湖南、湖北、安徽）；1930 年中原大战后退守广西，故列该年 changes。"
+     "note": "起点为旧包络（5 省），含新桂系统一两广后的扩张（广东、湖南、湖北、安徽）；1930 年中原大战后退守广西，故列该年 changes。"
     }
    ]
   },
@@ -13677,7 +15302,7 @@
       "广西壮族自治区",
       "广东省"
      ],
-     "note": "起点按 period 文件的 territory_provinces（5 省）照录，含唐继尧时期对贵州、四川、广西、广东的扩张；1927 年龙云夺权后基本退守云南，故列该年 changes。"
+     "note": "起点为旧包络（5 省），含唐继尧时期对贵州、四川、广西、广东的扩张；1927 年龙云夺权后基本退守云南，故列该年 changes。"
     }
    ]
   },
@@ -13706,7 +15331,7 @@
       "湖南省",
       "广西壮族自治区"
      ],
-     "note": "按 period 文件的 territory_provinces（广东、福建、湖南、广西）照录；核心为广东省全境，余为陈济棠时期一度控制的邻省部分地区。"
+     "note": "旧 provinces 曾列（广东、福建、湖南、广西）；核心为广东省全境，余为陈济棠时期一度控制的邻省部分地区。"
     }
    ]
   },
@@ -13733,7 +15358,7 @@
       "陕西省",
       "河南省"
      ],
-     "note": "按 period 文件的 territory_provinces（陕西、河南）照录；核心为陕西全省，河南仅刘镇华时期的西部，省名为包络。"
+     "note": "旧 provinces 曾列（陕西、河南）；核心为陕西全省，河南仅刘镇华时期的西部，省名为包络。"
     }
    ]
   },
@@ -13812,10 +15437,9 @@
       "甘肃省",
       "青海省",
       "宁夏回族自治区",
-      "新疆维吾尔自治区",
-      "台湾省"
+      "新疆维吾尔自治区"
      ],
-     "note": "起点按 period 文件的 territory_provinces（31 个省级单位）照录，为名义版图；外蒙古 1911 年后事实上独立、西藏事实上自治，军阀割据期另立条目。抗战退守西南、西北（1937 年 changes），1949 年退守台湾（1949 年 changes）。"
+     "note": "起点按 period 文件的 territory_provinces（30 个省级单位）照录，为名义版图；外蒙古 1911 年后事实上独立、西藏事实上自治，军阀割据期另立条目。抗战退守西南、西北（1937 年 changes），1949 年退守台湾（1949 年 changes）。 基底去台湾 (1912 年台湾属日本); 1945 年光复台湾。"
     }
    ]
   },
@@ -13843,7 +15467,7 @@
       "甘肃省",
       "内蒙古自治区"
      ],
-     "note": "按 period 文件的 territory_provinces（宁夏、甘肃、内蒙古）照录；核心为宁夏全境，甘肃、内蒙古（绥远）仅马鸿逵时期一度控制的部分地区。"
+     "note": "旧 provinces 曾列（宁夏、甘肃、内蒙古）；核心为宁夏全境，甘肃、内蒙古（绥远）仅马鸿逵时期一度控制的部分地区。"
     }
    ]
   },
@@ -13925,7 +15549,7 @@
       "四川省",
       "云南省"
      ],
-     "note": "按 period 文件的 territory_provinces（西藏、青海、四川、云南）照录；噶厦实际控制主要为西藏自治区，青海、四川、云南所列为玉树、甘孜、迪庆等藏区（影响/主张范围），非全部实控。"
+     "note": "旧 provinces 曾列（西藏、青海、四川、云南）；噶厦实际控制主要为西藏自治区，青海、四川、云南所列为玉树、甘孜、迪庆等藏区（影响/主张范围），非全部实控。"
     }
    ]
   },
@@ -13952,7 +15576,7 @@
       "青海省",
       "甘肃省"
      ],
-     "note": "按 period 文件的 territory_provinces（青海、甘肃）照录；核心为青海全境，甘肃仅马步芳时期的河西走廊部分。"
+     "note": "旧 provinces 曾列（青海、甘肃）；核心为青海全境，甘肃仅马步芳时期的河西走廊部分。"
     }
    ]
   },
@@ -13987,7 +15611,7 @@
       "北京市",
       "天津市"
      ],
-     "note": "起点按 period 文件的 territory_provinces（10 个省级单位）照录，含 1924 年第二次直奉战争后的扩张（北京、直隶、山东、江苏、安徽）；1928 年张作霖死后退守东北，故列该年 changes。内蒙古自治区为热河、察哈尔的今名代理。"
+     "note": "起点为旧包络（10 个省级单位），含 1924 年第二次直奉战争后的扩张（北京、直隶、山东、江苏、安徽）；1928 年张作霖死后退守东北，故列该年 changes。内蒙古自治区为热河、察哈尔的今名代理。 内蒙古全省包络改为热河+察哈尔一带示意。"
     }
    ]
   },
@@ -14054,7 +15678,7 @@
       "北京市",
       "天津市"
      ],
-     "note": "按 period 文件的 territory_provinces（10 个省级单位）照录；核心为直隶，余为 1920–1922 年控制中央政权时期的包络，实际控制为各省部分地区。"
+     "note": "旧 provinces 曾列（10 个省级单位）；核心为直隶，余为 1920–1922 年控制中央政权时期的包络，实际控制为各省部分地区。"
     }
    ]
   },
@@ -14116,7 +15740,7 @@
       "山东省",
       "宁夏回族自治区"
      ],
-     "note": "按 period 文件的 territory_provinces（8 个省级单位）照录；1926 年后退守西北，但未超出所列省份范围，故不另列 changes。内蒙古自治区为察哈尔、绥远的今名代理。"
+     "note": "旧 provinces 曾列（8 个省级单位）；1926 年后退守西北，但未超出所列省份范围，故不另列 changes。内蒙古自治区为察哈尔、绥远的今名代理。 内蒙古全省包络改为察哈尔+绥远+热河一带示意。"
     }
    ]
   },

@@ -29,6 +29,64 @@ QINLING = [(103.0, 33.8), (105.0, 33.8), (107.0, 33.5),
 WULING = [(110.0, 30.8), (110.5, 29.5), (109.5, 28.5),
           (109.0, 27.5), (108.5, 26.5), (108.0, 25.5)]
 
+# 2026-12-03 (user): Western Zhou two-zone map — the light zone is
+# the Zhou dynasty's enfeoffed-vassal sphere. During Western Zhou
+# (-1046..-771) the territories of these genuinely Zhou-enfeoffed
+# vassal states are filled with a LIGHT Western Zhou colour (same
+# hue as the royal domain, lighter), while the royal domain itself
+# (Shaanxi-Henan) keeps the dark Western Zhou fill. States NOT in
+# this set (Rong/Di, Eastern Yi, Ba, Xu, Huaiyi, etc.) are NOT
+# filled light — their territories stay bare terrain.
+# 85 states: 80 classified INCLUDE at -1000 (see
+# zhou_light_zone.json) + 5 that start after -1000 but before -771
+# and are Zhou-enfeoffed (秦国 -900, 梁国 -821, 申国 -841, 郑国
+# -806, 小虢 -800). 31 UNCERTAIN states are NOT included (only
+# confirmed Zhou-enfeoffed states enter the light zone); 郳国 and
+# 犬戎 are also excluded (sub-enfeoffment / Rong tribe).
+ZHOU_LIGHT_ZONE = frozenset({
+    "东虢", "仇由国", "任国", "冀国", "凡国", "单国",
+    "卫国", "原国", "召国", "向国", "吕国", "吴国",
+    "宋国", "宿国", "密国", "小虢", "州国", "巩国",
+    "应国", "息国", "晋国", "曹国", "杞国", "杨国",
+    "极国", "梁国", "楚国", "樊国", "毕国", "毛国",
+    "沈国", "温国", "滑国", "滕国", "焦国", "燕国",
+    "申国", "祝国", "祭国", "秦国", "纪国", "缯国",
+    "罗国", "耿国", "聃国", "肥国", "胙国", "芮国",
+    "茅国", "荀国", "莒国", "蒋国", "蔡国", "虞国",
+    "西虢/南虢", "詹国", "许国", "贾国", "越国", "邗国",
+    "邘国", "邢国", "邶国", "邾国/邹国", "郇国", "郐国",
+    "郑国", "郕国", "郜国", "郯国", "鄘国", "鄣国",
+    "酆国", "阴国", "陈国", "随国", "雍国", "霍国",
+    "韩侯国", "项国", "顿国", "魏国", "鲁国", "鼓国",
+    "齐国", "薛国",
+})
+
+# 2026-12-03 (X6, user): generic light-zone mechanism — a host
+# state's enfeoffed / tributary members are filled with a LIGHT
+# version of the HOST's colour (host colour 40% toward white, dim
+# alpha), while the host itself keeps its dark fill (drawn by the
+# engine's main loop). Previously only Western Zhou had this, as a
+# hard-coded special case in the engine; it now lives here, and the
+# engine renders every host generically (see _render_map).
+# Form: {host: [(member, start, end), ...]}. Years are EXPLICIT:
+# members may outlive the window (Western Zhou vassals live past
+# -770), so the window — not the member's own lifespan — decides
+# when the light fill applies. The 5 new members (2026-12-03 map
+# big-fix batch) are the shallow tributary 都司/都护府/长史府
+# whose geometry already exists in state_polygons.json:
+#   明: 乌斯藏都司 1372-1644, 朵甘都司 1374-1644, 奴儿干都司 1409-1434
+#   唐朝: 安北都护府 647-682
+#   西晋: 西域长史府 285-316
+# 吐蕃 is map-only, NOT a light-zone member — it gets the generic
+# map-only pale fill (X5), not a host's light colour.
+LIGHT_ZONES = {
+    "西周": [(m, -1046, -771) for m in sorted(ZHOU_LIGHT_ZONE)],
+    "明": [("乌斯藏都司", 1372, 1644), ("朵甘都司", 1374, 1644),
+          ("奴儿干都司", 1409, 1434)],
+    "唐朝": [("安北都护府", 647, 682)],
+    "西晋": [("西域长史府", 285, 316)],
+}
+
 
 def extend_line(coords, dist=60.0):
     pts = [tuple(map(float, p)) for p in coords]
@@ -318,6 +376,19 @@ FULL_CLIP_END = FULL_YEAR1 + 1  # control uses half-open [s, e)
 #   is None.
 FULL_EXCLUDED_KEYS = {"武周"}
 
+# Control-span end overrides (half-open years), keyed by region key.
+# A state's control span normally runs to its death year + 1 (the
+# state is still drawn in its death year), but 梁（萧铣） must vanish
+# from the map at 621, its death year: its 621 territory was absorbed
+# by 唐 (the 9.64 sq deg residual fix, 2026-12-01), and with the span
+# running to 622 the engine still lists it among the 621 frame's
+# states and puts a stray "梁（萧铣）" leader label in the sea south
+# of Guangdong. Ending the span at 621 removes it from the 621 frame
+# entirely (map label and fill; it has no timeline band — it is
+# map-only — and merged_states [617, 621] and the 620 frame are
+# untouched: 620 is still inside [617, 621)). Added 2026-12-01.
+CONTROL_END_OVERRIDES = {"梁（萧铣）_617": 621}
+
 _FULL_VIDEO_CACHE = None
 
 
@@ -477,7 +548,14 @@ def _full_video_data():
         geometries[rk] = g
         name = next(s["name"] for s in merged["states"]
                     if s["merged_key"] == mkey)
-        control[rk] = [[s, e, name] for s, e in sorted(sp)]
+        spans_out = [[s, e, name] for s, e in sorted(sp)]
+        if rk in CONTROL_END_OVERRIDES:
+            # Targeted end cut (see CONTROL_END_OVERRIDES): drop any
+            # span at/after the cut and clip spans crossing it.
+            cut = CONTROL_END_OVERRIDES[rk]
+            spans_out = [[s, min(e, cut), name] for s, e, name in spans_out
+                         if s < cut]
+        control[rk] = spans_out
     stats["regions"] = len(geometries)
     stats["states_drawn"] = len({rk.rsplit("_", 1)[0]
                                  for rk in geometries})
@@ -663,12 +741,27 @@ def _full_video_data():
     stats["regions_in_draw_order"] = len(order)
     regions = order
 
-    # ---- lanes: interval partition of the 42 banded states ----
-    # (43 important minus 东周, the container dynasty: no band, no
+    # ---- lanes: interval partition of the 51 banded states ----
+    # (52 important minus 东周, the container dynasty: no band, no
     # panel, no key fill — RULES.md §5 / FULL_PERIOD_TITLES.md.)
     # The engine stacks bands by founding-centroid latitude at
     # runtime (pure latitude order, decided 304 ruling, no
     # override); lanes only define spans, labels and key states.
+    # 2026-12-03 (user): the 6 early vassals (齐楚燕宋晋秦) become
+    # key states only at -770 (Eastern Zhou), not at their
+    # enfeoffment. Their map territory and names exist from the
+    # enfeoffment (the control map is unchanged — their intervals
+    # in merged_states.json are NOT touched), but their timeline
+    # bands start at -770. During Western Zhou (1046-771) they are
+    # map-only (name only, no fill, no band, no ruler panel); the
+    # engine's key check is time-dependent (see timeline_engine
+    # _key_states_at), so a lane span starting at -770 is enough
+    # to make them non-key before -770. 韩国/赵国/魏国 start at
+    # -403 (Three Families Divide Jin) and are NOT overridden.
+    LANE_START_OVERRIDE = {
+        "齐国": -770, "燕国": -770, "楚国": -770,
+        "宋国": -770, "晋国": -770, "秦国": -770,
+    }
     imp = [s for s in merged["states"]
            if s["kind"] == "important" and s.get("in_video_range")
            and s["name"] != "东周"]
@@ -676,23 +769,28 @@ def _full_video_data():
     lanes = []
     lane_end = []
     for s in imp:
-        label = (f"{s['name']} {_fmt_band_year(s['start'])}-"
+        lane_start = LANE_START_OVERRIDE.get(s["name"], s["start"])
+        label = (f"{s['name']} {_fmt_band_year(lane_start)}-"
                  f"{_fmt_band_year(s['end'])}")
         placed = False
         for li, end in enumerate(lane_end):
-            if end <= s["start"]:
-                lanes[li].append([s["start"], s["end"], s["name"], label])
+            if end <= lane_start:
+                lanes[li].append([lane_start, s["end"], s["name"], label])
                 lane_end[li] = s["end"]
                 placed = True
                 break
         if not placed:
-            lanes.append([[s["start"], s["end"], s["name"], label]])
+            lanes.append([[lane_start, s["end"], s["name"], label]])
             lane_end.append(s["end"])
     stats["lanes"] = len(lanes)
     # Max concurrent important states (must be 5: 386-393).
+    # Counted on the BAND spans (lane starts), not the state
+    # intervals — the 6 early vassals' bands start at -770.
     max_conc = 0
     for y in range(FULL_YEAR0, FULL_YEAR1 + 1):
-        alive = sum(1 for s in imp if s["start"] <= y <= s["end"])
+        alive = sum(1 for s in imp
+                    if LANE_START_OVERRIDE.get(s["name"], s["start"])
+                    <= y <= s["end"])
         max_conc = max(max_conc, alive)
     stats["max_concurrent_important"] = max_conc
 
