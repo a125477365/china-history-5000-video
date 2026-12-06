@@ -70,7 +70,13 @@ assert titles[0]["start"] == -2600 and titles[-1]["start"] == 1644
 # 后金 founding (new segment; 后金 stays map-only, no lane change),
 # -1 event (1644 founding:清/多尔衮 removed — 清 was founded 1636,
 # 1644 is 入关/定都北京, not a founding); net events unchanged at 122.
-# 83 segments x 96 = 7968 engine frames, 343 s, 8232 frames total.
+# 83 segments x 144 = 11952 engine frames, 509 s, 12216 frames total
+# (user 2026-12-05 16:01: segment length 4 s -> 6 s).
+# 2026-12-05 19:20 (user, multi-state segments): per-segment lengths —
+# seg 4 (-1046) and seg 11 (-403) 13 s (312 frames), seg 21 (-206)
+# 10 s (240 frames), the other 80 segments 6 s (144 frames).
+# Engine frames 12384, total 527 s / 12648 frames (see
+# SEGMENT_SECONDS_OVERRIDE below).
 # The 1616 segment's ruler panel is None (no 后金 ruler entry in
 # full_rulers.json); its highlight is ['后金'] (map-only, pale fill).
 # ------------------------------------------------------------------
@@ -129,6 +135,23 @@ PANEL_CONFIRMATIONS = [
 ]
 confirm_by_year = {y: (p, r) for y, p, r in PANEL_CONFIRMATIONS}
 
+# Per-segment lengths (user 2026-12-05 19:20, multi-state segments):
+# segment length = sum of the segment's quote durations + 0.5 s gap
+# between quotes, rounded UP to whole seconds, minimum 6 s.
+# Measured Edge-TTS (Yunjian) quote durations (ffprobe, 2026-12-05):
+#   seg 4 (-1046): 西周武王 3.96 + 燕昭王 4.63 + 齐宣王 2.93 = 11.52 s
+#                  + 2 gaps x 0.5 = 12.52 -> 13 s (312 frames)
+#   seg 11 (-403): 赵武灵王 4.25 + 韩昭侯 3.22 + 魏惠王 3.55 = 11.02 s
+#                  + 2 gaps x 0.5 = 12.02 -> 13 s (312 frames)
+#   seg 21 (-206): 汉刘邦 5.06 + 项羽 3.50 = 8.56 s
+#                  + 1 gap x 0.5 = 9.06 -> 10 s (240 frames)
+# All other segments stay 6 s (144 frames): single quote (max 5.43 s
+# over all 44 audio files) or no quote. Keyed by event year so the
+# override survives any segment reordering. Total: 80 x 6 + 13 + 13
+# + 10 = 516 s of segments; 527 s / 12648 frames with opening+closing.
+SEGMENT_SECONDS_OVERRIDE = {-1046: 13, -403: 13, -206: 10}
+DEFAULT_SEGMENT_SECONDS = 6
+
 events = []
 segments = []
 rulers_data = json.load(open(os.path.join(BASE, "full_rulers.json"),
@@ -166,8 +189,83 @@ for i, ky in enumerate(key_years):
         assert rulers_data[panel].get("ruler_panel", True) is not False, \
             f"{y}: panel state {panel} is ruler_panel:false"
     y1 = key_years[i + 1]["year"] if i + 1 < len(key_years) else y
-    segments.append({"start": y, "end": y1, "event_year": y,
-                     "rulers": panel})
+    _seg = {"start": y, "end": y1, "event_year": y, "rulers": panel}
+    if panel == "秦国":
+        # 2026-12-05 user feedback item 6 (approved 12:28): the 秦国
+        # ruler table moves to the LEFT (x 40-890, ~850px wide) in
+        # every segment where it appears (-900, -230, -228, -225,
+        # -223, -222). The engine reads panel_side ("left"/"right",
+        # default "right") and draws draw_ruler_panel in that zone.
+        _seg["panel_side"] = "left"
+    if y in (-1042, -1040, -1033):
+        # 2026-12-05 user-feedback item 2 follow-up (left move,
+        # coordinator decision): the 楚国 (-1042) / 宋国 (-1040) /
+        # 晋国 (-1033) ruler tables move to the LEFT (x 40-890,
+        # ~850px wide), same as the 秦国 tables (item 6). The right
+        # panel's avoidance zone dimmed too many map labels
+        # (-1040/-1033: 19 newly dimmed each, incl. 楚/齐/吴/徐/越）;
+        # the left side at these years is mostly bare terrain, so
+        # the left panel costs far fewer labels. -1046 and the 秦国
+        # segments are untouched.
+        assert panel in ("楚国", "宋国", "晋国"), \
+            f"{y}: expected 楚国/宋国/晋国 panel, got {panel!r}"
+        _seg["panel_side"] = "left"
+    if y == -1046:
+        # 2026-12-05 19:20 (user, multi_state_audit.md): in
+        # multi-state segments each state gets its OWN independent
+        # full ruler table; merged panels showing only the rulers
+        # in office are removed. Supersedes the 2026-12-05 12:28
+        # approval of the -1046 merged 齐燕二国 panel (2 rows
+        # only). The extra panel is now the 燕国 full table
+        # (39 rows).
+        # 2026-12-05 20:40 (user, "那就放到中间去吧"): the 齐国
+        # full table (38 rows) ALSO joins seg 4, as a MIDDLE panel
+        # (rulers_extra2, side "middle") between the 燕国 left
+        # panel and the 西周 right panel. The engine draws middle
+        # panels forced to 3 columns (a 4-column block would touch
+        # the 燕国 panel; 3 columns fit with ~87px / ~114px slack).
+        # The 齐国 full table also stays as the main panel of seg 12
+        # (-286) — it is shown twice, once per introduction.
+        assert "燕国" in rulers_data, \
+            "-1046 extra panel 燕国 missing from rulers"
+        assert "齐国" in rulers_data, \
+            "-1046 extra2 panel 齐国 missing from rulers"
+        _seg["rulers_extra"] = "燕国"
+        _seg["rulers_extra_side"] = "left"
+        _seg["rulers_extra2"] = "齐国"
+        _seg["rulers_extra2_side"] = "middle"
+    if y == -403:
+        # 2026-12-05 19:20 (user, multi_state_audit.md): 韩国 main
+        # (right) + 赵国 extra + 魏国 extra2 (both left). Needs the
+        # engine's third panel slot (rulers_extra2).
+        assert "赵国" in rulers_data, "-403 extra panel 赵国 missing"
+        assert "魏国" in rulers_data, "-403 extra2 panel 魏国 missing"
+        _seg["rulers_extra"] = "赵国"
+        _seg["rulers_extra_side"] = "left"
+        _seg["rulers_extra2"] = "魏国"
+        _seg["rulers_extra2_side"] = "left"
+    if y == -206:
+        # 2026-12-05 19:20 (user, multi_state_audit.md): 汉 main
+        # (right, 1 row) + 西楚 extra (left, 1 row).
+        assert "西楚" in rulers_data, "-206 extra panel 西楚 missing"
+        _seg["rulers_extra"] = "西楚"
+        _seg["rulers_extra_side"] = "left"
+    if y == 557:
+        # 2026-12-05 19:20 (user, multi_state_audit.md): 陈 main
+        # (right, 5 rows) + 北周 extra (left, 5 rows).
+        assert "北周" in rulers_data, "557 extra panel 北周 missing"
+        _seg["rulers_extra"] = "北周"
+        _seg["rulers_extra_side"] = "left"
+    # Per-segment length (user 2026-12-05 19:20): see
+    # SEGMENT_SECONDS_OVERRIDE. Every segment carries its own
+    # segment_seconds / segment_frames; render_full.py builds the
+    # sequence from these (the engine's global segment_frames is
+    # only the fallback for its own per-frame window reads).
+    _seg_seconds = SEGMENT_SECONDS_OVERRIDE.get(
+        y, DEFAULT_SEGMENT_SECONDS)
+    _seg["segment_seconds"] = _seg_seconds
+    _seg["segment_frames"] = _seg_seconds * 24
+    segments.append(_seg)
 assert segments[-1]["rulers"] is None  # user 2026-12-01 (evening):
 # the 1912 segment introduces 中华民国 but shows NO ruler panel
 # (the rulers data stays in full_rulers.json).
@@ -182,10 +280,16 @@ assert segments[-1]["rulers"] is None  # user 2026-12-01 (evening):
 # -221 秦朝.
 # 25 panel 东汉 (2026-11-30: 更始汉 falls the same year 东汉 is
 # founded; panel stays the new main-line state, cf. -202 西汉）.
+# 2026-12-05 user feedback item 2 (approved 12:28): the four
+# Western-Zhou enfeoffment segments get the enfeoffed state's own
+# ruler table (was None per the 2026-12-03 ruling) — -1042 楚国,
+# -1040 宋国, -1033 晋国 (key is 晋国, not 唐）, -900 秦国 (drawn
+# on the LEFT per item 6, see the segments loop above).
 _checks = {947: "后汉", 1127: "南宋", 557: "陈", 907: "后梁",
            -207: "秦朝", 1271: "元", 1636: "清",
            -1046: "西周", -403: "韩国", -228: "秦国", -222: "秦国",
-           -286: "齐国",
+           -286: "齐国", -1042: "楚国", -1040: "宋国",
+           -1033: "晋国", -900: "秦国",
            -221: "秦朝", -206: "汉", -202: "西汉", 25: "东汉"}
 for y, p in _checks.items():
     got = next(k["ruler_panel"] for k in key_years if k["year"] == y)
@@ -273,8 +377,55 @@ print(f"[gen] key states: {len(key_states)}; concurrent pairs: "
       f"{len(conc_pairs)}; succession pairs: {len(succ_pairs)}")
 
 # ------------------------------------------------------------------
+# 4b. Zhou container bands + map key-start override (user
+# 2026-12-05 12:42/12:43).
+# - Timeline containers: 西周 (-1046..-771) and 东周 (-770..-256)
+#   are drawn as full-height background bands holding the vassal
+#   bands (see timeline_engine._precompute_timeline_strip_dynamic).
+#   Spans and labels come from merged_states.json (no new data);
+#   the label format matches the lane labels ("name + years").
+#   Colours: 西周 keeps its own audited band colour; 东周 has no
+#   band colour of its own — its config colour is the unused
+#   map-only placeholder tan [207,157,116] — so the container
+#   carries its own distinct deep purple [96,60,140], chosen to
+#   differ from every band alive in -770..-256 (齐 sky blue,
+#   燕 yellow, 楚 brown, 宋 red, 晋 pink, 秦 dark green,
+#   韩 teal [25,107,120], 赵 green, 魏 teal-green) and from the
+#   西周 teal, with white text on top. The container colour is
+#   NOT written into cfg['colors']['东周']: that entry stays the
+#   placeholder, so 东周's map-only pale fill is unchanged.
+# - Map key-start override: the 6 early vassals' timeline bands
+#   now start at enfeoffment (the -770 LANE_START_OVERRIDE is
+#   deleted), but on the MAP they stay map-only during Western
+#   Zhou — key only from -770 (2026-12-03 two-zone ruling).
+#   timeline_engine._key_states_at applies this override; the
+#   lane spans alone no longer decide map key-ness.
+# ------------------------------------------------------------------
+_merged_by_name = {s["name"]: s for s in merged["states"]}
+_timeline_containers = []
+for _cname, _ccol in (("西周", list(baked["西周"])),
+                      ("东周", [96, 60, 140])):
+    _row = _merged_by_name[_cname]
+    _timeline_containers.append({
+        "name": _cname, "start": _row["start"], "end": _row["end"],
+        "label": (f"{_cname} "
+                  f"{territories._fmt_band_year(_row['start'])}-"
+                  f"{territories._fmt_band_year(_row['end'])}"),
+        "color": _ccol,
+    })
+_map_key_start_override = {
+    "齐国": -770, "燕国": -770, "楚国": -770,
+    "宋国": -770, "晋国": -770, "秦国": -770,
+}
+print(f"[gen] containers: {_timeline_containers}")
+print(f"[gen] map_key_start_override: {_map_key_start_override}")
+
+# ------------------------------------------------------------------
 # 5. Assemble the config.
 # ------------------------------------------------------------------
+_engine_frames = sum(s["segment_frames"] for s in segments)
+assert _engine_frames == 12384, \
+    f"expected 12384 engine frames, got {_engine_frames}"
 cfg = {
     "name": "full_video_v1",
     "title": "中国五千年",
@@ -286,10 +437,18 @@ cfg = {
     "control": control,
     "lanes": lanes,
     "colors": baked,
+    "timeline_containers": _timeline_containers,
+    "map_key_start_override": _map_key_start_override,
     "events": events,
     "segments": segments,
-    "segment_frames": 96,
-    "final_hold": {"event_year": 1912, "frames": 96,
+    # Global default (6 s): the engine reads this for its own
+    # per-frame window reads (transition blend, zoom/shake);
+    # render_full.py sets it per frame from each segment's own
+    # segment_frames, and builds the sequence per segment (see
+    # SEGMENT_SECONDS_OVERRIDE). The engine file itself is NOT
+    # modified for per-segment lengths.
+    "segment_frames": 144,
+    "final_hold": {"event_year": 1912, "frames": 144,
                    # user 2026-12-01 (evening): no ruler panel at
                    # 1912 either (see segments[-1] above).
                    "rulers": None},
@@ -329,35 +488,144 @@ cfg = {
                    "important_states": 56, "banded_states": 54,
                    "period_titles": 25, "regions": len(regions),
                    "segments": len(segments),
-                   # 83 segments x 96; build_sequence() returns 7968
-                   # (83*96, including a redundant 96-frame final_hold
-                   # — the last segment {1912->1912} is already a static
-                   # 4 s hold at 1912, so the render phase drops the hold;
-                   # total is 120+7968+144 = 8232).
-                   "frames_engine_sequence": 83 * 96},
-        "runtime": {"opening_s": 5, "engine_sequence_s": 332,
-                    "closing_s": 6, "total_s": 343,
-                    "total_frames_at_24fps": 8232,
+                   # Per-segment frames (user 2026-12-05 19:20):
+                   # 80 x 144 + 2 x 312 (seg 4, seg 11) + 1 x 240
+                   # (seg 21) = 12384. build_sequence() returns that
+                   # plus a redundant 144-frame final_hold — the last
+                   # segment {1912->1912} is already a static 6 s hold
+                   # at 1912, so the render phase drops the hold;
+                   # total is 120+12384+144 = 12648.
+                   "frames_engine_sequence": _engine_frames},
+        "runtime": {"opening_s": 5, "engine_sequence_s": 516,
+                    "closing_s": 6, "total_s": 527,
+                    "total_frames_at_24fps": 12648,
                     "opening_frames": 120, "closing_frames": 144},
         "opening_closing_integration": (
             "Prepend/append frames in the render-phase script, NOT "
             "engine segments. Opening (120 frames): "
             "timeline_engine.render_opening_card with main fade 0-1.5s, "
             "sub fade 1.5-2.5s, both fade out 4-5s. Engine sequence "
-            "(7968 frames): build_sequence() — 83 segments x 96; it "
-            "returns 7968 frames including a redundant 96-frame final "
-            "hold which the render phase DROPS (the last segment "
-            "{1912->1912} is already a static 4 s hold at 1912). "
+            "(12384 frames): render_full.py builds it per segment from "
+            "each segment's segment_frames (80 x 144 + 2 x 312 + 1 x "
+            "240); the engine's build_sequence() is NOT used (its "
+            "global segment_frames cannot express per-segment lengths), "
+            "and the redundant 144-frame final hold is dropped (the "
+            "last segment {1912->1912} is already a static 6 s hold "
+            "at 1912). "
             "Closing (144 frames): base frame = "
             "Engine.render_frame_plain(1912) (frozen 1912 map, timeline "
             "stopped at 1912, no event/panel/top-centre year label); "
             "0-1s the base frame dims to 35% brightness while the "
             "event text and ruler panel fade out; 1-2s main title fades "
             "in, 2-3s subtitle fades in (render_closing_card); 5-6s "
-            "whole frame fades to black. Total 120+7968+144 = 8232."),
+            "whole frame fades to black. Total 120+12384+144 = 12648."),
         "ruler_panel_confirmations": [
             {"year": y, "panel": p, "reason": r}
             for y, p, r in PANEL_CONFIRMATIONS],
+        "decisions_2026_12_05_user_feedback_2_5_6": [
+            "Item 2 (approved 2026-12-05 12:28): the four Western-Zhou "
+            "enfeoffment segments show the enfeoffed state's own ruler "
+            "table — -1042 楚国 (42), -1040 宋国 (34), -1033 晋国 (36, "
+            "key 晋国 not 唐）, -900 秦国 (36, LEFT panel per item 6). "
+            "Supersedes the 2026-12-03 ruling that left these panels "
+            "empty; the states stay map-only before -770 (no "
+            "intro change; their bands now start at enfeoffment "
+            "per the 2026-12-05 12:42 timeline decision — see "
+            "decisions_2026_12_05_timeline_zhou_containers).",
+            "Item 5 option (a) (approved 2026-12-05 12:28): -1046 keeps "
+            "its regular 西周 panel on the right AND gains a small "
+            "merged panel on the left (segments[].rulers_extra "
+            "'齐燕二国', full_rulers.json merged entry, panel_title "
+            "'齐燕二国国君（前1046年）'), listing only the two rulers "
+            "in office at -1046 — 齐姜尚 前1046–前1015, 燕姬奭 在位年不详 "
+            "(verbatim from the 燕 table, never invented). Follows the "
+            "-770 东周六国 merged-panel pattern; font never below 20px.",
+            "Item 6 (approved 2026-12-05 12:28): every 秦国 ruler-table "
+            "segment (panel_side 'left' in segments[]) draws the table "
+            "on the LEFT, x 40-890 (~850px wide), font never below "
+            "20px (36 rows -> 4 columns at 20px). The engine's "
+            "draw_ruler_panel is parameterised by x-zone; the "
+            "map-label exclusion zones gain the matching left panel "
+            "zone so no label sits under the left panel ink.",
+        ],
+        "decisions_2026_12_05_timeline_zhou_containers": [
+            "User 2026-12-05 12:42: the six vassal bands start at "
+            "their enfeoffment (齐/燕 -1046, 楚 -1042, 宋 -1040, "
+            "晋 -1033, 秦 -900), not at -770 — the 2026-12-03 "
+            "LANE_START_OVERRIDE is deleted. The states stay "
+            "map-only before -770 (map_key_start_override in this "
+            "config; the Western-Zhou two-zone map is unchanged).",
+            "User 2026-12-05 12:42: 西周 (-1046..-771) and 东周 "
+            "(-770..-256) are drawn as container bands on the "
+            "timeline (timeline_containers in this config): "
+            "full-height background rects in their own colours, "
+            "the vassal bands inset below a 26px name strip (full "
+            "'name + years' label, white, ink-centred) with a 6px "
+            "rim at the bottom, plus a thin white frame. 西周 "
+            "keeps its band colour [25,107,120]; 东周 uses its own "
+            "deep purple [96,60,140] (NOT its config colour, the "
+            "unused map-only placeholder tan). Containers are not "
+            "in lanes: no map key fill, no stack membership, no "
+            "change to segments/events/frames/duration.",
+            "User 2026-12-05 12:43: the -770/-256 vertical marker "
+            "lines (2026-11-30) are removed from the engine and "
+            "the config; the container frame edges now mark those "
+            "years, and -770/-256 are ordinary tick years again.",
+        ],
+        "decisions_2026_12_05_multi_state_ruler_panels": [
+            "User 2026-12-05 19:20 (multi_state_audit.md): in multi-state "
+            "segments each state gets its OWN independent full ruler "
+            "table; merged panels showing only the rulers in office are "
+            "removed. Supersedes the 2026-12-05 12:28 approval of the "
+            "-1046 merged 齐燕二国 panel (2 rows only).",
+            "-1046 (seg 4): rulers_extra 齐燕二国 -> 燕国. 西周 main "
+            "(12 rows, right) kept; 燕国 full table (39 rows, 4 cols at "
+            "20px, y 200..610, block x 40..765 in the left zone) is the "
+            "new extra (left). 齐国 full table (38 rows) is NOT added "
+            "here: the engine draws at most 2 panels per segment "
+            "(rulers + rulers_extra) and a merged 齐+燕 77-row panel "
+            "would run y 200..970, past the timeline; 齐国 full table "
+            "already exists as the main panel of seg 12 (-286, late "
+            "coverage per the audit). Three independent panels in seg 4 "
+            "need an engine change (third panel slot).",
+            "-403 (seg 11): UNCHANGED (blocked). 赵国/韩国/魏国 need 3 "
+            "independent panels; engine caps at 2. 赵国/魏国 have no "
+            "full table anywhere else (no late coverage), and a merged "
+            "赵魏 panel (18 rows, would fit) recreates the merged-panel "
+            "pattern the user rejected, so it was not implemented "
+            "without approval. Needs an engine change (third panel slot) "
+            "or a user decision on the merged compromise.",
+            "-206 (seg 21): rulers_extra 西楚 added (left, 1 row, "
+            "y 289..391); 汉 main (1 row, right) kept.",
+            "557 (seg 49): rulers_extra 北周 added (left, 5 rows, "
+            "2 cols, y 237..443); 陈 main (5 rows, right) kept.",
+            "Geometry verified with the engine fonts before editing "
+            "(NotoSansCJK-Bold, 20px floor kept everywhere): 燕 4-col "
+            "block 725px wide ends x=765 < 890 (left zone), y 200..610 "
+            "< 860; 西楚/北周 small panels fit trivially. No segment "
+            "length, voiceover, music or engine change.",
+        ],
+        "decisions_2026_12_05_multi_state_segment_lengths": [
+            "User 2026-12-05 19:20: in a multi-state segment the segment "
+            "length = sum of the segment's quote durations + 0.5 s gap "
+            "between quotes, rounded UP to whole seconds, minimum 6 s. "
+            "Single-quote / no-quote segments stay 6 s.",
+            "Measured Edge-TTS (Yunjian) quote durations: seg 4 (-1046) "
+            "西周武王 3.96 s + 燕昭王 4.63 s + 齐宣王 2.93 s = 11.52 s "
+            "+ 2 x 0.5 s gaps = 12.52 s -> 13 s (312 frames); seg 11 "
+            "(-403) 赵武灵王 4.25 s + 韩昭侯 3.22 s + 魏惠王 3.55 s = "
+            "11.02 s + 2 x 0.5 s gaps = 12.02 s -> 13 s (312 frames); "
+            "seg 21 (-206) 汉刘邦 5.06 s + 项羽 3.50 s = 8.56 s + 1 x "
+            "0.5 s gap = 9.06 s -> 10 s (240 frames).",
+            "Total: 80 x 6 s + 13 + 13 + 10 = 527 s; engine frames "
+            "12384; total frames 120 + 12384 + 144 = 12648. The "
+            "timeline strip scale (30-300 px, chunked by year span) "
+            "is year-driven, not duration-driven, so no strip geometry "
+            "changes: only the slide speed inside segments 4/11/21 "
+            "slows. The zoom/shake window stays the first 24 frames "
+            "of each segment (render_full.py sets the engine's "
+            "segment_frames per frame).",
+        ],
         "decisions_2026_12_01_evening": [
             "1912 segment shows NO ruler panel for 中华民国 "
             "(segments[-1].rulers and final_hold.rulers are None); "
@@ -400,15 +668,21 @@ cfg = {
             "kept as important (春秋五霸 + 战国七雄： 齐楚燕韩赵魏秦晋宋， "
             "bands + intros + panels); the other 7 (鲁吴越郑卫陈蔡） "
             "reverted to map-only the same day (user: too many bands at "
-            "once). 东周 stays a container dynasty (no band, no map "
-            "label) but per user 2026-11-30 13:39 PANEL_CONFIRMATIONS "
-            "-770/-256 now show its own ruler table, with a "
-            "vertical-line marker on the timeline at each of the two "
-            "years. 晋/吴 merged ends extended by ruling "
+            "once). 东周 stays a container dynasty (no band of its "
+            "own, no map label) but per user 2026-11-30 13:39 "
+            "PANEL_CONFIRMATIONS -770/-256 now show its own ruler "
+            "table. Per user 2026-12-05 12:42/12:43 the container "
+            "dynasties are drawn as container bands on the timeline "
+            "(西周 -1046..-771, 东周 -770..-256, full-height "
+            "backgrounds holding the vassal bands; the -770/-256 "
+            "vertical-line markers are removed). 晋/吴 merged ends "
+            "extended by ruling "
             "(-476->-403/-473, carry-forward, cf. 越 -306); 晋 rulers "
             "listed through 静公 -376 although the band/event end is "
-            "-403 (名存实亡）. Max concurrent bands in -770..-476 is now "
-            "6 (was 13 with 16 vassals).",
+            "-403 (名存实亡）. Max concurrent bands is now 9 at "
+            "-403 (the boundary year: 晋 ends just as 韩国/赵国/魏国 "
+            "start) and 8 through -402..-286 (was 6 in -770..-476, "
+            "13 with 16 vassals).",
             "西楚/汉 (user 2026-11-30 13:45): 楚汉争霸 counts as "
             "important — both added as important states (-206..-202), "
             "filling the -207..-202 Qin-Han gap (5y, was a 200px empty "

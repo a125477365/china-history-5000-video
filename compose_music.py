@@ -1,4 +1,4 @@
-"""Compose the 247 s background music for the China 5000-year video.
+"""Compose the 343 s background music for the China 5000-year video.
 
 Route (MUSIC_TOOLCHAIN.md + VERIFICATION_D §1.4-1.6):
   pretty_midi composition -> FluidSynth + FluidR3_GM.sf2 -> 48 kHz WAV
@@ -10,7 +10,7 @@ Composition method (all original, no existing track):
     Both share the same 5 pitch classes; the tonic / drone differs.
   - One 4-note motif (G-A-C-D) at the opening, at every unification
     segment, and at the closing.
-  - One 4 s segment per key year (59 segments, 5-241 s). Period tempo
+  - One 4 s segment per key year (83 segments, 5-337 s). Period tempo
     (60-112 BPM) is expressed as NOTE DENSITY on a fixed 120 BPM
     grid (8th = 0.25 s): slow periods sparse (quarter notes), fast
     periods dense (every 8th). A literal per-segment MIDI tempo
@@ -23,16 +23,31 @@ Composition method (all original, no existing track):
   - War segments are ~3 dB louder (velocity 105 vs 78) and add
     Low Floor Tom pulses. Peaceful segments are sparse.
   - Opening 0-5 s: low drum + motif, 60 BPM feel (sparse).
-    Closing 241-247 s: motif reprise + low drum, fades out.
+    Closing 337-343 s: motif reprise + low drum, fades out.
     (The audio fade in/out itself is done with ffmpeg afade on
     the WAV, per §1.5; the MIDI velocity ramp is an extra swell.)
 
 Outputs:
-  music_full.mid            full 247 s MIDI
+  music_full.mid            full 343 s MIDI
   music_segments/seg_XX.mid one MIDI per segment (reference)
   (Rendering to WAV + loudnorm + AAC is done by render_music.sh.)
 
 Deterministic: melody random walk seeded by segment index.
+
+(2026-12-05: re-composed from 247 s to 343 s for the 83-segment
+film. The old 247 s version was built for a 59-segment film; the
+film has since grown to 83 segments, so the old music's segment
+boundaries no longer align with the film. This is a fresh
+composition with the same method/instruments/style, not the old
+audio extended. The 247 s files are backed up in
+backups/20261205-video-assembly/.)
+(2026-12-05 flute fix, user feedback item 3: the Flute (GM 73)
+sustained note per segment merged across same-pitch segments into
+up to 64 s of unbroken drone. Now every flute note sounds 2 s and
+rests, velocity 45; timbre, mode, period moods and total length
+unchanged. Pre-fix files backed up in
+backups/20261205-user-feedback-6-fix/ and
+backups/20261205-flute-fix/.)
 """
 import json
 import os
@@ -45,10 +60,10 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 
 FPS = 24
-TOTAL_S = 247.0
+TOTAL_S = 343.0
 OPEN_S = 5.0
 SEG_S = 4.0
-N_SEG = 59
+N_SEG = 83
 
 # GM programs (pretty_midi uses the GM number directly, 0-127).
 KOTO = 107        # guzheng substitute, main voice
@@ -213,16 +228,18 @@ def main():
         s = 0.5 + j * 0.9
         koto.notes.append(pretty_midi.Note(
             velocity=80, pitch=p, start=s, end=s + 0.8))
-    # flute long note over the opening
+    # flute over the opening: sounds the first 2 s only, then rests
+    # (2026-12-05 flute fix: 2 s on / rest, velocity 45, so the flute
+    # never drones continuously through the film).
     flute.notes.append(pretty_midi.Note(
-        velocity=60, pitch=72, start=0.0, end=5.0))
+        velocity=45, pitch=72, start=0.0, end=2.0))
     # pad: tonic C, whole opening
     strings.notes.append(pretty_midi.Note(
         velocity=45, pitch=48, start=0.0, end=5.0))
     strings.notes.append(pretty_midi.Note(
         velocity=40, pitch=55, start=0.0, end=5.0))
 
-    # ---- 59 segments (5-241 s) ----
+    # ---- 83 segments (5-337 s) ----
     # Period-level pad: one sustained tonic+fifth per period, with a
     # 1 s overlap across period boundaries (the §1.5 crossfade).
     cur_period_idx = None
@@ -276,11 +293,14 @@ def main():
             koto.notes.append(pretty_midi.Note(
                 velocity=v, pitch=pitch, start=s, end=e))
 
-        # --- Flute: one sustained note per segment (tonic or fifth) ---
+        # --- Flute: sounds the first 2 s of each 4 s segment, then
+        # rests 2 s (2026-12-05 fix: was a sustained 4 s note at
+        # velocity 58/62; consecutive same-pitch segments merged into
+        # minutes of unbroken drone, e.g. 64 s at A4 in 137-201 s).
+        # Now velocity 45, duration 2 s, pitch unchanged. ---
         f_pitch = tonic + 12 if mode == 'gong' else tonic + 12
         flute.notes.append(pretty_midi.Note(
-            velocity=58 if mood == 'peace' else 62,
-            pitch=f_pitch, start=t0, end=t1))
+            velocity=45, pitch=f_pitch, start=t0, end=t0 + 2.0))
 
         # --- war drums ---
         if mood == 'war':
@@ -327,20 +347,22 @@ def main():
         # --- per-segment reference MIDIs are written after the loop
         # (time-sliced from the full track), not here. ---
 
-    # close the last pad at the end of the last segment (241 s)
+    # close the last pad at the end of the last segment (337 s)
     for n in strings.notes[-2:]:
         n.end = OPEN_S + N_SEG * SEG_S
 
-    # ---- closing (241-247 s): motif reprise + low drum ----
-    ct0 = OPEN_S + N_SEG * SEG_S  # 241
+    # ---- closing (337-343 s): motif reprise + low drum ----
+    ct0 = OPEN_S + N_SEG * SEG_S  # 337
     drums.notes.append(pretty_midi.Note(
         velocity=90, pitch=DRUM_NOTE, start=ct0, end=ct0 + 0.6))
     for j, p in enumerate(MOTIF):
         s = ct0 + 0.5 + j * 0.9
         koto.notes.append(pretty_midi.Note(
             velocity=80, pitch=p, start=s, end=s + 0.8))
+    # flute over the closing: first 2 s only, then rests
+    # (2026-12-05 flute fix, same 2 s on / rest rule, velocity 45).
     flute.notes.append(pretty_midi.Note(
-        velocity=55, pitch=72, start=ct0, end=TOTAL_S))
+        velocity=45, pitch=72, start=ct0, end=ct0 + 2.0))
     strings.notes.append(pretty_midi.Note(
         velocity=40, pitch=48, start=ct0, end=TOTAL_S))
     strings.notes.append(pretty_midi.Note(

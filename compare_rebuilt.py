@@ -3,7 +3,11 @@
 against the current dataset/state_polygons.json, per version.
 
 Usage: python compare_rebuilt.py [--rebuilt PATH] [--current PATH]
-Defaults: /tmp/state_polygons_rebuilt.json vs dataset/state_polygons.json.
+      [--report-dir DIR]
+Defaults: <backups>/state_polygons_rebuilt.json vs
+dataset/state_polygons.json. NOTE: never pass a /tmp path -- /tmp is a
+512MB tmpfs and truncates the ~240MB rebuilt file (~232MB), corrupting
+the JSON (2026-12-05 overwrite round).
 
 Classification per version (base / change year), thresholds per task:
   identical: area diff <= 1e-6 % AND bounds diff <= 1e-6 deg
@@ -14,8 +18,14 @@ Classification per version (base / change year), thresholds per task:
   diff     : area diff > 0.1% OR bounds diff > 0.01 deg
   null_mismatch / missing_in_rebuilt / rebuilt_only_version
 Field differences (end/start/kind) for paired states are listed
-separately from geometry differences. Writes a report to
-backups/20261205-layered-replay/rebuild_comparison_report.md (+ .json).
+separately from geometry differences. Key-set gate (2026-12-05 key
+fix): the rebuilt file's (name,start,end) key set must equal the
+current file's, EXCEPT the approved Ni merge (current -800--476 and
+-539--335 removed, rebuilt -800--335 added). Any other added/removed
+key is a GATE FAILURE (exit 1): the engine looks polygons up by
+merged_states source_key, so a missing key silently drops the state
+(and a lane state crashes the render with KeyError). Writes a report
+to <report-dir>/rebuild_comparison_report.md (+ .json).
 """
 import argparse
 import json
@@ -31,6 +41,15 @@ AREA_PCT = 0.1
 BOUNDS_DEG = 0.01
 EXACT_EPS = 1e-6
 
+# Approved key-set difference (2026-12-05 Ni merge): the current file's
+# two Ni entries (-800--476, -539--335) are replaced by the single
+# merged entry -800--335 in the rebuilt file. Any other added/removed
+# key fails the key-set gate.
+# Approved key-set addition (2026-12-05 user-feedback fix 1): the new
+# map-only light member 蜀汉（川西） 221-280 (川西高原淡色版）.
+EXPECTED_REMOVED_KEYS = {("郳国", -800, -476), ("郳国", -539, -335)}
+EXPECTED_ADDED_KEYS = {("郳国", -800, -335), ("蜀汉（川西）", 221, 280)}
+
 
 def count_coords(g):
     if g is None:
@@ -45,16 +64,45 @@ def count_coords(g):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rebuilt", default="/tmp/state_polygons_rebuilt.json")
+    ap.add_argument("--rebuilt",
+                    default=os.path.join(BASE, "backups",
+                                         "state_polygons_rebuilt.json"))
     ap.add_argument("--current",
                     default=os.path.join(BASE, "dataset", "state_polygons.json"))
+    ap.add_argument("--report-dir", default=REPORT_DIR,
+                    help="comparison report directory")
     args = ap.parse_args()
+    os.makedirs(args.report_dir, exist_ok=True)
     cur_raw = json.load(open(args.current, encoding="utf-8"))
     reb_raw = json.load(open(args.rebuilt, encoding="utf-8"))
     cur = VersionIndex(cur_raw["states"])
     reb = VersionIndex(reb_raw["states"])
     print(f"current: {len(cur_raw['states'])} states, {len(cur.vstats)} versions")
     print(f"rebuilt: {len(reb_raw['states'])} states, {len(reb.vstats)} versions")
+
+    # ---- key-set gate (2026-12-05 key fix): full (name,start,end)
+    # comparison. The rebuilt file's key set must equal the current
+    # file's, except the approved Ni merge. Any other added/removed key
+    # means the engine will silently drop a state (merged_states
+    # source_key lookup) -- a lane state crashes the render.
+    cur_keys = set(cur.by_key)
+    reb_keys = set(reb.by_key)
+    removed_keys = cur_keys - reb_keys
+    added_keys = reb_keys - cur_keys
+    unexpected_removed = removed_keys - EXPECTED_REMOVED_KEYS
+    unexpected_added = added_keys - EXPECTED_ADDED_KEYS
+    print(f"key set: current {len(cur_keys)} keys, rebuilt {len(reb_keys)} keys; "
+          f"removed {len(removed_keys)}, added {len(added_keys)}")
+    for k in sorted(removed_keys):
+        tag = "expected (Ni merge)" if k in EXPECTED_REMOVED_KEYS else "UNEXPECTED"
+        print(f"  KEY-REMOVED [{tag}] {k[0]} {k[1]}-{k[2]}")
+    for k in sorted(added_keys):
+        tag = "expected (Ni merge)" if k in EXPECTED_ADDED_KEYS else "UNEXPECTED"
+        print(f"  KEY-ADDED [{tag}] {k[0]} {k[1]}-{k[2]}")
+    key_gate_ok = not unexpected_removed and not unexpected_added
+    print(f"KEY-SET GATE: {'PASS' if key_gate_ok else 'FAIL'} "
+          f"(unexpected removed {len(unexpected_removed)}, "
+          f"unexpected added {len(unexpected_added)})")
 
     # ---- disciplined pairing: current -> rebuilt ----
     pair = {}
@@ -177,6 +225,15 @@ def main():
         "rebuilt_states": len(reb_raw["states"]),
         "versions_compared": len(results),
         "counts": dict(counts),
+        "key_set_gate": {
+            "pass": key_gate_ok,
+            "removed_keys": [f"{c[0]} {c[1]}-{c[2]}" for c in sorted(removed_keys)],
+            "added_keys": [f"{c[0]} {c[1]}-{c[2]}" for c in sorted(added_keys)],
+            "unexpected_removed": [f"{c[0]} {c[1]}-{c[2]}"
+                                   for c in sorted(unexpected_removed)],
+            "unexpected_added": [f"{c[0]} {c[1]}-{c[2]}"
+                                 for c in sorted(unexpected_added)],
+        },
         "unpaired_current_states": [f"{c[0]} {c[1]}-{c[2]}" for c in unpaired_cur],
         "unpaired_rebuilt_states": [f"{c[0]} {c[1]}-{c[2]}" for c in unpaired_reb],
         "field_diffs": field_diffs,
@@ -188,15 +245,28 @@ def main():
         "identical_star": [{**r, "key": fmt_key(k)} for k, r in
                            sorted(ident_star.items())],
     }
-    with open(os.path.join(REPORT_DIR, "rebuild_comparison_report.json"),
+    with open(os.path.join(args.report_dir, "rebuild_comparison_report.json"),
               "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     lines = ["# 重建 vs 当前文件比对报告（分层回放 · compare_rebuilt.py）\n",
              "日期：2026-12-05。输入：当前 `dataset/state_polygons.json` 与 "
-             "`/tmp/state_polygons_rebuilt.json`（build_polygons.py + "
-             "territory_overlays.json，MD5 `4e42c819…`）。阈值：一致 ≤1e-6，"
+             "重建文件（build_polygons.py + territory_overlays.json）。阈值：一致 ≤1e-6，"
              "微小差异 ≤0.1% 面积且 ≤0.01° bounds，差异 >0.1% 或 >0.01°；"
              "identical* 表示面积+bounds 一致但顶点数不同。\n",
+             "## 0. 键集门控（2026-12-05 键修复）\n",
+             f"- 门控结果：{'通过' if key_gate_ok else '失败'}；"
+             f"当前 {len(cur_keys)} 键，重建 {len(reb_keys)} 键；"
+             f"删 {len(removed_keys)} 条、增 {len(added_keys)} 条",
+             "- 删（当前有、重建无）："
+             + (", ".join(f"{c[0]} {c[1]}-{c[2]}"
+                          + ("（批准的郳国合并）" if c in EXPECTED_REMOVED_KEYS else "（意外！）")
+                          for c in sorted(removed_keys)) or "无"),
+             "- 增（重建有、当前无）："
+             + (", ".join(f"{c[0]} {c[1]}-{c[2]}"
+                          + ("（批准的郳国合并）" if c in EXPECTED_ADDED_KEYS else "（意外！）")
+                          for c in sorted(added_keys)) or "无"),
+             f"- 意外删：{sorted(unexpected_removed) or '无'}；"
+             f"意外增：{sorted(unexpected_added) or '无'}\n",
              "## 1. 总览\n",
              f"- 当前：{report['current_states']} states；重建：{report['rebuilt_states']} states",
              f"- 比对 version 总数：{report['versions_compared']}；{report['counts']}",
@@ -221,10 +291,15 @@ def main():
     for r in report["identical_star"]:
         lines.append(f"- {r['key']}：顶点数 当前 {r['coord_count_cur']} / "
                      f"重建 {r['coord_count_reb']}")
-    with open(os.path.join(REPORT_DIR, "rebuild_comparison_report.md"),
+    with open(os.path.join(args.report_dir, "rebuild_comparison_report.md"),
               "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
-    print("comparison report written to backups/20261205-layered-replay/")
+    print(f"comparison report written to {args.report_dir}")
+    if not key_gate_ok:
+        print("KEY-SET GATE FAILED: unexpected added/removed keys -- "
+              "the engine will drop states; do NOT use this rebuilt file",
+              flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

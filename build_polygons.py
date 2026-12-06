@@ -51,6 +51,17 @@ L1-L3 and are skipped if present. See build_overlays.py, which
 generates dataset/territory_overlays.json with a per-key consistency
 gate (fix-file geometry must match the current polygons geometry
 within 0.1% area and 0.01 deg bounds, or the entry is excluded).
+Key renames (2026-12-05 key fix): the fresh rebuild keys states by
+all_states ends, but the engine (territories.py) looks polygons up by
+merged_states source_key, which references the CURRENT file's keys.
+apply_key_renames() runs AFTER apply_overlays() and renames rebuilt
+states to the current file's keys, per the "key_renames" list in the
+overlay file (fresh key -> current key; merge targets excluded -- e.g.
+the approved Ni merge keeps its fresh key -800--335). Without this,
+states whose key drifted are silently dropped by the engine (and a
+lane state crashes the render with KeyError). See build_overlays.py,
+which computes key_renames from the disciplined current<->fresh
+pairing.
 CLI: --out PATH (default dataset/state_polygons.json),
 --overlays PATH (default dataset/territory_overlays.json),
 --no-overlays to skip the overlay step (fresh tm-only rebuild).
@@ -63,7 +74,8 @@ from shapely.ops import unary_union
 from shapely import make_valid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from territories import build_three_kingdoms, _load_provinces
+from territories import (build_three_kingdoms, build_shuhan_chuanxi,
+                         guizhou_east_of_wuling, _load_provinces)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -349,6 +361,64 @@ def apply_overlays(out_states, overlays_path):
     return stats
 
 
+def apply_key_renames(out_states, overlays_path):
+    """Rename rebuilt states to the current file's keys, per the
+    "key_renames" list in the overlay file (fresh key -> current key).
+    Runs AFTER apply_overlays() (overlays match by the fresh key).
+    Returns a stats dict. A rename whose from-key is missing is an
+    error (the overlay file was built against a different fresh
+    rebuild); a rename whose to-key already exists is an error
+    (duplicate key). Merge targets are NOT in key_renames (their fresh
+    key is the approved merged key) -- see build_overlays.py.
+    """
+    stats = {"renamed": 0, "missing": 0, "collision": 0, "log": []}
+    if not overlays_path or not os.path.exists(overlays_path):
+        print("key_renames: no overlay file; skipping", flush=True)
+        return stats
+    with open(overlays_path, encoding="utf-8") as f:
+        ov = json.load(f)
+    renames = ov.get("key_renames", [])
+    if not renames:
+        print("key_renames: none listed in overlay file", flush=True)
+        return stats
+    by_key = {(s["name"], s["start"], s["end"]): s for s in out_states}
+    for r in renames:
+        fk = tuple(r["from"])
+        tk = tuple(r["to"])
+        state = by_key.get(fk)
+        if state is None:
+            stats["missing"] += 1
+            stats["log"].append(
+                f"MISSING from-key {fk[0]} {fk[1]}-{fk[2]} "
+                f"(target {tk[0]} {tk[1]}-{tk[2]}); overlay file built "
+                f"against a different fresh rebuild?")
+            continue
+        if tk in by_key and tk != fk:
+            stats["collision"] += 1
+            stats["log"].append(
+                f"COLLISION to-key {tk[0]} {tk[1]}-{tk[2]} already exists; "
+                f"cannot rename {fk[0]} {fk[1]}-{fk[2]}")
+            continue
+        del by_key[fk]
+        state["start"], state["end"] = tk[1], tk[2]
+        by_key[tk] = state
+        marker = (f"【键恢复】重建键 {fk[0]} {fk[1]}-{fk[2]} 改回当前文件键 "
+                  f"{tk[0]} {tk[1]}-{tk[2]}（与 merged_states source_key 对齐；"
+                  f"2026-12-05 键修复）。")
+        if marker not in state.get("note", ""):
+            state["note"] = (state.get("note", "") + " " + marker).strip()
+        stats["renamed"] += 1
+        stats["log"].append(
+            f"RENAMED {fk[0]} {fk[1]}-{fk[2]} -> {tk[0]} {tk[1]}-{tk[2]} "
+            f"[{r.get('rule', '?')}]")
+    print(f"key_renames: renamed {stats['renamed']}, "
+          f"missing {stats['missing']}, collision {stats['collision']}",
+          flush=True)
+    for line in stats["log"]:
+        print("  KEY-RENAME:", line, flush=True)
+    return stats
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="Build state_polygons.json from territory_map.json + overlays")
@@ -466,6 +536,13 @@ def main():
         elif name == "蜀汉" and start == 221:
             geom = clean_geom(tk["蜀"])
             note_parts.append("【三国】按 territories.py 的秦岭/武陵分界绘制（与试片完全一致）。")
+        elif name == "蜀汉（川西）" and start == 221:
+            geom = clean_geom(build_shuhan_chuanxi())
+            note_parts.append(
+                "【淡色版】2026-12-05 用户定：蜀汉郡县制疆域以东经 103.8 度为界，"
+                "川西高原（30.87 平方度）无郡县、地图上裸露；此条目为 map-only 淡色版，"
+                "仅视觉覆盖、不改蜀汉史实口径；几何 = 四川省 103.8 度以西，"
+                "与蜀汉基底精确拼合（无重叠、无缝隙）；X6 light-zone 成员，宿主蜀汉。")
         elif name == "东吴" and start == 229:
             geom = clean_geom(tk["吴"])
             note_parts.append("【三国】按 territories.py 的长江/武陵分界绘制（与试片完全一致）；"
@@ -516,6 +593,66 @@ def main():
     overlay_stats = apply_overlays(
         out_states, None if args.no_overlays else args.overlays)
 
+    # --- key renames: restore the current file's (name,start,end) keys
+    # (the engine looks polygons up by merged_states source_key). Runs
+    # after overlays (which match by the fresh key); skipped for a
+    # fresh tm-only rebuild.
+    rename_stats = apply_key_renames(
+        out_states, None if args.no_overlays else args.overlays)
+
+    # --- 2026-12-05 user-feedback fix 1 (武陵缝）: union Guizhou east
+    # of the Wuling ridge into 东吴's base and 西晋's 280 change.
+    # The overlay layers above restore the CURRENT file's geometry for
+    # these versions — which carries the 1.60 deg^2 seam (plus the 0.08
+    # deg^2 南京南岸 fix for 吴 and the 12-03 audit additions for 西晋
+    # @280). Unioning the ridge-east piece ADDS the seam territory
+    # without touching any overlay-carried fix (a plain overlay would
+    # revert the seam fix; protecting the versions would drop the
+    # Nanjing/audit fixes). Runs only on the overlaid rebuild: the
+    # fresh tm-only rebuild already contains the piece
+    # (build_three_kingdoms), so the union would be a no-op there.
+    if not args.no_overlays:
+        _gz_east = guizhou_east_of_wuling()
+        _patch_targets = [(("东吴", 229, 280), None),
+                          (("西晋", 265, 316), 280)]
+        _by_key = {(s["name"], s["start"], s["end"]): s for s in out_states}
+        for (_nk, _yr) in _patch_targets:
+            _st = _by_key.get(_nk)
+            if _st is None:
+                print(f"  WULING-PATCH: state {_nk} NOT FOUND, skipping",
+                      flush=True)
+                continue
+            if _yr is None:
+                _old = shape(_st["geometry"]) if _st["geometry"] else None
+                _new = clean_geom(safe_union([_old, _gz_east])
+                                  if _old is not None else _gz_east)
+                print(f"  WULING-PATCH: {_nk[0]} base "
+                      f"{_old.area:.3f} -> {_new.area:.3f} deg^2",
+                      flush=True)
+                _st["geometry"] = mapping(_new)
+                _st["note"] = (_st.get("note", "") +
+                               "【武陵缝修复 2026-12-05】并入武陵以东贵州片 "
+                               "1.60 平方度（黔东南；原 split_piece 漏掉）"
+                               "，覆盖层后并集补丁。").strip()
+            else:
+                _hit = [c for c in _st["changes"] if c["year"] == _yr]
+                if not _hit:
+                    print(f"  WULING-PATCH: {_nk[0]} change {_yr} NOT FOUND, "
+                          f"skipping", flush=True)
+                    continue
+                _old = shape(_hit[0]["geometry"]) \
+                    if _hit[0]["geometry"] else None
+                _new = clean_geom(safe_union([_old, _gz_east])
+                                  if _old is not None else _gz_east)
+                print(f"  WULING-PATCH: {_nk[0]} @{_yr} "
+                      f"{_old.area:.3f} -> {_new.area:.3f} deg^2",
+                      flush=True)
+                _hit[0]["geometry"] = mapping(_new)
+                _st["note"] = (_st.get("note", "") +
+                               f"【武陵缝修复 2026-12-05】{_yr} 变化并入武陵以东贵州片 "
+                               "1.60 平方度（黔东南；原 split_piece 漏掉）"
+                               "，覆盖层后并集补丁。").strip()
+
     out = {"total": len(out_states), "states": out_states}
     path = args.out
     # recount AFTER overlays (the n_geom/n_null/n_changes above are tm-only)
@@ -531,6 +668,9 @@ def main():
           f"skipped_protected {overlay_stats['skipped_protected']}, "
           f"unmatched {overlay_stats['unmatched']}, "
           f"fallback {overlay_stats['fallback']}", flush=True)
+    print(f"key_rename step: renamed {rename_stats['renamed']}, "
+          f"missing {rename_stats['missing']}, "
+          f"collision {rename_stats['collision']}", flush=True)
     print(f"missing unit names: {len(missing)}", flush=True)
     for m in missing:
         print("  MISSING:", m)

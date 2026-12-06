@@ -46,17 +46,33 @@ Matching (ordered, same as build_polygons.apply_overlays): exact
 
 Reads:
   dataset/state_polygons.json (current, MD5 0fa72180...)
-  /tmp/state_polygons_fresh.json (fresh tm-only rebuild; run
-      build_polygons.py --out /tmp/state_polygons_fresh.json first,
-      AFTER deleting the Ba -800 change from territory_map.json)
+  <fresh> (fresh tm-only rebuild; run build_polygons.py
+      --no-overlays --out <fresh> first, AFTER deleting the Ba -800
+      change from territory_map.json). NOTE: the fresh file is ~240MB;
+      write it to a PROJECT path (e.g. backups/...), NEVER /tmp --
+      /tmp is a 512MB tmpfs and truncates the file (~232MB) corrupting
+      the JSON (2026-12-05 overwrite round).
   dataset/territory_audit_fixes.json
   dataset/territory_overlap_fixes_full.json
   backups/20261205-rebuild-restore/inventory.json
 Writes:
-  dataset/territory_overlays.json
-  backups/20261205-layered-replay/overlay_coverage_report.md
-  backups/20261205-layered-replay/overlay_coverage_report.json
+  dataset/territory_overlays.json (layers + key_renames)
+  <report-dir>/overlay_coverage_report.md (+ .json)
+
+Key renames (2026-12-05 key fix): the fresh rebuild keys states by
+all_states ends, but the engine looks polygons up by merged_states
+source_key, which references the CURRENT file's keys. Where a current
+state pairs to a fresh state with a different key, the rebuilt file
+must carry the CURRENT key -- otherwise the engine silently drops the
+state (and a lane state crashes the render with KeyError). The rename
+list (fresh key -> current key) is emitted here as "key_renames" and
+applied by build_polygons.py AFTER the overlay layers. Exception: a
+fresh state that is a MERGE target (two current states collapse into
+one fresh state) keeps its fresh key -- e.g. the approved Ni merge
+(current -800--476 + -539--335 -> fresh -800--335). A fresh state is
+a merge target iff an unpaired current state shares its name and start.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -66,7 +82,9 @@ from shapely.geometry import shape
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CUR_PATH = os.path.join(BASE, "dataset", "state_polygons.json")
-FRESH_PATH = "/tmp/state_polygons_fresh.json"
+# Default fresh path is a PROJECT path (never /tmp -- see docstring).
+FRESH_PATH = os.path.join(BASE, "backups", "20261205-layered-replay",
+                          "state_polygons_fresh.json")
 AUDIT_PATH = os.path.join(BASE, "dataset", "territory_audit_fixes.json")
 OVERLAP_PATH = os.path.join(BASE, "dataset", "territory_overlap_fixes_full.json")
 INV_PATH = os.path.join(BASE, "backups", "20261205-rebuild-restore", "inventory.json")
@@ -191,10 +209,30 @@ class VersionIndex:
 
 
 def main():
-    for p in (CUR_PATH, FRESH_PATH, AUDIT_PATH, OVERLAP_PATH, INV_PATH):
+    ap = argparse.ArgumentParser(
+        description="Build dataset/territory_overlays.json (layered replay) "
+                    "+ key_renames + coverage report")
+    ap.add_argument("--current", default=CUR_PATH,
+                    help="current state_polygons.json (the file whose keys "
+                         "and geometry the overlays reproduce; default: "
+                         "dataset/state_polygons.json)")
+    ap.add_argument("--fresh", default=FRESH_PATH,
+                    help="fresh tm-only rebuild (build_polygons.py "
+                         "--no-overlays --out <fresh>); project path, "
+                         "never /tmp")
+    ap.add_argument("--out", default=OUT_PATH,
+                    help="overlay output path (default: "
+                         "dataset/territory_overlays.json)")
+    ap.add_argument("--report-dir", default=REPORT_DIR,
+                    help="coverage report directory")
+    args = ap.parse_args()
+    cur_path, fresh_path, out_path, report_dir = (
+        args.current, args.fresh, args.out, args.report_dir)
+    os.makedirs(report_dir, exist_ok=True)
+    for p in (cur_path, fresh_path, AUDIT_PATH, OVERLAP_PATH, INV_PATH):
         assert os.path.exists(p), f"missing input: {p}"
-    cur_raw = json.load(open(CUR_PATH, encoding="utf-8"))
-    fresh_raw = json.load(open(FRESH_PATH, encoding="utf-8"))
+    cur_raw = json.load(open(cur_path, encoding="utf-8"))
+    fresh_raw = json.load(open(fresh_path, encoding="utf-8"))
     cur = VersionIndex(cur_raw["states"])
     fresh = VersionIndex(fresh_raw["states"])
     print(f"current: {len(cur_raw['states'])} states, "
@@ -333,12 +371,45 @@ def main():
     print(f"unpaired fresh states (geometry not in current): {unpaired_fresh}",
           flush=True)
 
+    # ---------- key renames: fresh key -> current key ----------
+    # The fresh tm-only rebuild keys states by all_states ends, but the
+    # engine looks polygons up by merged_states source_key, which
+    # references the CURRENT file's keys. Where a current state pairs
+    # to a fresh state with a different key, the rebuilt file must carry
+    # the CURRENT key, or the engine silently drops the state (and a
+    # lane state crashes the render with KeyError: 'NAME_START').
+    # Exception: a fresh state that is a MERGE target (two current
+    # states collapse into one fresh state) keeps its fresh key -- e.g.
+    # the approved Ni merge (current -800--476 + -539--335 ->
+    # fresh -800--335). A fresh state is a merge target iff an unpaired
+    # current state shares its name and start.
+    unpaired_by_name_start = {(u[0], u[1]) for u in unpaired_cur}
+    key_renames = []
+    for ck, (fk, rule) in sorted(pair_cur_to_fresh.items()):
+        if ck == fk:
+            continue
+        if (fk[0], fk[1]) in unpaired_by_name_start:
+            print(f"  KEY-RENAME SKIP (merge target) {fk[0]} {fk[1]}-{fk[2]} "
+                  f"<- current {ck[0]} {ck[1]}-{ck[2]} [{rule}]", flush=True)
+            continue
+        key_renames.append({
+            "from": list(fk), "to": list(ck), "rule": rule,
+            "reason": "fresh rebuild key (all_states end/start) differs "
+                      "from current file key (merged_states source_key); "
+                      "restore current key so the engine finds the state"})
+        print(f"  KEY-RENAME {fk[0]} {fk[1]}-{fk[2]} -> "
+              f"{ck[0]} {ck[1]}-{ck[2]} [{rule}]", flush=True)
+    print(f"key renames: {len(key_renames)}", flush=True)
+
     ctx = {
         "cur": cur, "fresh": fresh, "cur_raw": cur_raw, "fresh_raw": fresh_raw,
         "protected": protected, "prot_all": prot_all, "prot_l1l2": prot_l1l2,
         "prot_l2": prot_l2, "diff": diff,
         "pair_cur_to_fresh": pair_cur_to_fresh,
         "unpaired_cur": unpaired_cur, "unpaired_fresh": unpaired_fresh,
+        "key_renames": key_renames,
+        "cur_path": cur_path, "fresh_path": fresh_path,
+        "out_path": out_path, "report_dir": report_dir,
         "counts": {"identical": n_ident, "micro": n_micro, "diff": n_diff,
                    "null_mismatch": n_null, "missing_in_fresh": n_miss,
                    "fresh_only_version": n_freshonly},
@@ -659,8 +730,8 @@ def build_layers(ctx):
             "thresholds": {"area_pct": AREA_PCT, "bounds_deg": BOUNDS_DEG,
                            "exact_eps": EXACT_EPS},
             "sources_md5": {
-                "state_polygons.json (current)": md5(CUR_PATH),
-                "state_polygons_fresh.json": md5(FRESH_PATH),
+                "state_polygons.json (current)": md5(ctx["cur_path"]),
+                "state_polygons_fresh.json": md5(ctx["fresh_path"]),
                 "territory_audit_fixes.json": md5(AUDIT_PATH),
                 "territory_overlap_fixes_full.json": md5(OVERLAP_PATH),
                 "inventory.json": md5(INV_PATH),
@@ -682,6 +753,7 @@ def build_layers(ctx):
             },
         },
         "protected_keys": ctx["protected"],
+        "key_renames": ctx["key_renames"],
         "layers": [
             {"layer": "L1",
              "source": "dataset/territory_audit_fixes.json "
@@ -707,11 +779,12 @@ def build_layers(ctx):
              "entries": l4_entries},
         ],
     }
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
+    with open(ctx["out_path"], "w", encoding="utf-8") as f:
         json.dump(overlays, f, ensure_ascii=False)
-    print(f"wrote {OUT_PATH}: L1 {len(l1_entries)} + L2 {len(l2_entries)} "
+    print(f"wrote {ctx['out_path']}: L1 {len(l1_entries)} + L2 {len(l2_entries)} "
           f"+ L3 {len(l3_entries)} + L4 {len(l4_entries)} entries; "
-          f"md5 {md5(OUT_PATH)}", flush=True)
+          f"key_renames {len(ctx['key_renames'])}; "
+          f"md5 {md5(ctx['out_path'])}", flush=True)
 
     # ---- coverage report ----
     report = {
@@ -735,7 +808,7 @@ def build_layers(ctx):
         "end_drift_inventory": inv.get("end_drift", []),
         "start_drift_inventory": inv.get("start_drift_pairs", []),
     }
-    with open(os.path.join(REPORT_DIR, "overlay_coverage_report.json"),
+    with open(os.path.join(ctx["report_dir"], "overlay_coverage_report.json"),
               "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     write_report_md(report, ctx, l1_entries, l2_entries, l3_entries,
@@ -810,7 +883,19 @@ def write_report_md(report, ctx, l1_entries, l2_entries, l3_entries,
     A("start 漂移（按 (name,end) 配对）：")
     for d in report["start_drift_inventory"]:
         A(f"- {d['name']}：tm start {d['tm_start']}，polygons key {d['polygons_key']}")
-    with open(os.path.join(REPORT_DIR, "overlay_coverage_report.md"),
+    A("\n## 8. 键恢复（key_renames；2026-12-05 键修复）\n")
+    A("重建取 all_states 的起讫年作键，引擎按 merged_states source_key 查 polygons；"
+      "键不一致的国家会被引擎静默跳过、lane 国家直接 KeyError 崩溃。"
+      "以下重命名在 build_polygons.py 覆盖层应用后执行，把重建键改回当前文件键。\n")
+    for r in ctx["key_renames"]:
+        A(f"- {r['from'][0]} {r['from'][1]}-{r['from'][2]} -> "
+          f"{r['to'][0]} {r['to'][1]}-{r['to'][2]} [{r['rule']}]")
+    A("合并目标不改名（重建键即批准的合并键）：")
+    unpaired_by_name_start = {(u[0], u[1]) for u in ctx["unpaired_cur"]}
+    for ck, (fk, rule) in sorted(ctx["pair_cur_to_fresh"].items()):
+        if ck != fk and (fk[0], fk[1]) in unpaired_by_name_start:
+            A(f"- {fk[0]} {fk[1]}-{fk[2]}（保留重建键；当前 {ck[0]} {ck[1]}-{ck[2]} 已并入）")
+    with open(os.path.join(ctx["report_dir"], "overlay_coverage_report.md"),
               "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 

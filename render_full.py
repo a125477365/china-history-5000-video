@@ -1,17 +1,38 @@
-"""Render the full China 5000-year video (291 s, 6984 frames, 24 fps).
+"""Render the full China 5000-year video (527 s, 12648 frames, 24 fps).
 
-Assembly (VERIFICATION_FULL_VIDEO.md §6, task spec):
+Assembly (VERIFICATION_FULL_VIDEO.md §6, task spec; user 2026-12-05
+16:01: segment length 4 s -> 6 s; user 2026-12-05 19:20: multi-state
+segments lengthened — seg 4 (-1046) and seg 11 (-403) 13 s, seg 21
+(-206) 10 s, the other 80 segments 6 s):
   opening  5 s = 120 frames   (render_opening_card, animated alphas)
-  engine  70 segments x 96 = 6720 frames (280 s)
+  engine  80 x 144 + 2 x 312 + 1 x 240 = 12384 frames (516 s)
   closing  6 s = 144 frames   (render_closing_card over frozen 1912)
-  total 6984 frames = 291 s at 24 fps.
+  total 12648 frames = 527 s at 24 fps.
 
-Frame-count note: Engine.build_sequence() returns 6816 frames (70
-segments + a separate 96-frame final_hold). The final_hold is NOT
-rendered separately here: the last segment {1912 -> 1912} is already
-a static 4 s hold at 1912 (zero year span), so rendering the hold
-again would freeze 1912 for 8 s. We take only the first 70*96 =
-6720 frames of build_sequence(). 120 + 6720 + 144 = 6984.
+Per-segment lengths: the engine's build_sequence() cannot express
+them (it reads one global segment_frames), so this script builds the
+sequence itself (_build_sequence_per_segment, same linear
+interpolation per segment) and sets eng.cfg["segment_frames"] to the
+current segment's frames before each render_frame() call — the
+engine's transition-blend and zoom/shake windows are derived from
+that value, so the blend stays 12 frames (0.5 s) and the shake window
+stays the first 24 frames of every segment however long it is. The
+engine file itself is NOT modified.
+
+Frame-count note: the per-segment sequence is 12384 frames plus a
+separate 144-frame final_hold. The final_hold is NOT rendered
+separately here: the last segment {1912 -> 1912} is already a static
+6 s hold at 1912 (zero year span), so rendering the hold again would
+freeze 1912 for 12 s. We take only the first 12384 frames.
+120 + 12384 + 144 = 12648.
+
+Frames-dir guard: frame indices shift when a segment length changes,
+so JPEGs saved by an earlier render (or an earlier config) MUST NOT
+be silently reused. frames/render_manifest.json records the config
+MD5 + total frames + per-segment frames; a mismatch (or a frames/
+dir with JPEGs but no manifest, i.e. from before this guard) aborts
+with instructions to delete frames/ first. Crash-resume within one
+render still works: the manifest matches, saved frames are reused.
 
 Frames are piped as raw RGB to ffmpeg (libx264, yuv420p, faststart)
 exactly like timeline_engine.main().
@@ -27,12 +48,14 @@ latest_frame.png for progress watching.
 
 Usage:
   python3 render_full.py [--limit N] [--out PATH] [--frames-only]
-  --limit N renders only the first N frames of the 6984 (test).
+  --limit N renders only the first N frames of the 12648 (test).
   --frames-only renders frames to frames/ only, no ffmpeg assembly
   (2026-12-03 user: frames first, other agents check them, video
   is assembled only after the frames pass).
 """
 import argparse
+import bisect
+import hashlib
 import json
 import os
 import subprocess
@@ -47,38 +70,151 @@ from timeline_engine import Engine, W, H
 
 FPS = 24
 OPENING_FRAMES = 5 * FPS          # 120
-SEGMENT_FRAMES = 96               # 4 s per segment
-# Fallback only: main() re-derives these from len(cfg['segments'])
-# after loading the config, so the segment count can never again
-# silently truncate the film if the config gains/loses segments
-# (P0 2026-11-30: config grew 59 -> 69 segments while this file
-# still hard-coded 59, which would have cut the film at 1125).
-N_SEGMENTS = 69
-ENGINE_FRAMES = N_SEGMENTS * SEGMENT_FRAMES   # 6624
+# Fallback only: main() re-derives the per-segment frames from
+# cfg['segments'] after loading the config, so the segment count (and
+# lengths) can never again silently truncate the film if the config
+# gains/loses segments (P0 2026-11-30: config grew 59 -> 69 segments
+# while this file still hard-coded 59, which would have cut the film
+# at 1125). A segment without its own segment_frames falls back to
+# the config's global segment_frames, then to this default (6 s).
+DEFAULT_SEGMENT_FRAMES = 144      # 6 s per segment
+N_SEGMENTS = 83
+ENGINE_FRAMES = 12384             # 80 x 144 + 2 x 312 + 1 x 240
 CLOSING_FRAMES = 6 * FPS          # 144
-TOTAL_FRAMES = OPENING_FRAMES + ENGINE_FRAMES + CLOSING_FRAMES  # 6888
+TOTAL_FRAMES = OPENING_FRAMES + ENGINE_FRAMES + CLOSING_FRAMES  # 12648
 
 
 def _clamp01(x):
     return 0.0 if x < 0.0 else (1.0 if x > 1.0 else x)
 
 
-def opening_frame(i, first_frame):
-    """Opening frame i (0..119). Spec (VERIFICATION §6):
-    0-1.5 s main title fades in; 1.5-2.5 s subtitle fades in;
-    2.5-4 s hold; 4-5 s titles fade out AND the terrain brightens
-    into the first engine frame (crossfade)."""
-    from PIL import Image
+def _segment_frames_list(cfg):
+    """Per-segment frame counts from the config.
+
+    Each segment carries its own segment_frames (and segment_seconds);
+    a segment without one falls back to the config's global
+    segment_frames, then DEFAULT_SEGMENT_FRAMES. Returns a list of
+    ints, one per segment, in config order.
+    """
+    glob = cfg.get("segment_frames", DEFAULT_SEGMENT_FRAMES)
+    out = []
+    for seg in cfg["segments"]:
+        f = seg.get("segment_frames")
+        if f is None:
+            f = glob
+        out.append(int(f))
+    return out
+
+
+def _build_sequence_per_segment(cfg, seg_frames):
+    """Replicate Engine.build_sequence() with per-segment lengths.
+
+    Same interpolation as the engine (linear within a segment, from
+    the segment's start year to its end year; the starting event and
+    ruler state shown throughout), but each segment lasts its own
+    frame count instead of the global segment_frames. The final hold
+    is appended exactly as the engine does (hold frames at year_end).
+    Returns the full sequence including the hold; callers slice off
+    the hold as before.
+    """
+    events_by_year = {e["year"]: e for e in cfg["events"]}
+    seq = []
+    for seg, n_frames in zip(cfg["segments"], seg_frames):
+        y0, y1 = seg["start"], seg["end"]
+        ev = events_by_year[seg["event_year"]]
+        rulers = seg.get("rulers")
+        for j in range(n_frames):
+            year = y0 + (y1 - y0) * j / n_frames
+            seq.append((year, ev, rulers))
+    hold = cfg.get("final_hold", {})
+    if hold:
+        ev = events_by_year[hold["event_year"]]
+        rulers = hold.get("rulers")
+        for _ in range(hold.get("frames", 96)):
+            seq.append((float(cfg["year_end"]), ev, rulers))
+    return seq
+
+
+def _segment_offsets(seg_frames):
+    """Cumulative engine-frame offsets: offsets[i] is the engine-frame
+    index where segment i starts (offsets[0] == 0)."""
+    offsets = []
+    total = 0
+    for f in seg_frames:
+        offsets.append(total)
+        total += f
+    return offsets
+
+
+def _segment_index_for_engine_frame(e, offsets):
+    """Segment index owning engine-frame e (0-based into the engine
+    sequence). Binary search over the cumulative offsets."""
+    return bisect.bisect_right(offsets, e) - 1
+
+
+def _check_frames_manifest(frames_dir, manifest):
+    """Guard the frames/ crash-resume against stale frames.
+
+    `manifest` is {"config_md5", "total_frames", "segment_frames"} for
+    the render about to start. If frames/ already holds JPEGs:
+      - with a matching manifest -> resume is safe, return True;
+      - with a different manifest, or with JPEGs but no manifest
+        (frames saved before this guard existed) -> print a loud
+        error and return False (caller exits: the operator must
+        delete/move frames/ first — reusing those frames would bake
+        the old segment timing into the new film).
+    An empty frames/ dir always passes. Writes nothing.
+    """
+    jpgs = [f for f in os.listdir(frames_dir)
+            if f.startswith("frame_") and f.endswith(".jpg")] \
+        if os.path.isdir(frames_dir) else []
+    if not jpgs:
+        return True
+    mpath = os.path.join(frames_dir, "render_manifest.json")
+    if not os.path.exists(mpath):
+        print("ERROR: frames/ holds "
+              f"{len(jpgs)} JPEGs but no render_manifest.json "
+              "(saved by an older render_full.py, before the manifest "
+              "guard). Their segment timing is unverifiable and frame "
+              "indices shift when a segment length changes, so they "
+              "MUST NOT be reused. Delete or move frames/ and rerun.",
+              flush=True)
+        return False
+    try:
+        with open(mpath, encoding="utf-8") as f:
+            saved = json.load(f)
+    except Exception as e:  # noqa: BLE001
+        print(f"ERROR: frames/render_manifest.json unreadable ({e}); "
+              "refusing to reuse frames/ — delete or move it and rerun.",
+              flush=True)
+        return False
+    if saved != manifest:
+        print("ERROR: frames/render_manifest.json does not match this "
+              "render (saved: "
+              f"{saved.get('total_frames')} frames, md5 "
+              f"{str(saved.get('config_md5'))[:8]}; this render: "
+              f"{manifest['total_frames']} frames, md5 "
+              f"{str(manifest['config_md5'])[:8]}). The saved frames "
+              "belong to a different config/timing and MUST NOT be "
+              "reused. Delete or move frames/ and rerun.", flush=True)
+        return False
+    return True
+
+
+def opening_frame(i, first_frame=None):
+    """Opening frame i (0..119). Spec (VERIFICATION §6, amended
+    2026-12-05: opening is text on PURE BLACK, no terrain):
+    0-1.5 s BOTH title lines fade in together; 1.5-4 s hold;
+    4-5 s both lines fade out together. The terrain does NOT
+    appear in the opening 120 frames (no crossfade to the first
+    engine frame); frame 121 cuts to the first engine frame.
+    2026-12-05 user feedback item 4: title and subtitle must
+    appear simultaneously, not one after the other (scrollers
+    may swipe before the second line appears). `first_frame`
+    is kept for signature compatibility, unused."""
     t = i / FPS
-    main_a = _clamp01(t / 1.5) if t < 4.0 else _clamp01(1.0 - (t - 4.0))
-    sub_a = 0.0
-    if t >= 1.5:
-        sub_a = _clamp01((t - 1.5) / 1.0) if t < 4.0 else _clamp01(1.0 - (t - 4.0))
-    card = timeline_engine.render_opening_card(main_a, sub_a)
-    if t < 4.0:
-        return card
-    w = _clamp01(t - 4.0)  # 0 -> 1 across the last second
-    return Image.blend(card, first_frame, w)
+    a = _clamp01(t / 1.5) if t < 4.0 else _clamp01(1.0 - (t - 4.0))
+    return timeline_engine.render_opening_card(a, a)
 
 
 def closing_frame(j, base_frame):
@@ -114,28 +250,37 @@ def main():
                          "assembled later)")
     args = ap.parse_args()
 
-    with open(os.path.join(BASE, "full_video_v1_config.json"),
-              encoding="utf-8") as f:
+    cfg_path = os.path.join(BASE, "full_video_v1_config.json")
+    with open(cfg_path, encoding="utf-8") as f:
         cfg = json.load(f)
+    with open(cfg_path, "rb") as f:
+        cfg_md5 = hashlib.md5(f.read()).hexdigest()
     print(f"config: {cfg['name']}  {cfg['year_start']}-{cfg['year_end']}  "
-          f"{len(cfg['events'])} events, {len(cfg['segments'])} segments",
+          f"{len(cfg['events'])} events, {len(cfg['segments'])} segments "
+          f"(md5 {cfg_md5[:12]})",
           flush=True)
-    # Derive the segment count from the config, not the module-level
-    # fallback above: the rendered film must contain every segment
-    # the config defines. Recompute the dependent frame counts too.
+    # Derive the per-segment lengths from the config, not the
+    # module-level fallback above: the rendered film must contain
+    # every segment the config defines, at its own length.
+    # Recompute the dependent frame counts too.
     global N_SEGMENTS, ENGINE_FRAMES, TOTAL_FRAMES
     N_SEGMENTS = len(cfg['segments'])
-    ENGINE_FRAMES = N_SEGMENTS * SEGMENT_FRAMES
+    seg_frames = _segment_frames_list(cfg)
+    ENGINE_FRAMES = sum(seg_frames)
     TOTAL_FRAMES = OPENING_FRAMES + ENGINE_FRAMES + CLOSING_FRAMES
-    print(f"segments: {N_SEGMENTS} x {SEGMENT_FRAMES} = {ENGINE_FRAMES} "
-          f"engine frames, TOTAL_FRAMES={TOTAL_FRAMES} "
+    seg_offsets = _segment_offsets(seg_frames)
+    from collections import Counter as _Counter
+    _cnt = _Counter(seg_frames)
+    _summary = " + ".join(f"{c}x{f}" for f, c in sorted(_cnt.items()))
+    print(f"segments: {N_SEGMENTS} ({_summary} = {ENGINE_FRAMES} "
+          f"engine frames), TOTAL_FRAMES={TOTAL_FRAMES} "
           f"({TOTAL_FRAMES / FPS:.0f} s)", flush=True)
     t0 = time.time()
     eng = Engine(cfg)
     print(f"engine init: {time.time()-t0:.1f}s", flush=True)
 
-    seq = eng.build_sequence()
-    print(f"build_sequence: {len(seq)} frames "
+    seq = _build_sequence_per_segment(cfg, seg_frames)
+    print(f"per-segment sequence: {len(seq)} frames "
           f"({N_SEGMENTS} segs + hold); using first {ENGINE_FRAMES} "
           f"(dropping the redundant final hold)", flush=True)
     # Guard against silent truncation (P0 2026-11-30): the sequence
@@ -143,13 +288,17 @@ def main():
     # must yield exactly the engine frames, no fewer.
     hold_frames = cfg.get("final_hold", {}).get("frames", 0)
     assert len(seq) == ENGINE_FRAMES + hold_frames, (
-        f"build_sequence {len(seq)} != {N_SEGMENTS} segs x "
-        f"{SEGMENT_FRAMES} + {hold_frames} final_hold")
+        f"sequence {len(seq)} != sum(segment_frames) {ENGINE_FRAMES} "
+        f"+ {hold_frames} final_hold")
     engine_seq = seq[:ENGINE_FRAMES]
     assert len(engine_seq) == ENGINE_FRAMES
 
     # First engine frame (for the opening crossfade) and the frozen
-    # 1912 base frame (for the closing card).
+    # 1912 base frame (for the closing card). Set the engine's
+    # segment_frames to the owning segment's length before each
+    # render_frame() call (see module docstring): the first frame
+    # belongs to segment 0; the closing base is a plain frame.
+    eng.cfg["segment_frames"] = seg_frames[0]
     y0, ev0, ru0 = engine_seq[0]
     first_frame = eng.render_frame(y0, ev0, ru0)
     closing_base = eng.render_frame_plain(1912)
@@ -163,6 +312,16 @@ def main():
     from PIL import Image
     frames_dir = os.path.join(BASE, "frames")
     os.makedirs(frames_dir, exist_ok=True)
+    # Manifest guard (2026-12-05, per-segment lengths): frame indices
+    # shift when a segment length changes, so frames saved under a
+    # different config must never be reused. See module docstring.
+    manifest = {"config_md5": cfg_md5, "total_frames": TOTAL_FRAMES,
+                "segment_frames": seg_frames}
+    if not _check_frames_manifest(frames_dir, manifest):
+        sys.exit(2)
+    with open(os.path.join(frames_dir, "render_manifest.json"),
+              "w", encoding="utf-8") as _mf:
+        json.dump(manifest, _mf, indent=1)
     n_saved = sum(1 for f in os.listdir(frames_dir)
                   if f.startswith("frame_") and f.endswith(".jpg"))
     print(f"frames dir: {frames_dir} ({n_saved} already saved)",
@@ -201,7 +360,15 @@ def main():
                 if i < OPENING_FRAMES:
                     img = opening_frame(i, first_frame)
                 elif i < OPENING_FRAMES + ENGINE_FRAMES:
-                    year, event, rulers = engine_seq[i - OPENING_FRAMES]
+                    e = i - OPENING_FRAMES
+                    year, event, rulers = engine_seq[e]
+                    # The engine derives its transition-blend and
+                    # zoom/shake windows from cfg["segment_frames"];
+                    # point it at THIS frame's segment so a 13 s / 10 s
+                    # segment still blends over 12 frames and shakes
+                    # over its first 24 frames.
+                    eng.cfg["segment_frames"] = seg_frames[
+                        _segment_index_for_engine_frame(e, seg_offsets)]
                     img = eng.render_frame(year, event, rulers)
                 else:
                     img = closing_frame(i - OPENING_FRAMES - ENGINE_FRAMES,

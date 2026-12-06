@@ -299,11 +299,9 @@
   "许国_-1046",
   "许国_-500",
   "小虢_-800",
-  "郳国_-800",
   "犬戎_-771",
   "北虢_-770",
   "萧国_-682",
-  "滥国_-643",
   "陆浑之戎_-638",
   "夜郎_-470",
   "夜郎_-300",
@@ -337,7 +335,8 @@
   "滕国_-475",
   "莒国_-475",
   "郯国_-475",
-  "郳国_-475",
+  "郳国_-800",
+  "滥国_-643",
   "韩国_-375",
   "东周_-770",
   "滑国_-1046",
@@ -422,6 +421,7 @@
   "曹魏_238",
   "曹魏_263",
   "蜀汉_221",
+  "蜀汉（川西）_221",
   "东吴_229",
   "西晋_265",
   "西晋_280",
@@ -3051,9 +3051,7 @@
     -800,
     -475,
     "郳国"
-   ]
-  ],
-  "郳国_-475": [
+   ],
    [
     -475,
     -334,
@@ -3758,6 +3756,13 @@
     221,
     264,
     "蜀汉"
+   ]
+  ],
+  "蜀汉（川西）_221": [
+   [
+    221,
+    281,
+    "蜀汉（川西）"
    ]
   ],
   "东吴_229": [
@@ -6659,10 +6664,10 @@
     "商朝 前1600-前1046"
    ],
    [
-    -770,
+    -1046,
     -222,
     "燕国",
-    "燕国 前770-前222"
+    "燕国 前1046-前222"
    ],
    [
     -221,
@@ -6817,10 +6822,10 @@
     "西周 前1046-前771"
    ],
    [
-    -770,
-    -221,
-    "齐国",
-    "齐国 前770-前221"
+    -403,
+    -228,
+    "赵国",
+    "赵国 前403-前228"
    ],
    [
     -206,
@@ -6885,10 +6890,10 @@
   ],
   [
    [
-    -770,
-    -223,
-    "楚国",
-    "楚国 前770-前223"
+    -1046,
+    -221,
+    "齐国",
+    "齐国 前1046-前221"
    ],
    [
     229,
@@ -6917,10 +6922,10 @@
   ],
   [
    [
-    -770,
-    -286,
-    "宋国",
-    "宋国 前770-前286"
+    -1042,
+    -223,
+    "楚国",
+    "楚国 前1042-前223"
    ],
    [
     384,
@@ -6937,16 +6942,10 @@
   ],
   [
    [
-    -770,
-    -403,
-    "晋国",
-    "晋国 前770-前403"
-   ],
-   [
-    -403,
-    -228,
-    "赵国",
-    "赵国 前403-前228"
+    -1040,
+    -286,
+    "宋国",
+    "宋国 前1040-前286"
    ],
    [
     386,
@@ -6957,18 +6956,24 @@
   ],
   [
    [
-    -770,
-    -221,
-    "秦国",
-    "秦国 前770-前221"
-   ]
-  ],
-  [
+    -1033,
+    -403,
+    "晋国",
+    "晋国 前1033-前403"
+   ],
    [
     -403,
     -230,
     "韩国",
     "韩国 前403-前230"
+   ]
+  ],
+  [
+   [
+    -900,
+    -221,
+    "秦国",
+    "秦国 前900-前221"
    ]
   ],
   [
@@ -8631,6 +8636,11 @@
    171,
    241
   ],
+  "蜀汉（川西）": [
+   207,
+   157,
+   116
+  ],
   "西凉": [
    207,
    157,
@@ -9216,6 +9226,38 @@
    157,
    116
   ]
+ },
+ "timeline_containers": [
+  {
+   "name": "西周",
+   "start": -1046,
+   "end": -771,
+   "label": "西周 前1046-前771",
+   "color": [
+    25,
+    107,
+    120
+   ]
+  },
+  {
+   "name": "东周",
+   "start": -770,
+   "end": -256,
+   "label": "东周 前770-前256",
+   "color": [
+    96,
+    60,
+    140
+   ]
+  }
+ ],
+ "map_key_start_override": {
+  "齐国": -770,
+  "燕国": -770,
+  "楚国": -770,
+  "宋国": -770,
+  "晋国": -770,
+  "秦国": -770
  },
  "events": [
   {
@@ -10130,505 +10172,692 @@
    "start": -2600,
    "end": -2070,
    "event_year": -2600,
-   "rulers": "三皇五帝"
+   "rulers": "三皇五帝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -2070,
    "end": -1600,
    "event_year": -2070,
-   "rulers": "夏朝"
+   "rulers": "夏朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -1600,
    "end": -1046,
    "event_year": -1600,
-   "rulers": "商朝"
+   "rulers": "商朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -1046,
    "end": -1042,
    "event_year": -1046,
-   "rulers": "西周"
+   "rulers": "西周",
+   "rulers_extra": "燕国",
+   "rulers_extra_side": "left",
+   "rulers_extra2": "齐国",
+   "rulers_extra2_side": "middle",
+   "segment_seconds": 13,
+   "segment_frames": 312
   },
   {
    "start": -1042,
    "end": -1040,
    "event_year": -1042,
-   "rulers": null
+   "rulers": "楚国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -1040,
    "end": -1033,
    "event_year": -1040,
-   "rulers": null
+   "rulers": "宋国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -1033,
    "end": -900,
    "event_year": -1033,
-   "rulers": null
+   "rulers": "晋国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -900,
    "end": -771,
    "event_year": -900,
-   "rulers": null
+   "rulers": "秦国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -771,
    "end": -770,
    "event_year": -771,
-   "rulers": "西周"
+   "rulers": "西周",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -770,
    "end": -403,
    "event_year": -770,
-   "rulers": "东周六国"
+   "rulers": "东周六国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -403,
    "end": -286,
    "event_year": -403,
-   "rulers": "韩国"
+   "rulers": "韩国",
+   "rulers_extra": "赵国",
+   "rulers_extra_side": "left",
+   "rulers_extra2": "魏国",
+   "rulers_extra2_side": "left",
+   "segment_seconds": 13,
+   "segment_frames": 312
   },
   {
    "start": -286,
    "end": -256,
    "event_year": -286,
-   "rulers": "齐国"
+   "rulers": "齐国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -256,
    "end": -230,
    "event_year": -256,
-   "rulers": "东周"
+   "rulers": "东周",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -230,
    "end": -228,
    "event_year": -230,
-   "rulers": "秦国"
+   "rulers": "秦国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -228,
    "end": -225,
    "event_year": -228,
-   "rulers": "秦国"
+   "rulers": "秦国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -225,
    "end": -223,
    "event_year": -225,
-   "rulers": "秦国"
+   "rulers": "秦国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -223,
    "end": -222,
    "event_year": -223,
-   "rulers": "秦国"
+   "rulers": "秦国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -222,
    "end": -221,
    "event_year": -222,
-   "rulers": "秦国"
+   "rulers": "秦国",
+   "panel_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -221,
    "end": -207,
    "event_year": -221,
-   "rulers": "秦朝"
+   "rulers": "秦朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -207,
    "end": -206,
    "event_year": -207,
-   "rulers": "秦朝"
+   "rulers": "秦朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": -206,
    "end": -202,
    "event_year": -206,
-   "rulers": "汉"
+   "rulers": "汉",
+   "rulers_extra": "西楚",
+   "rulers_extra_side": "left",
+   "segment_seconds": 10,
+   "segment_frames": 240
   },
   {
    "start": -202,
    "end": 9,
    "event_year": -202,
-   "rulers": "西汉"
+   "rulers": "西汉",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 9,
    "end": 23,
    "event_year": 9,
-   "rulers": "新朝"
+   "rulers": "新朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 23,
    "end": 25,
    "event_year": 23,
-   "rulers": "更始汉"
+   "rulers": "更始汉",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 25,
    "end": 220,
    "event_year": 25,
-   "rulers": "东汉"
+   "rulers": "东汉",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 220,
    "end": 221,
    "event_year": 220,
-   "rulers": "曹魏"
+   "rulers": "曹魏",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 221,
    "end": 229,
    "event_year": 221,
-   "rulers": "蜀汉"
+   "rulers": "蜀汉",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 229,
    "end": 263,
    "event_year": 229,
-   "rulers": "东吴"
+   "rulers": "东吴",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 263,
    "end": 265,
    "event_year": 263,
-   "rulers": "曹魏"
+   "rulers": "曹魏",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 265,
    "end": 280,
    "event_year": 265,
-   "rulers": "西晋"
+   "rulers": "西晋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 280,
    "end": 304,
    "event_year": 280,
-   "rulers": "西晋"
+   "rulers": "西晋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 304,
    "end": 316,
    "event_year": 304,
-   "rulers": "前赵"
+   "rulers": "前赵",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 316,
    "end": 317,
    "event_year": 316,
-   "rulers": "前赵"
+   "rulers": "前赵",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 317,
    "end": 319,
    "event_year": 317,
-   "rulers": "东晋"
+   "rulers": "东晋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 319,
    "end": 329,
    "event_year": 319,
-   "rulers": "后赵"
+   "rulers": "后赵",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 329,
    "end": 337,
    "event_year": 329,
-   "rulers": "后赵"
+   "rulers": "后赵",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 337,
    "end": 351,
    "event_year": 337,
-   "rulers": "前燕"
+   "rulers": "前燕",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 351,
    "end": 370,
    "event_year": 351,
-   "rulers": "前秦"
+   "rulers": "前秦",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 370,
    "end": 384,
    "event_year": 370,
-   "rulers": "前秦"
+   "rulers": "前秦",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 384,
    "end": 386,
    "event_year": 384,
-   "rulers": "后燕"
+   "rulers": "后燕",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 386,
    "end": 394,
    "event_year": 386,
-   "rulers": "北魏"
+   "rulers": "北魏",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 394,
    "end": 407,
    "event_year": 394,
-   "rulers": "后秦"
+   "rulers": "后秦",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 407,
    "end": 417,
    "event_year": 407,
-   "rulers": "后燕"
+   "rulers": "后燕",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 417,
    "end": 420,
    "event_year": 417,
-   "rulers": "东晋"
+   "rulers": "东晋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 420,
    "end": 479,
    "event_year": 420,
-   "rulers": "刘宋"
+   "rulers": "刘宋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 479,
    "end": 502,
    "event_year": 479,
-   "rulers": "南齐"
+   "rulers": "南齐",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 502,
    "end": 534,
    "event_year": 502,
-   "rulers": "梁"
+   "rulers": "梁",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 534,
    "end": 557,
    "event_year": 534,
-   "rulers": "北魏"
+   "rulers": "北魏",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 557,
    "end": 581,
    "event_year": 557,
-   "rulers": "陈"
+   "rulers": "陈",
+   "rulers_extra": "北周",
+   "rulers_extra_side": "left",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 581,
    "end": 589,
    "event_year": 581,
-   "rulers": "隋朝"
+   "rulers": "隋朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 589,
    "end": 618,
    "event_year": 589,
-   "rulers": "隋朝"
+   "rulers": "隋朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 618,
    "end": 907,
    "event_year": 618,
-   "rulers": "唐朝"
+   "rulers": "唐朝",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 907,
    "end": 916,
    "event_year": 907,
-   "rulers": "后梁"
+   "rulers": "后梁",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 916,
    "end": 923,
    "event_year": 916,
-   "rulers": "辽"
+   "rulers": "辽",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 923,
    "end": 936,
    "event_year": 923,
-   "rulers": "后唐"
+   "rulers": "后唐",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 936,
    "end": 947,
    "event_year": 936,
-   "rulers": "后晋"
+   "rulers": "后晋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 947,
    "end": 951,
    "event_year": 947,
-   "rulers": "后汉"
+   "rulers": "后汉",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 951,
    "end": 960,
    "event_year": 951,
-   "rulers": "后周"
+   "rulers": "后周",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 960,
    "end": 1004,
    "event_year": 960,
-   "rulers": "北宋"
+   "rulers": "北宋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1004,
    "end": 1038,
    "event_year": 1004,
-   "rulers": "北宋"
+   "rulers": "北宋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1038,
    "end": 1044,
    "event_year": 1038,
-   "rulers": "西夏"
+   "rulers": "西夏",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1044,
    "end": 1115,
    "event_year": 1044,
-   "rulers": "北宋"
+   "rulers": "北宋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1115,
    "end": 1120,
    "event_year": 1115,
-   "rulers": "金"
+   "rulers": "金",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1120,
    "end": 1125,
    "event_year": 1120,
-   "rulers": "北宋"
+   "rulers": "北宋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1125,
    "end": 1127,
    "event_year": 1125,
-   "rulers": "金"
+   "rulers": "金",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1127,
    "end": 1141,
    "event_year": 1127,
-   "rulers": "南宋"
+   "rulers": "南宋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1141,
    "end": 1206,
    "event_year": 1141,
-   "rulers": "南宋"
+   "rulers": "南宋",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1206,
    "end": 1211,
    "event_year": 1206,
-   "rulers": "大蒙古国"
+   "rulers": "大蒙古国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1211,
    "end": 1227,
    "event_year": 1211,
-   "rulers": "大蒙古国"
+   "rulers": "大蒙古国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1227,
    "end": 1234,
    "event_year": 1227,
-   "rulers": "大蒙古国"
+   "rulers": "大蒙古国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1234,
    "end": 1253,
    "event_year": 1234,
-   "rulers": "大蒙古国"
+   "rulers": "大蒙古国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1253,
    "end": 1259,
    "event_year": 1253,
-   "rulers": "大蒙古国"
+   "rulers": "大蒙古国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1259,
    "end": 1271,
    "event_year": 1259,
-   "rulers": "大蒙古国"
+   "rulers": "大蒙古国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1271,
    "end": 1279,
    "event_year": 1271,
-   "rulers": "元"
+   "rulers": "元",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1279,
    "end": 1351,
    "event_year": 1279,
-   "rulers": "元"
+   "rulers": "元",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1351,
    "end": 1368,
    "event_year": 1351,
-   "rulers": "元"
+   "rulers": "元",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1368,
    "end": 1616,
    "event_year": 1368,
-   "rulers": "明"
+   "rulers": "明",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1616,
    "end": 1636,
    "event_year": 1616,
-   "rulers": null
+   "rulers": null,
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1636,
    "end": 1644,
    "event_year": 1636,
-   "rulers": "清"
+   "rulers": "清",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1644,
    "end": 1851,
    "event_year": 1644,
-   "rulers": "清"
+   "rulers": "清",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1851,
    "end": 1864,
    "event_year": 1851,
-   "rulers": "太平天国"
+   "rulers": "太平天国",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1864,
    "end": 1912,
    "event_year": 1864,
-   "rulers": "清"
+   "rulers": "清",
+   "segment_seconds": 6,
+   "segment_frames": 144
   },
   {
    "start": 1912,
    "end": 1912,
    "event_year": 1912,
-   "rulers": null
+   "rulers": null,
+   "segment_seconds": 6,
+   "segment_frames": 144
   }
  ],
- "segment_frames": 96,
+ "segment_frames": 144,
  "final_hold": {
   "event_year": 1912,
-  "frames": 96,
+  "frames": 144,
   "rulers": null
  },
  "rulers_file": "full_rulers.json",
@@ -10784,18 +11013,18 @@
    "period_titles": 25,
    "regions": 828,
    "segments": 83,
-   "frames_engine_sequence": 7968
+   "frames_engine_sequence": 12384
   },
   "runtime": {
    "opening_s": 5,
-   "engine_sequence_s": 332,
+   "engine_sequence_s": 516,
    "closing_s": 6,
-   "total_s": 343,
-   "total_frames_at_24fps": 8232,
+   "total_s": 527,
+   "total_frames_at_24fps": 12648,
    "opening_frames": 120,
    "closing_frames": 144
   },
-  "opening_closing_integration": "Prepend/append frames in the render-phase script, NOT engine segments. Opening (120 frames): timeline_engine.render_opening_card with main fade 0-1.5s, sub fade 1.5-2.5s, both fade out 4-5s. Engine sequence (7968 frames): build_sequence() — 83 segments x 96; it returns 7968 frames including a redundant 96-frame final hold which the render phase DROPS (the last segment {1912->1912} is already a static 4 s hold at 1912). Closing (144 frames): base frame = Engine.render_frame_plain(1912) (frozen 1912 map, timeline stopped at 1912, no event/panel/top-centre year label); 0-1s the base frame dims to 35% brightness while the event text and ruler panel fade out; 1-2s main title fades in, 2-3s subtitle fades in (render_closing_card); 5-6s whole frame fades to black. Total 120+7968+144 = 8232.",
+  "opening_closing_integration": "Prepend/append frames in the render-phase script, NOT engine segments. Opening (120 frames): timeline_engine.render_opening_card with main fade 0-1.5s, sub fade 1.5-2.5s, both fade out 4-5s. Engine sequence (12384 frames): render_full.py builds it per segment from each segment's segment_frames (80 x 144 + 2 x 312 + 1 x 240); the engine's build_sequence() is NOT used (its global segment_frames cannot express per-segment lengths), and the redundant 144-frame final hold is dropped (the last segment {1912->1912} is already a static 6 s hold at 1912). Closing (144 frames): base frame = Engine.render_frame_plain(1912) (frozen 1912 map, timeline stopped at 1912, no event/panel/top-centre year label); 0-1s the base frame dims to 35% brightness while the event text and ruler panel fade out; 1-2s main title fades in, 2-3s subtitle fades in (render_closing_card); 5-6s whole frame fades to black. Total 120+12384+144 = 12648.",
   "ruler_panel_confirmations": [
    {
     "year": -771,
@@ -10843,6 +11072,29 @@
     "reason": "User 2026-12-03: the 1644-1851 segment is Qing's rule, so the panel must be Qing, not Ming. The 1644 event is Li Zicheng taking Beijing and Ming falling (Qing is not the destroyer — never '清灭明'), but the segment covers Qing's rule, so the panel is the new ruler Qing. Supersedes the earlier 'Ming's own (temporary)' ruling. User 2026-12-03 also added Qing's entry to the intro ('清军入关，定都北京'), so highlight is now ['明', '清']."
    }
   ],
+  "decisions_2026_12_05_user_feedback_2_5_6": [
+   "Item 2 (approved 2026-12-05 12:28): the four Western-Zhou enfeoffment segments show the enfeoffed state's own ruler table — -1042 楚国 (42), -1040 宋国 (34), -1033 晋国 (36, key 晋国 not 唐）, -900 秦国 (36, LEFT panel per item 6). Supersedes the 2026-12-03 ruling that left these panels empty; the states stay map-only before -770 (no intro change; their bands now start at enfeoffment per the 2026-12-05 12:42 timeline decision — see decisions_2026_12_05_timeline_zhou_containers).",
+   "Item 5 option (a) (approved 2026-12-05 12:28): -1046 keeps its regular 西周 panel on the right AND gains a small merged panel on the left (segments[].rulers_extra '齐燕二国', full_rulers.json merged entry, panel_title '齐燕二国国君（前1046年）'), listing only the two rulers in office at -1046 — 齐姜尚 前1046–前1015, 燕姬奭 在位年不详 (verbatim from the 燕 table, never invented). Follows the -770 东周六国 merged-panel pattern; font never below 20px.",
+   "Item 6 (approved 2026-12-05 12:28): every 秦国 ruler-table segment (panel_side 'left' in segments[]) draws the table on the LEFT, x 40-890 (~850px wide), font never below 20px (36 rows -> 4 columns at 20px). The engine's draw_ruler_panel is parameterised by x-zone; the map-label exclusion zones gain the matching left panel zone so no label sits under the left panel ink."
+  ],
+  "decisions_2026_12_05_timeline_zhou_containers": [
+   "User 2026-12-05 12:42: the six vassal bands start at their enfeoffment (齐/燕 -1046, 楚 -1042, 宋 -1040, 晋 -1033, 秦 -900), not at -770 — the 2026-12-03 LANE_START_OVERRIDE is deleted. The states stay map-only before -770 (map_key_start_override in this config; the Western-Zhou two-zone map is unchanged).",
+   "User 2026-12-05 12:42: 西周 (-1046..-771) and 东周 (-770..-256) are drawn as container bands on the timeline (timeline_containers in this config): full-height background rects in their own colours, the vassal bands inset below a 26px name strip (full 'name + years' label, white, ink-centred) with a 6px rim at the bottom, plus a thin white frame. 西周 keeps its band colour [25,107,120]; 东周 uses its own deep purple [96,60,140] (NOT its config colour, the unused map-only placeholder tan). Containers are not in lanes: no map key fill, no stack membership, no change to segments/events/frames/duration.",
+   "User 2026-12-05 12:43: the -770/-256 vertical marker lines (2026-11-30) are removed from the engine and the config; the container frame edges now mark those years, and -770/-256 are ordinary tick years again."
+  ],
+  "decisions_2026_12_05_multi_state_ruler_panels": [
+   "User 2026-12-05 19:20 (multi_state_audit.md): in multi-state segments each state gets its OWN independent full ruler table; merged panels showing only the rulers in office are removed. Supersedes the 2026-12-05 12:28 approval of the -1046 merged 齐燕二国 panel (2 rows only).",
+   "-1046 (seg 4): rulers_extra 齐燕二国 -> 燕国. 西周 main (12 rows, right) kept; 燕国 full table (39 rows, 4 cols at 20px, y 200..610, block x 40..765 in the left zone) is the new extra (left). 齐国 full table (38 rows) is NOT added here: the engine draws at most 2 panels per segment (rulers + rulers_extra) and a merged 齐+燕 77-row panel would run y 200..970, past the timeline; 齐国 full table already exists as the main panel of seg 12 (-286, late coverage per the audit). Three independent panels in seg 4 need an engine change (third panel slot).",
+   "-403 (seg 11): UNCHANGED (blocked). 赵国/韩国/魏国 need 3 independent panels; engine caps at 2. 赵国/魏国 have no full table anywhere else (no late coverage), and a merged 赵魏 panel (18 rows, would fit) recreates the merged-panel pattern the user rejected, so it was not implemented without approval. Needs an engine change (third panel slot) or a user decision on the merged compromise.",
+   "-206 (seg 21): rulers_extra 西楚 added (left, 1 row, y 289..391); 汉 main (1 row, right) kept.",
+   "557 (seg 49): rulers_extra 北周 added (left, 5 rows, 2 cols, y 237..443); 陈 main (5 rows, right) kept.",
+   "Geometry verified with the engine fonts before editing (NotoSansCJK-Bold, 20px floor kept everywhere): 燕 4-col block 725px wide ends x=765 < 890 (left zone), y 200..610 < 860; 西楚/北周 small panels fit trivially. No segment length, voiceover, music or engine change."
+  ],
+  "decisions_2026_12_05_multi_state_segment_lengths": [
+   "User 2026-12-05 19:20: in a multi-state segment the segment length = sum of the segment's quote durations + 0.5 s gap between quotes, rounded UP to whole seconds, minimum 6 s. Single-quote / no-quote segments stay 6 s.",
+   "Measured Edge-TTS (Yunjian) quote durations: seg 4 (-1046) 西周武王 3.96 s + 燕昭王 4.63 s + 齐宣王 2.93 s = 11.52 s + 2 x 0.5 s gaps = 12.52 s -> 13 s (312 frames); seg 11 (-403) 赵武灵王 4.25 s + 韩昭侯 3.22 s + 魏惠王 3.55 s = 11.02 s + 2 x 0.5 s gaps = 12.02 s -> 13 s (312 frames); seg 21 (-206) 汉刘邦 5.06 s + 项羽 3.50 s = 8.56 s + 1 x 0.5 s gap = 9.06 s -> 10 s (240 frames).",
+   "Total: 80 x 6 s + 13 + 13 + 10 = 527 s; engine frames 12384; total frames 120 + 12384 + 144 = 12648. The timeline strip scale (30-300 px, chunked by year span) is year-driven, not duration-driven, so no strip geometry changes: only the slide speed inside segments 4/11/21 slows. The zoom/shake window stays the first 24 frames of each segment (render_full.py sets the engine's segment_frames per frame)."
+  ],
   "decisions_2026_12_01_evening": [
    "1912 segment shows NO ruler panel for 中华民国 (segments[-1].rulers and final_hold.rulers are None); the rulers data stays in full_rulers.json.",
    "Taiwan: NO island/place names anywhere on the map, in any period (user 2026-12-01 late decision; geo-label machinery removed from the engine, dataset/taiwan_geo_labels.json deleted). The 4 verified names (夷洲 230-280, 琉球 1291-1368, 东番 1603-1683, 台湾 1684-1894) are archived in TAIWAN_LABELS.md only, never rendered; the 1895-1945 suppression stays in the engine; the 1895-1945 entry data name stays 日本（台湾）。"
@@ -10860,6 +11112,10 @@
    "-228": "秦国",
    "-222": "秦国",
    "-286": "齐国",
+   "-1042": "楚国",
+   "-1040": "宋国",
+   "-1033": "晋国",
+   "-900": "秦国",
    "-221": "秦朝",
    "-206": "汉",
    "-202": "西汉",
@@ -10867,14 +11123,14 @@
   },
   "palette": {
    "pass": "engine _apply_political_palette, run once at generation; baked in; political_map_palette False in this config",
-   "concurrent_pairs": 79,
-   "succession_pairs_gap_le_30y": 103,
+   "concurrent_pairs": 85,
+   "succession_pairs_gap_le_30y": 102,
    "succession_rule": "gap <= 30y between any two important states (either direction); same-lane pairs with gap > 30y are lane reuse, not succession"
   },
   "builder_stats": {
    "noop_changes_skipped": 4,
    "regions": 828,
-   "states_drawn": 449,
+   "states_drawn": 450,
    "draw_order_edges": 1393,
    "draw_order_edges_by_kind": {
     "CLIP": 578,
@@ -11046,7 +11302,7 @@
    "清 band start 1636 vs 1644 — RESOLVED (user 2026-12-01, FULL_PERIOD_TITLES 存疑7): 清从 1636 算起，1636–1644 明清共存、时间轴同时画两朝；1644 明灭亡、清统一全国，时期标题自 1644 起为清朝时期；1636–1644 时期标题为'明末清初'（只改标题表、不改段数）。Lane band is 1636-1912, period title switches 1636 明末清初 -> 1644 清朝时期.",
    "犬戎 highlight follow-up: -771 highlight stays ['西周'] per the verified file; 犬戎 is on the map (merged table) but not highlighted. Flagged, not changed.",
    "Residual non-blocking items from verification: 刘宋 451 ±1y, 河南/山东 7.47, 宋 -476 jump 0.78, 战国边界带.",
-   "Eastern Zhou vassals (user 2026-11-30): 9 main vassal states kept as important (春秋五霸 + 战国七雄： 齐楚燕韩赵魏秦晋宋， bands + intros + panels); the other 7 (鲁吴越郑卫陈蔡） reverted to map-only the same day (user: too many bands at once). 东周 stays a container dynasty (no band, no map label) but per user 2026-11-30 13:39 PANEL_CONFIRMATIONS -770/-256 now show its own ruler table, with a vertical-line marker on the timeline at each of the two years. 晋/吴 merged ends extended by ruling (-476->-403/-473, carry-forward, cf. 越 -306); 晋 rulers listed through 静公 -376 although the band/event end is -403 (名存实亡）. Max concurrent bands in -770..-476 is now 6 (was 13 with 16 vassals).",
+   "Eastern Zhou vassals (user 2026-11-30): 9 main vassal states kept as important (春秋五霸 + 战国七雄： 齐楚燕韩赵魏秦晋宋， bands + intros + panels); the other 7 (鲁吴越郑卫陈蔡） reverted to map-only the same day (user: too many bands at once). 东周 stays a container dynasty (no band of its own, no map label) but per user 2026-11-30 13:39 PANEL_CONFIRMATIONS -770/-256 now show its own ruler table. Per user 2026-12-05 12:42/12:43 the container dynasties are drawn as container bands on the timeline (西周 -1046..-771, 东周 -770..-256, full-height backgrounds holding the vassal bands; the -770/-256 vertical-line markers are removed). 晋/吴 merged ends extended by ruling (-476->-403/-473, carry-forward, cf. 越 -306); 晋 rulers listed through 静公 -376 although the band/event end is -403 (名存实亡）. Max concurrent bands is now 9 at -403 (the boundary year: 晋 ends just as 韩国/赵国/魏国 start) and 8 through -402..-286 (was 6 in -770..-476, 13 with 16 vassals).",
    "西楚/汉 (user 2026-11-30 13:45): 楚汉争霸 counts as important — both added as important states (-206..-202), filling the -207..-202 Qin-Han gap (5y, was a 200px empty stretch). -206 intro '项羽分封诸侯，刘邦就国汉中' (panel 汉， 刘邦 through-line, cf. -207 西汉 panel); -202 '刘邦灭项羽，称帝建立西汉' (panel 西汉）. 汉 is 西汉's predecessor (same polity, two phases — not merged, not unrelated); 西汉's ruler table counts 刘邦 from -202 (汉王 years not counted). Territories are county-level approximations (西楚 106县 13.04 deg2, 汉 151县+重庆省界 30.06 deg2); overlaps with map-only states (夜郎/徙/筰都/匈奴） have no fill, no visual conflict.",
    "更始汉 (user 2026-11-30): promoted map-only -> important (23-25), filling the 23-24 gap between 新朝's fall (23) and 东汉's founding (25) — the last multi-year empty stretch. No new key year. 23 intro '绿林军攻入长安，新朝灭亡，刘玄称帝建立更始汉' (panel 更始汉， RULES §6 case B, supersedes the earlier 新朝-own panel); 25 intro '赤眉军灭更始汉，刘秀建立东汉' (panel 东汉， 更始汉 is a transitional regime, 刘玄 sole ruler). Territory already existed (state_polygons.json, 63.46 deg2, province-level approximation); overlaps with 新朝/东汉 bases have no time overlap, no visual conflict.",
    "2026-12-01 decisions (user): (1) 太平天国 promoted map-only -> important; new key years 1851 (founding, panel 太平天国） and 1864 (fall, Case A, panel 清）; ruler table 洪秀全 1851-1864 / 洪天贵福 1864; territory uses the existing polygons (base 广西 21.04 deg2 + changes 1853/1860/1863). (2) 西周国 (-440..-256) and 东周国 (-367..-249) added as map-only (no band, no intro, no panel, no -249 key year); 秦 -256 change now includes 洛阳 (西周国故地）, 秦 -249 adds 巩 (东周国故地）; 魏 -256 change deleted. (3) 赤眉/建世 are 起义军 per textbooks, not a dynasty — no entries. (4) -256 highlight changed to ['秦国'] (panel stays 东周）."

@@ -79,12 +79,17 @@ ZHOU_LIGHT_ZONE = frozenset({
 #   西晋: 西域长史府 285-316
 # 吐蕃 is map-only, NOT a light-zone member — it gets the generic
 # map-only pale fill (X5), not a host's light colour.
+# 2026-12-05 (user-feedback fix 1): 蜀汉's 川西高原 light version
+# (map-only, 221-280) — see build_shuhan_chuanxi(). The host window
+# runs to 280 (not 蜀汉's fall 263) because the plateau stays bare
+# under 西晋 too (西晋's base is 魏∪蜀, same 103.8°E clip).
 LIGHT_ZONES = {
     "西周": [(m, -1046, -771) for m in sorted(ZHOU_LIGHT_ZONE)],
     "明": [("乌斯藏都司", 1372, 1644), ("朵甘都司", 1374, 1644),
           ("奴儿干都司", 1409, 1434)],
     "唐朝": [("安北都护府", 647, 682)],
     "西晋": [("西域长史府", 285, 316)],
+    "蜀汉": [("蜀汉（川西）", 221, 280)],
 }
 
 
@@ -215,8 +220,19 @@ def build_three_kingdoms():
     if s is not None:
         SHU.append(s)
     g = PROV["贵州省"]
-    s = split_piece(g, WULING, (106.7, 26.6))
-    u = split_piece(g, WULING, (109.2, 27.7))
+    # 2026-12-05 (user-feedback fix 1): Guizhou is split along the
+    # Wuling ridge with half-plane polygons so the two sides tile
+    # exactly. The old split_piece() approach fragmented the eastern
+    # side (the Wuling polyline wiggles in longitude): it returned
+    # only the 0.20 deg^2 fragment containing the test point and
+    # dropped the 1.60 deg^2 黔东南 piece, leaving a bare seam
+    # 221-280. The west half-polygon reproduces the old 蜀 piece
+    # exactly (area diff 0.000000), so only 吴 gains territory.
+    _wl = extend_line(WULING)
+    _west = Polygon(_wl + [(60.0, 15.0), (60.0, 45.0)])
+    _east = Polygon(_wl + [(140.0, 15.0), (140.0, 45.0)])
+    s = clean(g.intersection(_west))
+    u = clean(g.intersection(_east))
     if s is not None:
         SHU.append(s)
     if u is not None:
@@ -237,6 +253,40 @@ def build_three_kingdoms():
     south_poly = Polygon(_wall + [(60.0, 15.0), (140.0, 15.0)])
     KINGDOMS["魏"] = KINGDOMS["魏"].intersection(south_poly)
     return {k: drop_small(g) for k, g in KINGDOMS.items()}
+
+
+def build_shuhan_chuanxi():
+    """川西高原 light member (2026-12-05 user-feedback fix 1): the part
+    of Sichuan west of 103.8°E — 30.87 deg^2, outside 蜀汉's
+    county-system territory (蜀汉's counties only reach 汶山郡,
+    ~103.5°E; Ganzi/Aba was Qiang-Di tribal land with no counties),
+    so the map showed bare terrain there 221-280. This is a VISUAL
+    overlay only (map-only, X6 light-zone member of 蜀汉): it does not
+    change 蜀汉's historical territory, and it tiles exactly with
+    蜀汉's Sichuan piece (clipped at the same 103.8°E line) — no
+    overlap, no gap."""
+    PROV = _load_provinces()
+    return clean(clip_lon(PROV["四川省"], 103.8, "le"))
+
+
+def guizhou_east_of_wuling():
+    """Guizhou east of the Wuling ridge (1.80 deg^2). The old
+    split_piece() Guizhou split kept only the 0.20 deg^2 fragment
+    containing the test point and dropped the other 1.60 deg^2, so
+    build_polygons.py unions this piece back into 东吴's base and
+    西晋's 280 change AFTER the overlay layers (the overlays restore
+    the pre-fix file geometry for those versions, which carries the
+    0.08 deg^2 南京南岸 fix for 吴 and the 12-03 audit additions for
+    西晋 @280 — a plain overlay would revert the seam fix, and
+    protecting the versions would drop those fixes; unioning this
+    piece preserves everything). Idempotent: the fresh tm-only
+    rebuild already contains this piece (build_three_kingdoms), so
+    the union is a no-op there."""
+    PROV = _load_provinces()
+    g = PROV["贵州省"]
+    _wl = extend_line(WULING)
+    _east = Polygon(_wl + [(140.0, 15.0), (140.0, 45.0)])
+    return clean(g.intersection(_east))
 
 
 def _load_state_polygons():
@@ -747,21 +797,17 @@ def _full_video_data():
     # The engine stacks bands by founding-centroid latitude at
     # runtime (pure latitude order, decided 304 ruling, no
     # override); lanes only define spans, labels and key states.
-    # 2026-12-03 (user): the 6 early vassals (齐楚燕宋晋秦) become
-    # key states only at -770 (Eastern Zhou), not at their
-    # enfeoffment. Their map territory and names exist from the
-    # enfeoffment (the control map is unchanged — their intervals
-    # in merged_states.json are NOT touched), but their timeline
-    # bands start at -770. During Western Zhou (1046-771) they are
-    # map-only (name only, no fill, no band, no ruler panel); the
-    # engine's key check is time-dependent (see timeline_engine
-    # _key_states_at), so a lane span starting at -770 is enough
-    # to make them non-key before -770. 韩国/赵国/魏国 start at
-    # -403 (Three Families Divide Jin) and are NOT overridden.
-    LANE_START_OVERRIDE = {
-        "齐国": -770, "燕国": -770, "楚国": -770,
-        "宋国": -770, "晋国": -770, "秦国": -770,
-    }
+    # 2026-12-05 (user): the 6 early vassals (齐楚燕宋晋秦) have
+    # timeline bands starting at their enfeoffment (齐/燕 -1046,
+    # 楚 -1042, 宋 -1040, 晋 -1033, 秦 -900) — the 2026-12-03
+    # LANE_START_OVERRIDE that forced all six bands to start at
+    # -770 is deleted. Their MAP status is unchanged: during
+    # Western Zhou (1046-771) they stay map-only (light-zone fill
+    # in their host 西周's hue, smallest labels) — map key-ness is
+    # no longer derived from the lane span; see
+    # MAP_KEY_START_OVERRIDE (gen_full_config.py) and
+    # timeline_engine._key_states_at. 韩国/赵国/魏国 start at
+    # -403 (Three Families Divide Jin).
     imp = [s for s in merged["states"]
            if s["kind"] == "important" and s.get("in_video_range")
            and s["name"] != "东周"]
@@ -769,7 +815,7 @@ def _full_video_data():
     lanes = []
     lane_end = []
     for s in imp:
-        lane_start = LANE_START_OVERRIDE.get(s["name"], s["start"])
+        lane_start = s["start"]
         label = (f"{s['name']} {_fmt_band_year(lane_start)}-"
                  f"{_fmt_band_year(s['end'])}")
         placed = False
@@ -783,14 +829,18 @@ def _full_video_data():
             lanes.append([[lane_start, s["end"], s["name"], label]])
             lane_end.append(s["end"])
     stats["lanes"] = len(lanes)
-    # Max concurrent important states (must be 5: 386-393).
-    # Counted on the BAND spans (lane starts), not the state
-    # intervals — the 6 early vassals' bands start at -770.
+    # Max concurrent important states. Counted on the BAND spans
+    # (lane starts), not the state intervals. 2026-12-05: the 6
+    # early vassals' bands now start at enfeoffment, so the peak
+    # is 9 at -403 (the boundary year: 晋 ends -403 just as 韩国/
+    # 赵国/魏国 start, counted inclusively) and 8 through
+    # -402..-286 (齐燕楚宋秦 + 韩国赵国魏国); under the old -770
+    # override the same count also peaked at -403 — the old "5 in
+    # 386-393" comment was stale.
     max_conc = 0
     for y in range(FULL_YEAR0, FULL_YEAR1 + 1):
         alive = sum(1 for s in imp
-                    if LANE_START_OVERRIDE.get(s["name"], s["start"])
-                    <= y <= s["end"])
+                    if s["start"] <= y <= s["end"])
         max_conc = max(max_conc, alive)
     stats["max_concurrent_important"] = max_conc
 

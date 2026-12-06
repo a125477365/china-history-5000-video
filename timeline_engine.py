@@ -117,6 +117,103 @@ TAIWAN_DUTCH_LABEL_LINES = ("荷兰占据", "1624–1662")
 MINGZHENG_DISPLAY = "明郑"
 
 
+# ---------- Intro "pop + shake" for a newly introduced state ----------
+# 2026-12-05 (user 15:36): when a segment introduces a state, its
+# territory fill and its name label pop (scale up) and shake a couple
+# of times, then settle at their normal size/position — "砰"一下弹出来、
+# 晃两下、定住 — so the viewer sees at a glance that this state has
+# just entered. Only the segment's HIGHLIGHT states animate; every
+# other state stays static, and the ruler panel and timeline are drawn
+# AFTER this map layer, so they can never be covered. The opening /
+# closing cards never animate (they never pass a highlight set here).
+# Parameterised on the segment length (never hard-coded to 96 frames
+# / 4 s): the window is the first 25% of a segment, capped at 24
+# frames (1 s at 24 fps), so the 6 s / 144-frame segment length
+# (2026-12-05 16:01) reuses it unchanged — the window stays 24 frames
+# there too. Amplitude is deliberately restrained: +10% size max,
+# +/-5 px shake, decaying to zero inside the window.
+ZOOM_SHAKE_FRAC = 0.25          # window = first 25% of the segment
+ZOOM_SHAKE_MAX_FRAMES = 24      # ...but never longer than 1 s (24 fps)
+ZOOM_SHAKE_MAX_SCALE = 0.10     # +10% size at the pop
+ZOOM_SHAKE_MAX_OFFSET = 5       # +/-5 px shake
+ZOOM_SHAKE_SCALE_PERIOD = 8.0   # frames per scale wobble (~3 in 24 f)
+ZOOM_SHAKE_OFFSET_PERIOD = 7.0  # frames per shake (~3 in 24 f)
+ZOOM_SHAKE_BORDER_DILATE = 4    # mask dilation (px) so the bright
+                                # highlight border moves with the fill
+
+# 2026-12-05 (user 19:10; merged into the 527 s engine 2026-12-05
+# 21:30): ruler-quote subtitle while a ruler speaks. Shown
+# bottom-left, ABOVE the timeline (TY0=860): white bold text with a
+# black outline (same style as the ruler panels; gold is reserved
+# for the opening title / event text). One line, format
+# "君主名：名言" (e.g. 刘备：勿以恶小而为之，勿以善小而不为).
+# Only during that quote's voiceover window (mix_527s.py places each
+# voiceover at its segment offset, 0.5 s gaps inside multi-quote
+# segments); no voiceover -> no subtitle. Longest line is 25 chars
+# (汉武帝， 1000 px at 40 px), ending at x=1040 — well clear of the
+# ruler panels (x>=1450). Text top y=730, glyphs end ~770, ~90 px
+# clear of TY0=860 (2026-12-05 user: move up, was y=810 and looked
+# glued to the timeline).
+QUOTE_SUB_X = 40
+QUOTE_SUB_Y = 730
+QUOTE_SUB_FONT_SIZE = 48
+# segment_no (1-based) -> [(offset_s, display name, quote, audio s)].
+# offset_s is seconds from the segment start; dur is the Edge-TTS
+# mp3 duration as mix_527s.py measures it (ffmpeg -i, 2 dp) — the
+# mix is authoritative for placement, so these MUST match it.
+# Quote text MUST match the Edge-TTS audio exactly: seg 19 is the
+# truncated 秦始皇 quote, seg 21 汉 is the first two lines of 大风歌
+# (gen_edge_3seg.py fed the truncated text to TTS). The 5 multi-quote
+# additions (seg 4 燕/齐, seg 11 韩/魏, seg 21 西楚) are verbatim from
+# the manifest / gen_edge_5seg_multi.py TTS input.
+QUOTE_SUBTITLES = {
+    2: [(0.0, "大禹", "启呱呱而泣，予弗子", 3.65)],
+    3: [(0.0, "商汤", "予有言：人视水见形，视民知治不", 5.26)],
+    4: [(0.0, "周武王", "予有乱臣十人，同心同德", 3.96),
+        (4.46, "燕昭王", "然得贤士与共国，以雪先王之耻", 4.63),
+        (9.59, "齐宣王", "寡人有疾，寡人好勇", 2.93)],
+    5: [(0.0, "楚庄王", "三年不蜚，蜚将冲天；三年不鸣，鸣将惊人", 5.42)],
+    6: [(0.0, "宋襄公", "寡人虽亡国之余，不鼓不成列", 4.32)],
+    7: [(0.0, "晋文公", "吾闻能战胜安者唯圣人，是以惧", 3.84)],
+    8: [(0.0, "秦穆公", "吾不以一眚掩大德", 3.36)],
+    11: [(0.0, "赵武灵王", "夫有高世之功者，负遗俗之累", 4.25),
+         (4.75, "韩昭侯", "吾闻明主之爱一嚬一笑", 3.22),
+         (8.47, "魏惠王", "寡人之于国也，尽心焉耳矣", 3.55)],
+    19: [(0.0, "秦始皇", "朕为始皇帝，后世以计数", 4.03)],
+    21: [(0.0, "刘邦", "大风起兮云飞扬，威加海内兮归故乡", 5.06),
+         (5.56, "项羽", "天之亡我，我何渡为", 3.50)],
+    22: [(0.0, "汉武帝", "朕即位以来，所为狂悖，使天下愁苦，不可追悔", 5.21)],
+    25: [(0.0, "刘秀", "吾理天下，亦欲以柔道行之", 4.42)],
+    26: [(0.0, "曹丕", "文章，经国之大业，不朽之盛事", 4.06)],
+    27: [(0.0, "刘备", "勿以恶小而为之，勿以善小而不为", 5.11)],
+    28: [(0.0, "孙权", "孤非周公瑾，不帝矣", 3.38)],
+    32: [(0.0, "刘渊", "夫帝王岂有常哉，顾惟德所授耳", 4.61)],
+    34: [(0.0, "司马睿", "朕当归于琅邪，以避贤路", 3.26)],
+    35: [(0.0, "石勒", "脱遇光武，当并驱于中原，未知鹿死谁手", 5.18)],
+    38: [(0.0, "苻坚", "以吾之众旅，投鞭于江，足断其流", 4.82)],
+    40: [(0.0, "慕容垂", "时来易失，赴机在速", 2.93)],
+    41: [(0.0, "孝文帝", "社稷我社稷，任城而欲沮众也", 4.13)],
+    45: [(0.0, "刘裕", "吾事济矣", 2.23)],
+    46: [(0.0, "萧道成", "昔上流谋逆，皆因淹缓", 3.22)],
+    47: [(0.0, "萧衍", "朕之今日，所谓凛乎若朽索之驭六马", 4.49)],
+    49: [(0.0, "宇文邕", "纵敌患生，卿等若疑，朕将独往", 4.75)],
+    50: [(0.0, "杨坚", "朕承天命，抚育苍生，日旰孜孜，犹恐不逮", 5.30)],
+    52: [(0.0, "李世民", "为君之道，必须先存百姓", 3.89)],
+    54: [(0.0, "耶律阿保机", "致人于死，岂朕所欲", 3.50)],
+    55: [(0.0, "李存勖", "物不极则不反，恶不极则不亡", 4.15)],
+    58: [(0.0, "柴荣", "十年开拓天下，十年养百姓，十年致太平", 5.28)],
+    59: [(0.0, "赵匡胤", "天下一家，卧榻之侧，岂容他人鼾睡", 4.80)],
+    61: [(0.0, "李元昊", "英雄之生，当王霸耳，何锦绮为", 4.90)],
+    63: [(0.0, "完颜阿骨打", "一战而胜，遂称大号，何示人浅也", 4.99)],
+    66: [(0.0, "赵构", "朕有天下，而养不及亲", 3.38)],
+    68: [(0.0, "成吉思汗", "使我克定大业，当与诸君同甘苦", 4.49)],
+    74: [(0.0, "忽必烈", "务施实德，不尚虚文", 3.17)],
+    77: [(0.0, "朱元璋", "驱逐胡虏，恢复中华", 3.53)],
+    79: [(0.0, "康熙", "吾人凡事惟当以诚，而无务虚名", 4.08)],
+    81: [(0.0, "洪秀全", "朕铁桶江山，尔不扶，有人扶", 4.06)],
+}
+
+
 def _is_taiwan_sea_label(state, year):
     """True for the two Taiwan occupation labels that sit on the open
     sea east of the island (not on the island, not on a coast fill):
@@ -138,6 +235,12 @@ def _is_taiwan_sea_label(state, year):
 # exempts it only below the real panel bottom (see
 # _ruler_panel_bottom).
 RULER_PANEL_ZONE = (1360, 190, 1890, 690)
+# 2026-12-05 (user feedback item 2): the 1360 left edge is only the
+# base — a 3/4-column panel's block starts left of it (~1300 for
+# 楚/宋/晋/齐), so _panel_worst_zones extends the zone left to the
+# measured block left minus 8px for those panels (see
+# _panel_block_left); without that, map labels sat under the first
+# column (probed: 7-10 labels per new 4-column segment).
 # 2026-12-04 (v3 verify-fix B group, T1): 高句丽/夫余 sit under the
 # ruler-panel WORST-CASE zone (their whole territory is at y<450 in
 # the panel's x-range), so the generic placement rejects every
@@ -146,8 +249,9 @@ RULER_PANEL_ZONE = (1360, 190, 1890, 690)
 # fallback alone does not rescue them). The real panel drawn in those
 # segments starts well below y=190 (e.g. 后秦@394: top ~237), so for
 # these two states ONLY, the panel zone is the REAL panel box
-# (x 1360..1912 conservative, y = the segment's real top..bottom from
-# _ruler_panel_span) instead of the worst-case box — see _zones_for
+# (x 1360..1912 conservative — or the true block left for a
+# 3/4-column panel, see _panel_block_left — y = the segment's real
+# top..bottom from _ruler_panel_span) instead of the worst-case box — see _zones_for
 # in _draw_map_labels_v14. A label that would sit under the real
 # panel ink is still rejected; only the empty margin above/below the
 # real panel is freed.
@@ -159,6 +263,43 @@ RULER_PANEL_ZONE = (1360, 190, 1890, 690)
 # label can sit in-state; in segments WITH a panel the real box
 # still applies.
 PANEL_ZONE_REAL_BOX_STATES = frozenset({"高句丽", "夫余", "后金"})
+# 2026-12-05 (user feedback items 5/6, approved 12:28): ruler panels
+# can now also sit on the LEFT — the 秦国 table (all its segments)
+# and the -1046 齐燕二国 extra panel live at x 40..890 (~850px
+# wide), y 190..690 worst-case. Map labels must not sit under that
+# ink either, so _draw_map_labels_v14 adds this zone to its
+# exclusion list whenever the segment draws a left panel (see
+# _panel_worst_zones). The right zone above stays for right panels.
+LEFT_PANEL_ZONE = (40, 190, 890, 690)
+# Left-panel geometry (draw_ruler_panel x-zone): x 40..890, ~850px
+# wide; the block must end by x=890 and never start left of x=40.
+LEFT_PANEL_X0, LEFT_PANEL_X1 = 40, 890
+# 2026-12-05 (third ruler panel, seg 11 韩/赵/魏): when two panels
+# share the left zone they split it at the midpoint — first half
+# 40..465, second half 465..890. A 2-column panel needs ~360-400px
+# of ink (赵 374 / 魏 359 measured), so two fit; a 4-column panel
+# needs ~700px (燕 728 / 齐 685 measured) and can never share.
+LEFT_PANEL_HALF_X = 465
+# 2026-12-05 20:40 (user): the 齐国 full table (38 rows) joins seg 4
+# (-1046) as a MIDDLE panel, between the 燕国 left panel and the
+# 西周 right panel — supersedes the "齐 stays in seg 12" note above.
+# The middle zone sits between the left zone (ends 890) and the
+# right zone (starts 1360). Measured 2026-12-05: 燕国 4-col ink ends
+# x~765, 西周 2-col ink starts x~1474, so the free ink gap is
+# ~765..1474 (709px). A 4-column 齐国 panel (682px) fits only with
+# ~13px slack per side — too fragile — so middle panels are always
+# 3 columns: 齐国 3-col is 508px wide, 518px tall (y 200..718),
+# centred in the gap at x~852..1360 with ~87px / ~114px slack.
+# The zone below covers that ink with a small margin (bottom 730:
+# the 3-col panel is taller than the 4-col tier, reaching y~718).
+MIDDLE_PANEL_ZONE = (840, 190, 1370, 730)
+# Middle-panel geometry (draw_ruler_panel x-zone): x 890..1360
+# nominal; the 3-column block right-aligns to 1360 and lands at
+# ~852, clear of both neighbours.
+MIDDLE_PANEL_X0, MIDDLE_PANEL_X1 = 890, 1360
+# All worst-case panel zones, for _zones_for's panel-zone swap.
+PANEL_ZONES = frozenset({RULER_PANEL_ZONE, LEFT_PANEL_ZONE,
+                          MIDDLE_PANEL_ZONE})
 
 
 def _label_lines(state, year):
@@ -253,12 +394,27 @@ def _allows_fill_fallback(state, year):
 
 # timeline geometry (from v10)
 TX0, TX1 = 60, 1860
+# 2026-12-06 (user): bottom-right YEAR moved left 300px so Douyin's
+# like button doesn't cover it. Period title stays right-aligned to
+# TX1 (unchanged) — only the year moves, per user 2026-12-06 10:04.
+BR_RIGHT = TX1 - 300
 # 2026-11-30 (user 10:57): timeline moved down 30px (was 830/950)
 # after the second (gold) row of boundary years below the axis was
 # removed — the freed space goes to the map, and the axis/labels sit
 # lower in the frame.
 TY0, TY1 = 860, 980
 DEPTH = 16
+# 2026-12-05 (user): Zhou container bands (see
+# _precompute_timeline_strip_dynamic). Inside a container's
+# x-range the vassal stack is inset: the top CONTAINER_NAME_H px
+# hold the container's name (full "name + years" label, white,
+# ink-centred) and the bottom CONTAINER_RIM px show the
+# container's colour as a rim, so the container reads as a frame
+# holding the vassal bands. The stack inside a container is
+# 120-26-6 = 88px tall, still split equally among the alive
+# vassals. Outside containers the stack fills TY0..TY1 as before.
+CONTAINER_NAME_H = 26
+CONTAINER_RIM = 6
 # v22 (RULES.md §3): the axis sits just below the bands (TY1+10), so
 # the ticks touch the band bottom exactly. The old TY1+DEPTH+28
 # (994) left a 44px gap that was filled by the dark (60,50,20) strip
@@ -334,6 +490,9 @@ F_PANEL_ROW = font("Bold", 30)
 F_PANEL_ROW_SM = font("Bold", 24)
 F_YEAR_NOW = font("Bold", 44)  # v18: 34 -> 44, the bottom-right
 # current-year label must be conspicuous (RULES.md §1).
+F_QUOTE_SUB = font("Bold", QUOTE_SUB_FONT_SIZE)  # 2026-12-05: ruler
+# quote subtitle, bottom-left above the timeline (white + black
+# outline via text_with_outline, same style as the ruler panels).
 
 # v7 political-map palette: muted, harmonious, distinct hues (world
 # atlas style). Adjacent states get different colours via graph
@@ -824,8 +983,7 @@ class Engine:
         # between segments (4 s to slide 30px vs 300px). Ticks are
         # at a per-chunk whole-year interval (smallest in
         # {1,2,5,10,20,50,100,200,500,1000,2000} with spacing
-        # >= 80px), NOT at event years; the Dongzhou -770/-256
-        # vertical lines are markers only. Each segment still takes
+        # >= 80px), NOT at event years. Each segment still takes
         # exactly 4 s (96 frames) to cross.
         self.sliding = cfg.get("sliding_timeline", False)
         self.year_px = cfg.get("year_px", 10)
@@ -883,6 +1041,10 @@ class Engine:
         # piece (state, x0, x1, y0, y1) in strip coords, for the
         # band-label audit (pieces with no label at all are not in
         # _label_placements, so the rects are needed to find them).
+        self._container_rects = []  # 2026-12-05: Zhou container
+        # bands (name, x0, x1, TY0, TY1) in strip coords.
+        self._container_labels = []  # 2026-12-05: container names
+        # (name, text, lx, ly, tw, fsize, x0, x1) in strip coords.
         self._timeline_gaps = []  # 2026-12-02: intervals with NO
         # important state alive (y0, y1, x0, x1) in strip coords —
         # no band is drawn there, so the base map shows through.
@@ -892,8 +1054,10 @@ class Engine:
         self.key_states = {s for lane in cfg.get("lanes", [])
                            for _, _, s, _ in lane}
         # 2026-12-03: time-dependent key set (see _key_states_at).
-        # The 6 early vassals' bands start at -770, so before -770
-        # they are map-only even though they are in key_states.
+        # The 6 early vassals are map-only before -770 (held by
+        # cfg['map_key_start_override']) even though their timeline
+        # bands start at enfeoffment (2026-12-05) and they are in
+        # key_states (the full lane set, kept for the palette pass).
         self._key_at_cache = {}
         self._precompute_timeline()
         # ruler lists (v2): {state_key: {"state_name", "rulers": [...]}}.
@@ -905,21 +1069,31 @@ class Engine:
                 self.rulers = json.load(f).get("rulers", {})
 
     def _key_states_at(self, year):
-        """States with a timeline band covering `year` (lane span,
-        half-open [start, end) like the control map). 2026-12-03:
-        the 6 early vassals (齐楚燕宋晋秦) have bands starting at
-        -770, so before -770 they are NOT key states — map-only
-        (name only, no fill, no border, smallest labels) — even
-        though they are in self.key_states (the full lane set,
-        kept for the palette pass). Cached by control-interval
-        start: a band starts/ends when its state starts/ends
-        controlling territory, and -770 is a control bound (东周
-        starts there), so the set is constant within an interval."""
+        """States that are KEY on the map at `year` (opaque/dim
+        fill + border + medium labels). Derived from the lane
+        spans (half-open [start, end) like the control map),
+        EXCEPT for cfg['map_key_start_override']: 2026-12-05
+        (user) the 6 early vassals (齐楚燕宋晋秦) have timeline
+        bands starting at their enfeoffment, but on the MAP they
+        stay map-only during Western Zhou — key only from -770
+        (the 2026-12-03 Western-Zhou two-zone ruling: the vassals
+        keep the light-zone fill in their host 西周's hue, so the
+        map still reads as one Zhou sphere). The override holds
+        the map key-ness at -770 while the bands start earlier;
+        it replaces the deleted 2026-12-03 mechanism, in which a
+        lane span starting at -770 was the only thing keeping them
+        map-only before -770. Cached by control-interval start: a
+        band starts/ends when its state starts/ends controlling
+        territory, and -770 is a control bound (东周 starts
+        there), so the set is constant within an interval."""
         istart = self._interval_start(year)
         ks = self._key_at_cache.get(istart)
         if ks is None:
+            ovr = self.cfg.get("map_key_start_override", {})
             ks = {seg[2] for lane in self.cfg.get("lanes", [])
-                  for seg in lane if seg[0] <= istart < seg[1]}
+                  for seg in lane
+                  if max(seg[0], ovr.get(seg[2], seg[0]))
+                  <= istart < seg[1]}
             self._key_at_cache[istart] = ks
         return ks
 
@@ -1139,9 +1313,10 @@ class Engine:
         the map-only state's label anchor. So a region is subtracted
         only when BOTH states are key at `year`; a map-only state's
         name is drawn on top of the sovereign's fill instead.
-        (Time-dependent key set: a state is key only while its band
-        covers `year` — the 6 early vassals are map-only before
-        -770.)"""
+        (Time-dependent key set — see _key_states_at: the 6 early
+        vassals are map-only before -770, held by
+        map_key_start_override, even though their bands start at
+        enfeoffment.)"""
         _near, over = self._precompute_region_pairs()
         vis_geoms = {}
         vis_masks = {}
@@ -1850,7 +2025,7 @@ class Engine:
                     seen_lv.add(lv)
                     first = -((-y0) // lv) * lv
                     drawn = [y for y in range(first, y1 + 1, lv)
-                             if y != 0 and y not in (-770, -256)]
+                             if y != 0]
                     if not drawn:
                         lv = lv0
                         break
@@ -1961,9 +2136,11 @@ class Engine:
         consistent — the old k-striding restarted the phase at each
         chunk and produced off-ladder intervals (40y, 300y, 400y)
         and phase-shifted ticks. Ticks are drawn at their TRUE year
-        positions (strip_x). The Dongzhou -770/-256 vertical lines
-        are markers ONLY — never ticks, never labels, and they do
-        not affect the scale. Year 0 has no tick/label (no year zero).
+        positions (strip_x). 2026-12-05 (user): the Dongzhou
+        -770/-256 vertical marker lines (2026-11-30) are removed;
+        the 西周/东周 container bands mark those years now, and
+        -770/-256 are ordinary tick years. Year 0 has no tick/label
+        (no year zero).
         2026-11-30 (user 13:04): axis style follows the reference
         screenshot (white short ticks, white sans year labels with
         dark outline). Labels are white F_AXIS (28px) on the main row
@@ -1981,20 +2158,12 @@ class Engine:
         d.line([(self.strip_x(self.year0), AXIS_Y),
                 (self.strip_x(self.year1 + 1), AXIS_Y)],
                fill=(255, 255, 255, 220), width=4)
-        # 2026-11-30 (user): 东周's founding (-770) and fall (-256)
-        # are marked by a prominent vertical line on the timeline
-        # strip (the container dynasty has no band and no map label).
-        # The line spans the whole band area (TY0..AXIS_Y+10) so it
-        # is unmistakable; it is drawn on the strip, so it slides
-        # with the timeline and sits under the triangle during the
-        # -770 / -256 segments. White, 5px — same family as the
-        # axis/ticks (user 2026-11-30 13:04), prominence comes from
-        # the height and width, not a different colour. Markers ONLY:
-        # never a tick, never a label, no effect on the scale.
-        for _my in (-770, -256):
-            _mx = self.strip_x(_my)
-            d.line([(_mx, TY0), (_mx, AXIS_Y + 10)],
-                   fill=(255, 255, 255, 255), width=5)
+        # 2026-12-05 (user): the -770/-256 vertical marker lines
+        # (2026-11-30) are REMOVED — 东周's founding and fall are
+        # now marked by the 西周/东周 container bands themselves
+        # (see _precompute_timeline_strip_dynamic); nothing is
+        # drawn here any more, and -770/-256 are ordinary tick
+        # years again (the exclusion below is deleted with them).
         # --- ticks + labels, all on the main row at AXIS_Y + 42,
         # white F_AXIS (28px) with dark outline — reference-
         # screenshot style. A tick is drawn ONLY when its year label
@@ -2019,8 +2188,7 @@ class Engine:
                 first = -((-cy0) // lv) * lv
                 y = first
                 while y <= cy1:
-                    if y != 0 and y not in (-770, -256) \
-                            and y not in seen:
+                    if y != 0 and y not in seen:
                         seen.add(y)
                         tx = self.strip_x(y)
                         tlabel = _fmt_year_label(y)
@@ -2092,13 +2260,53 @@ class Engine:
         EVERY piece of a split band is labelled with the state's
         name (full label with years in the widest piece), so two
         same-coloured pieces are never mistaken for two different
-        states."""
+        states. 2026-12-05 (user): Zhou CONTAINER bands — 西周
+        (-1046..-771) and 东周 (-770..-256) are drawn as
+        full-height background rects in their own colours, and the
+        vassal bands inside them are inset (name strip on top +
+        thin rim at the bottom) so the container reads as a frame
+        holding the vassals. Containers come from
+        cfg['timeline_containers']; they are not stack members
+        (西周 is excluded from `imp` below) and never change the
+        stack's alive sets or the map. The six vassals' bands
+        start at their enfeoffment (齐/燕 -1046, 楚 -1042,
+        宋 -1040, 晋 -1033, 秦 -900); the container name is the
+        full "name + years" label, ink-centred in the name strip.
+        The -770/-256 vertical marker lines are gone (user
+        2026-12-05 12:43, superseding 2026-11-30); the container
+        frame edges now mark those years."""
         import math
         cfg = self.cfg
+        # 2026-12-05 (user): Zhou container bands, from
+        # cfg['timeline_containers'] (gen_full_config.py; spans and
+        # labels from merged_states.json). Colours: 西周 keeps its
+        # own band colour; 东周 carries its own distinct purple —
+        # its config colour is the unused map-only placeholder tan
+        # and must NOT be used here. Drawn spans abut: 西周 is
+        # drawn to -770 (东周's start) so the two containers meet
+        # with no hairline gap — the data end is -771, the labels
+        # still show the data years.
+        containers = sorted(cfg.get("timeline_containers", []),
+                            key=lambda c: c["start"])
+        cont_by_name = {c["name"]: c for c in containers}
+        _cont_names = set(cont_by_name)
+        cont_spans = []  # (drawn_y0, drawn_y1, container)
+        for _i, _c in enumerate(containers):
+            _dy1 = _c["end"]
+            if _i + 1 < len(containers) \
+                    and containers[_i + 1]["start"] == _c["end"] + 1:
+                _dy1 = containers[_i + 1]["start"]
+            cont_spans.append((_c["start"], _dy1, _c))
+        self._container_rects = [
+            (c["name"], self.strip_x(y0), self.strip_x(y1), TY0, TY1)
+            for (y0, y1, c) in cont_spans]
+        self._container_labels = []
         # important states from lanes: {state: (start, end, label)}
         imp = {}
         for lane in cfg["lanes"]:
             for s, e, state, label in lane:
+                if state in _cont_names:
+                    continue  # container, not a stack band
                 if state not in imp:
                     imp[state] = (s, e, label)
                 else:
@@ -2138,6 +2346,13 @@ class Engine:
         for s, e, _ in imp.values():
             crit.add(max(s, self.year0))
             crit.add(min(e, self.year1 + 1))
+        # container boundaries split the stack too: the inset (and
+        # the background colour) changes at a container edge, so no
+        # stack interval may straddle one. Drawn spans are used
+        # (西周 drawn to -770, abutting 东周).
+        for _y0, _y1, _c in cont_spans:
+            crit.add(max(_y0, self.year0))
+            crit.add(min(_y1, self.year1 + 1))
         bounds = sorted(c for c in crit if self.year0 <= c <= self.year1 + 1)
         strip_w = self._strip_width()
         layer = Image.new("RGBA", (strip_w, H), (0, 0, 0, 0))
@@ -2150,6 +2365,10 @@ class Engine:
         shadow = shadow.filter(ImageFilter.GaussianBlur(8))
         layer = Image.alpha_composite(layer, shadow)
         d = ImageDraw.Draw(layer, "RGBA")
+        # container backgrounds first (the stack paints over them).
+        for _name, _x0, _x1, _y0, _y1 in self._container_rects:
+            d.rectangle([_x0, _y0, _x1, _y1],
+                        fill=tuple(cont_by_name[_name]["color"]) + (255,))
         MIN_H = 14
         TOTAL_H = TY1 - TY0
         rects = []          # (state, x0, x1, y0, y1)
@@ -2160,6 +2379,17 @@ class Engine:
                      if imp[st][0] <= y0y < imp[st][1]]
             x0 = self.strip_x(y0y)
             x1 = self.strip_x(y1y)
+            # container inset: inside a container the stack is
+            # inset (name strip on top, rim at the bottom); outside
+            # it fills TY0..TY1. crit holds the container edges, so
+            # an interval never straddles one.
+            _sy0, _sy1 = TY0, TY1
+            for _cy0, _cy1, _cc in cont_spans:
+                if _cy0 <= y0y and y1y <= _cy1:
+                    _sy0 = TY0 + CONTAINER_NAME_H
+                    _sy1 = TY1 - CONTAINER_RIM
+                    break
+            tot_h = _sy1 - _sy0
             if not alive:
                 # 2026-12-02: no important state alive in this
                 # interval (e.g. -207..-206: 秦朝 fell -207, 西楚/汉
@@ -2170,24 +2400,25 @@ class Engine:
             # v8: geographic order (north on top) — fixed per state,
             # so a band never jumps over another at an event.
             alive.sort(key=lambda kv: (-lat[kv[0]], kv[0]))
-            # v11: EQUAL heights (120/n). The old sqrt(area) weights
-            # are gone: area lives on the map, the timeline only
-            # shows which states exist and when.
+            # v11: EQUAL heights (120/n outside containers, 88/n
+            # inside — the old sqrt(area) weights are gone: area
+            # lives on the map, the timeline only shows which states
+            # exist and when).
             weights = {st: 1.0 for st, _ in alive}
             wsum = float(len(alive))
             n = len(alive)
             min_h = MIN_H
-            if n * min_h > TOTAL_H:
-                min_h = TOTAL_H // n
-            remaining = TOTAL_H - n * min_h
+            if n * min_h > tot_h:
+                min_h = tot_h // n
+            remaining = tot_h - n * min_h
             raw = [min_h + remaining * (weights[st] / wsum)
                    for st, _ in alive]
             base = [int(math.floor(h)) for h in raw]
-            leftover = TOTAL_H - sum(base)
+            leftover = tot_h - sum(base)
             order = sorted(range(n), key=lambda k: -(raw[k] - base[k]))
             for k in order[:leftover]:
                 base[k] += 1
-            y = TY0
+            y = _sy0
             for idx, (st, _) in enumerate(alive):
                 h = base[idx]
                 y1b = y + h
@@ -2196,6 +2427,15 @@ class Engine:
         self._band_rects = list(rects)
         for st, x0, x1, y0b, y1b in rects:
             d.rectangle([x0, y0b, x1, y1b], fill=self.colors[st] + (255,))
+        # container frames: a thin white outline around each
+        # container's full-height rect, so the container reads as
+        # one bounded region holding the vassal bands. Drawn after
+        # the stack bands (crisp over the band edges) and before
+        # the labels (a label is centred in its piece, so its ink
+        # stays clear of the 3px frame at the piece edge).
+        for _name, _x0, _x1, _y0, _y1 in self._container_rects:
+            d.rectangle([_x0, _y0, _x1, _y1],
+                        outline=(255, 255, 255, 200), width=3)
         # 2026-12-02 (user Q3, RULES.md §3): ONE name PER SEGMENT
         # (between two event points) — full label (name + years)
         # when it fits the piece, else the bare name, else nothing.
@@ -2295,6 +2535,31 @@ class Engine:
                 self._label_placements.append(
                     (st, "nolabel", st, None, None, None, None,
                      x0, x1, pcx))
+        # container names: full "name + years" label, white,
+        # centred on the container span and ink-centred in the
+        # name strip — the same naming rule as the bands (full
+        # label when it fits, else the bare name, else nothing).
+        # The strip sits above the inset stack, so a container
+        # name can never overlap a vassal label.
+        for _name, _x0, _x1, _y0, _y1 in self._container_rects:
+            _cc = cont_by_name[_name]
+            _lab = _cc["label"]
+            _w = _x1 - _x0
+            _cx = (_x0 + _x1) / 2.0
+            _cy = TY0 + CONTAINER_NAME_H / 2.0
+            _f, _tw = _band_label_font(d, _lab, _w, CONTAINER_NAME_H)
+            _txt = _lab
+            if _f is None:
+                _f, _tw = _band_label_font(d, _name, _w,
+                                          CONTAINER_NAME_H)
+                _txt = _name
+            if _f is not None:
+                _lx = _cx - _tw / 2.0
+                _ly = _ink_draw_y(d, _txt, _f, _cy)
+                d.text((_lx, _ly), _txt, font=_f,
+                       fill=(255, 255, 255, 255))
+                self._container_labels.append(
+                    (_name, _txt, _lx, _ly, _tw, _f.size, _x0, _x1))
         # Axis, ticks and labels: see _draw_axis_ticks_and_labels
         # (2026-11-30: division points anchored on ticks, boundary
         # years on the main label row; bottom gold row removed).
@@ -2446,8 +2711,8 @@ class Engine:
             by_state.setdefault(state, []).append(region)
         # 2026-11-30 (user): 东周 is a container dynasty — it is not
         # drawn on the map at all (no fill — it is not a key state —
-        # no border, no label). Its founding (-770) and fall (-256)
-        # are marked only by vertical lines on the timeline strip,
+        # no border, no label). On the timeline it is a container
+        # band (2026-12-05, see _precompute_timeline_strip_dynamic),
         # with the intro and its ruler table. Dropping it here removes
         # it from borders, labels and the visibility computation in
         # one place; the Luoyang counties it controlled show bare
@@ -2590,7 +2855,8 @@ class Engine:
         fill_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         fd = ImageDraw.Draw(fill_layer, "RGBA")
         # 2026-12-03: time-dependent key set — the 6 early vassals
-        # are map-only (no fill) before their bands start at -770.
+        # are map-only before -770 (held by map_key_start_override;
+        # their bands start at enfeoffment, see _key_states_at).
         _key_at = self._key_states_at(year)
         # X5+X6 (2026-12-03, user): fills for NON-KEY (map-only)
         # states, drawn into the same fill_layer BEFORE the dark
@@ -2874,6 +3140,187 @@ class Engine:
         out.sort(reverse=True)
         return [(xx, yy) for _, _, xx, yy in out[:n]]
 
+    def _segment_for_year(self, year):
+        """The config segment for `year`: a segment starting at
+        `year` wins, else the containing one, else None. Segment
+        lookup mirrors render_occupation_frames.seg_for. Shared by
+        the panel-span/box helpers and render_frame (which derives
+        a segment's panel side / extra panel from the year)."""
+        segs = self.cfg.get("segments") or []
+        for s in segs:
+            if s["start"] == year:
+                return s
+        for s in segs:
+            if s["start"] <= year <= s["end"]:
+                return s
+        return None
+
+    def _panel_span_for(self, rulers_state):
+        """(top y, bottom y) of the panel for `rulers_state`, from
+        the row count, using the same tiers as draw_ruler_panel
+        (head 36 + gap 14 + nrows * row_h; centred in PY0..PY1=200..
+        480 for n<=15, top-anchored at PY0 above that). None when
+        there is no such entry. The "无参考文献" case is centred in
+        the nominal zone PY0..PY1; its ink never reaches the zone
+        bottom."""
+        entry = self.rulers.get(rulers_state) if rulers_state else None
+        rulers = entry.get("rulers", []) if entry else []
+        if not rulers:
+            return (200, 480)
+        rows = []
+        for r in rulers:
+            for p in str(r["reign"]).split(","):
+                rows.append(p.strip())
+        n = len(rows)
+        if n <= 4:
+            row_h, ncols = 52, 1
+        elif n <= 15:
+            row_h, ncols = 52, 2
+        else:
+            row_h, ncols = 36, 3 if n <= 30 else 4
+        nrows = (n + ncols - 1) // ncols
+        content_h = 36 + 14 + nrows * row_h
+        if n <= 15:
+            y_top = 200 + (480 - 200 - content_h) // 2
+        else:
+            y_top = 200
+        return (y_top, y_top + content_h)
+
+    def _ruler_panel_boxes(self, year, d=None):
+        """Real (x0, top, x1, bottom) boxes of the ruler panel(s)
+        actually drawn for `year`'s segment: the main panel plus an
+        optional extra panel (e.g. -1046 齐燕二国）. The x-extent is
+        the conservative zone range — right panels 1360..1912 (as
+        _zones_for has always used), left panels 40..890 — not the
+        measured ink, so a label never sits under any panel ink.
+        When `d` is given, a right panel whose 3/4-column block
+        starts left of 1360 widens the box to the true block left
+        (see _panel_block_left); otherwise the 1360 edge is kept.
+        Empty list when the segment draws no panel."""
+        seg = self._segment_for_year(year)
+        if seg is None:
+            return []
+        boxes = []
+        for key, side_key, side_default in (
+                ("rulers", "panel_side", "right"),
+                ("rulers_extra", "rulers_extra_side", "left"),
+                ("rulers_extra2", "rulers_extra2_side", "left")):
+            state = seg.get(key)
+            if not state:
+                continue
+            span = self._panel_span_for(state)
+            if span is None:
+                continue
+            side = seg.get(side_key, side_default)
+            if side == "middle":
+                # 2026-12-05 20:40 (user): the seg-4 齐国 middle
+                # panel. The zone box (not the tier span: the middle
+                # panel is 3 columns, 518px tall to y~718, taller
+                # than the 4-column tier's span) covers the ink with
+                # a small margin.
+                _box = MIDDLE_PANEL_ZONE
+            elif side == "left":
+                _box = (LEFT_PANEL_X0, span[0],
+                        LEFT_PANEL_X1, span[1])
+            else:
+                _lx = 1360
+                if d is not None:
+                    _bl = self._panel_block_left(d, state, "right")
+                    if _bl is not None:
+                        _lx = min(1360, int(_bl))
+                _box = (_lx, span[0], 1912, span[1])
+            if _box not in boxes:
+                boxes.append(_box)
+        return boxes
+
+    def _panel_block_left(self, d, rulers_state, side):
+        """Left x of the panel block for `rulers_state` on `side`,
+        or None when the block cannot start left of the standard
+        zone. Only the 3/4-column tiers can breach the 1360 zone
+        edge: their block starts at min(PX0, right_edge - total
+        width), and four wide columns need ~700px, so 楚/宋/晋/齐
+        start ~1300 — the old fixed 1360 zone let map labels sit
+        under the first column (probed 2026-12-05: 7-10 labels per
+        new 4-column segment, and the pre-existing -286 齐 panel
+        already covered 宋国's label). 1-column text is centred
+        narrow and 2-column col1_x is floored at 1360 by
+        construction, so those tiers never breach it. Measured with
+        the same fonts/layout as draw_ruler_panel (per-column
+        widest row + 16px gap; header centred on the block span,
+        included because it can stick out past short rows)."""
+        entry = self.rulers.get(rulers_state) if rulers_state else None
+        rulers = entry.get("rulers", []) if entry else []
+        if not rulers:
+            return None
+        rows = []
+        for r in rulers:
+            for p in str(r["reign"]).split(","):
+                rows.append(f"{r['name']} {p}")
+        n = len(rows)
+        if n <= 15:
+            return None
+        row_f = label_font(20)
+        ncols = 3 if n <= 30 else 4
+        nrows = (n + ncols - 1) // ncols
+        cols = [rows[i * nrows:(i + 1) * nrows] for i in range(ncols)]
+        widths = [max(d.textlength(r, font=row_f) for r in c)
+                  for c in cols]
+        total = sum(widths) + (ncols - 1) * 16
+        if side == "left":
+            x0, right_edge = LEFT_PANEL_X0, LEFT_PANEL_X1
+        else:
+            x0, right_edge = 1450, 1912
+        x0n = min(x0, right_edge - total)
+        if entry.get("merged_panel") and entry.get("panel_title"):
+            header = entry["panel_title"]
+        else:
+            _name = entry.get("state_name", rulers_state)
+            header = _name + _panel_title_suffix(_name)
+        hw = d.textlength(header, font=F_PANEL_HEAD)
+        header_left = x0n + total / 2 - hw / 2
+        return min(x0n, header_left)
+
+    def _panel_worst_zones(self, year, d=None):
+        """Worst-case exclusion boxes for the panel(s) of `year`'s
+        segment: the right worst-case zone for a right panel, the
+        left worst-case zone (LEFT_PANEL_ZONE) for a left panel.
+        A segment with no panel at all keeps the right worst-case
+        zone, exactly as before (conservative: labels never relied
+        on that region, e.g. the 1616 segment). Deduplicated.
+        When `d` is given, a right panel whose 3/4-column block
+        starts left of x=1360 extends the right zone left to
+        (block_left - 8, 190, 1890, 690); otherwise the literal
+        RULER_PANEL_ZONE is returned, so the occupation / 高句丽
+        pre-pass filters that compare against it keep working and
+        legacy callers without `d` see no change."""
+        seg = self._segment_for_year(year)
+        if seg is None:
+            return [RULER_PANEL_ZONE]
+        zones = []
+        for key, side_key, side_default in (
+                ("rulers", "panel_side", "right"),
+                ("rulers_extra", "rulers_extra_side", "left"),
+                ("rulers_extra2", "rulers_extra2_side", "left")):
+            if not seg.get(key):
+                continue
+            if seg.get(side_key, side_default) == "middle":
+                # 2026-12-05 20:40 (user): the seg-4 齐国 middle
+                # panel exclusion zone.
+                z = MIDDLE_PANEL_ZONE
+            elif seg.get(side_key, side_default) == "left":
+                z = LEFT_PANEL_ZONE
+            elif d is not None:
+                _bl = self._panel_block_left(d, seg[key], "right")
+                if _bl is not None and int(_bl) - 8 < 1360:
+                    z = (int(_bl) - 8, 190, 1890, 690)
+                else:
+                    z = RULER_PANEL_ZONE
+            else:
+                z = RULER_PANEL_ZONE
+            if z not in zones:
+                zones.append(z)
+        return zones or [RULER_PANEL_ZONE]
+
     def _ruler_panel_span(self, year):
         """(top y, bottom y) of the ruler panel actually drawn for
         `year`'s segment, or None when that segment has no panel.
@@ -2897,46 +3344,13 @@ class Engine:
         vertical span instead of the worst-case panel zone (see
         PANEL_ZONE_REAL_BOX_STATES). The x-extent is NOT computed
         here: callers use the conservative x 1360..1912."""
-        segs = self.cfg.get("segments") or []
-        seg = None
-        for s in segs:
-            if s["start"] == year:
-                seg = s
-                break
-        if seg is None:
-            for s in segs:
-                if s["start"] <= year <= s["end"]:
-                    seg = s
-                    break
+        seg = self._segment_for_year(year)
         if seg is None:
             return None
         rulers_state = seg.get("rulers")
         if not rulers_state:
             return None
-        entry = self.rulers.get(rulers_state)
-        rulers = entry.get("rulers", []) if entry else []
-        if not rulers:
-            # "无参考文献" is drawn centred in the nominal zone
-            # PY0..PY1; its ink never reaches the zone bottom.
-            return (200, 480)
-        rows = []
-        for r in rulers:
-            for p in str(r["reign"]).split(","):
-                rows.append(p.strip())
-        n = len(rows)
-        if n <= 4:
-            row_h, ncols = 52, 1
-        elif n <= 15:
-            row_h, ncols = 52, 2
-        else:
-            row_h, ncols = 36, 3 if n <= 30 else 4
-        nrows = (n + ncols - 1) // ncols
-        content_h = 36 + 14 + nrows * row_h
-        if n <= 15:
-            y_top = 200 + (480 - 200 - content_h) // 2
-        else:
-            y_top = 200
-        return (y_top, y_top + content_h)
+        return self._panel_span_for(rulers_state)
 
     def _ruler_panel_bottom(self, year):
         """Bottom y (exclusive) of the ruler panel actually drawn for
@@ -3017,39 +3431,60 @@ class Engine:
         # Without event_lines (legacy callers) keep the fixed zone.
         _ev_zone = (_event_text_zone(d, event_lines)
                     if event_lines else (600, 40, 1320, 200))
-        zones = [RULER_PANEL_ZONE,    # ruler panel (full-video:
-                 # tall panels reach y~666; the old 490 cap already
-                 # let the trial's 北魏 panel spill past it; the
-                 # 3-column panels can start as far left as x~1381
-                 # when their rows are wide — 明's are all ~166px —
-                 # and a 4-column >30-row panel (20px, never
-                 # smaller) would start ~1360, so the zone starts
-                 # there; any wider future panel needs it re-derived)
+        # 2026-12-05 (user feedback items 5/6): the panel zone(s)
+        # for this segment — the right worst-case box, the left
+        # worst-case box, or BOTH when the segment draws panels on
+        # both sides (-1046: 西周 right + 齐燕二国 left). Legacy
+        # callers (year None) keep exactly the old single right
+        # zone. The right zone is the worst-case box (tall panels
+        # reach y~666; the old 490 cap already let the trial's 北魏
+        # panel spill past it; the 3-column panels can start as far
+        # left as x~1381 when their rows are wide — 明's are all
+        # (2026-12-05: a 4-column >30-row panel actually starts
+        # ~1300, not ~1360 — _panel_worst_zones extends the zone
+        # left to the measured block left minus 8px for those
+        # panels; the 1360 base below is for 1/2-column panels,
+        # whose block cannot start left of 1360 by construction).
+        # The left zone (40,190,890,690) is the same worst-case box
+        # for a left panel (秦国 36 rows reach y~574, header to
+        # x~890).
+        _panel_zones = (self._panel_worst_zones(year, d)
+                        if year is not None else [RULER_PANEL_ZONE])
+        zones = _panel_zones + [  # ruler panel(s) (full-video)
                  _ev_zone,                   # gold event text
                  (1240, 730, 1912, 800),    # title
                  (1490, 680, 1912, 740)]    # current-year label
                  # (v18: bottom-right above the title)
-        # 2026-12-04 (T1): the real panel span for this year, cached
-        # once per placement call — _zones_for below needs it. None
-        # when this segment has no panel (then exempt states have no
-        # panel zone at all) or when year is None (legacy callers).
-        _panel_span = (self._ruler_panel_span(year)
-                       if year is not None else None)
+        # 2026-12-04 (T1): the real panel box(es) for this year,
+        # cached once per placement call — _zones_for below needs
+        # them. [] when this segment has no panel (then exempt
+        # states have no panel zone at all) or when year is None
+        # (legacy callers). 2026-12-05: a segment can now have up to
+        # THREE real boxes (main + extra + extra2, e.g. -403).
+        _panel_boxes = (self._ruler_panel_boxes(year, d)
+                        if year is not None else [])
 
         def _zones_for(state):
             """Exclusion zones for `state`. Normally the shared `zones`
-            (worst-case panel box). For PANEL_ZONE_REAL_BOX_STATES the
-            panel zone is the REAL panel box (x 1360..1912
-            conservative, y = this segment's real top..bottom) — see
-            the constant's comment. A label under the real panel ink
-            is still rejected."""
+            (worst-case panel box(es)). For PANEL_ZONE_REAL_BOX_STATES
+            the panel zone is the REAL panel box (conservative x —
+            right 1360..1912, left 40..890 — y = this segment's real
+            top..bottom) — see the constants' comments. A label under
+            the real panel ink is still rejected."""
             if state not in PANEL_ZONE_REAL_BOX_STATES:
                 return zones
-            if _panel_span is None:
-                return [z for z in zones if z != RULER_PANEL_ZONE]
-            _top, _bot = _panel_span
-            return [(1360, _top, 1912, _bot)
-                    if z == RULER_PANEL_ZONE else z for z in zones]
+            if not _panel_boxes:
+                return [z for z in zones if z not in PANEL_ZONES]
+            out, _swapped = [], False
+            for z in zones:
+                if z in PANEL_ZONES and not _swapped:
+                    out.extend(_panel_boxes)
+                    _swapped = True
+                elif z in PANEL_ZONES:
+                    continue
+                else:
+                    out.append(z)
+            return out
 
         vis_geoms, vis_masks, key_fill = (
             vis_data if vis_data is not None else (None, None, None))
@@ -3124,9 +3559,10 @@ class Engine:
         # first.
         hl = highlight_states
         # 2026-12-03: time-dependent key set (the 6 early vassals
-        # are map-only before -770, so they get the smallest,
-        # non-key labels then). `year` is None only for legacy
-        # direct callers; fall back to the full lane set then.
+        # are map-only before -770, held by map_key_start_override,
+        # so they get the smallest, non-key labels then). `year` is
+        # None only for legacy direct callers; fall back to the full
+        # lane set then.
         _key_at = (self._key_states_at(year) if year is not None
                    else self.key_states)
 
@@ -3509,7 +3945,8 @@ class Engine:
                 _tw, _, _hh = _label_box(d, _lines, _ff, 0, 0)
                 _bw, _bh = _tw + 8, _hh + 8
                 _panel_bottom = self._ruler_panel_bottom(year)
-                _zones_east = [z for z in zones if z != RULER_PANEL_ZONE]
+                _zones_east = [z for z in zones
+                             if z not in _panel_zones]
                 for _gap in (14, 30, 50, 80, 110):
                     _cx = bx1 + _gap + _bw / 2
                     _cy = by0 - _gap - _bh / 2
@@ -3594,7 +4031,8 @@ class Engine:
                 _tw, _, _hh = _label_box(d, _lines, _ff, 0, 0)
                 _bw, _bh = _tw + 8, _hh + 8
                 _span = self._ruler_panel_span(year)
-                _zones_east = [z for z in zones if z != RULER_PANEL_ZONE]
+                _zones_east = [z for z in zones
+                             if z not in _panel_zones]
                 for _gap in (14, 30, 50, 80, 110, 140, 170, 200, 230,
                              260):
                     if state == "高句丽":
@@ -3854,6 +4292,171 @@ class Engine:
         w = (year - (best_b - half)) / (2.0 * half)
         return best_b, max(0.0, min(1.0, w))
 
+    def _zoom_shake_params(self, year):
+        """(scale, dx, dy) for the intro pop+shake at `year`, or None
+        outside the animation window. `year` is the float year inside
+        a segment (build_sequence interpolates linearly), so the frame
+        index inside the segment is recovered from the year span — no
+        frame counter is threaded through render_frame. The window is
+        the first ZOOM_SHAKE_FRAC of the segment, capped at
+        ZOOM_SHAKE_MAX_FRAMES. The envelope is a decaying wobble that
+        never goes below scale 1.0 (the enlarged fill always covers
+        the static fill + bright border underneath, so no rim of the
+        old position ever shows): scale pops to 1+MAX_SCALE at frame
+        0 and settles to 1.0 by the window end; dx/dy shake
+        +/-MAX_OFFSET px with a different period so the motion reads
+        as a wobble, not a slide. Zero-span segments (the 1912 final
+        hold) and years outside any segment return None."""
+        segs = self.cfg.get("segments")
+        if not segs:
+            return None
+        seg = None
+        for s in segs:
+            if s["start"] <= year < s["end"]:
+                seg = s
+                break
+        if seg is None:
+            return None
+        y0, y1 = seg["start"], seg["end"]
+        if y1 <= y0:
+            return None
+        seg_frames = self.cfg.get("segment_frames", 96)
+        window = min(ZOOM_SHAKE_MAX_FRAMES,
+                     max(1, int(seg_frames * ZOOM_SHAKE_FRAC)))
+        j = (year - y0) / (y1 - y0) * seg_frames
+        if j < 0 or j >= window:
+            return None
+        t = j / window  # 0..1 across the window
+        decay = math.exp(-3.0 * t)
+        # scale: 1 + MAX_SCALE at j=0, wobbling down to 1.0; the
+        # (1+cos)/2 factor keeps it >= 1.0 at every frame.
+        scale = 1.0 + ZOOM_SHAKE_MAX_SCALE * decay * (
+            0.5 + 0.5 * math.cos(2.0 * math.pi * j
+                                 / ZOOM_SHAKE_SCALE_PERIOD))
+        dx = ZOOM_SHAKE_MAX_OFFSET * decay * math.sin(
+            2.0 * math.pi * j / ZOOM_SHAKE_OFFSET_PERIOD)
+        dy = 0.8 * ZOOM_SHAKE_MAX_OFFSET * decay * math.cos(
+            2.0 * math.pi * j / (ZOOM_SHAKE_OFFSET_PERIOD + 2.0))
+        return scale, dx, dy
+
+    def _quote_subtitle(self, year):
+        """Ruler-quote subtitle text '君主名：名言' for `year`, or
+        None when no ruler is speaking. Same frame-index recovery
+        as _zoom_shake_params: `year` is the float year inside a
+        segment (the render builds the sequence with per-segment
+        lengths), so the frame index inside the segment is
+        j = (year-y0)/(y1-y0) * seg_frames — where seg_frames is
+        THIS segment's own length from the config (144 / 240 / 312),
+        NOT the global cfg["segment_frames"] (which render_full.py
+        mutates per frame and build_sequence() reads as one global
+        144; using it here would stretch a 13 s segment's subtitle
+        window to ~2.2x its voiceover). A quote shows on every frame
+        that contains any of its audio: frame j covers
+        [j/24, (j+1)/24) s into the segment, so the window is
+        j in [floor(offset*24), ceil((offset+dur)*24)). Multi-quote
+        segments (4/11/21) rotate through their entries; the 0.5 s
+        gaps between them show no subtitle. Segments without a
+        voiceover have no entry and never show one. Zero-span
+        segments (the 1912 final hold) and years outside any
+        segment return None."""
+        segs = self.cfg.get("segments")
+        if not segs:
+            return None
+        seg = None
+        seg_no = None
+        for i, s in enumerate(segs):
+            if s["start"] <= year < s["end"]:
+                seg = s
+                seg_no = i + 1
+                break
+        if seg is None:
+            return None
+        entries = QUOTE_SUBTITLES.get(seg_no)
+        if not entries:
+            return None
+        y0, y1 = seg["start"], seg["end"]
+        if y1 <= y0:
+            return None
+        seg_frames = seg.get(
+            "segment_frames", self.cfg.get("segment_frames", 144))
+        j = (year - y0) / (y1 - y0) * seg_frames
+        j_int = int(round(j))
+        for offset_s, name, quote, dur_s in entries:
+            j_start = int(math.floor(offset_s * 24 + 1e-9))
+            j_end = int(math.ceil((offset_s + dur_s) * 24 - 1e-9))
+            if j_start <= j_int < j_end:
+                return name + "：" + quote
+        return None
+
+    def _apply_zoom_shake(self, img, year, hl):
+        """Apply the intro pop+shake to the highlighted state(s) on
+        the finished map image `img` (fills + borders + labels
+        already drawn). Each highlighted state's own pixels — fill,
+        bright border and any in-state label — are cut out with its
+        visible-territory mask (dilated a few px so the bright border
+        moves too), scaled about the state's bbox centre and shifted
+        by the shake offset, then pasted back through the transformed
+        mask. Neighbouring states' pixels inside the cut-out rectangle
+        are outside the mask, so they are never moved; the ruler panel
+        and timeline are drawn AFTER this map layer, so they can never
+        be covered. The mask is clipped to y < TY0 (timeline top):
+        far-south island pixels below it stay static instead of
+        swinging with the mainland pop. States with no visible mask
+        (no geometry, e.g. 民国_1912) are skipped. Outside the
+        animation window the image is returned untouched (same
+        object)."""
+        params = self._zoom_shake_params(year)
+        if params is None or not hl:
+            return img
+        scale, dx, dy = params
+        _by_state, _vis_geoms, vis_masks, _kf, _clipped = \
+            self._get_vis_data(year, hl)
+        for state in hl:
+            mask = vis_masks.get(state)
+            if mask is None:
+                continue
+            # The visible mask can include far-south island pixels
+            # (e.g. 南海诸岛) that sit below the timeline top (TY0)
+            # — scaling about the whole-mask bbox centre would swing
+            # them tens of px and into the timeline zone. Animate
+            # only the part above the timeline; the islands stay
+            # static (they are part of the static frame anyway).
+            # Copy first: vis_masks entries are shared cached data.
+            if mask.shape[0] > TY0:
+                mask = mask.copy()
+                mask[TY0:, :] = False
+            ys, xs = np.where(mask)
+            if len(xs) == 0:
+                continue
+            x0, x1 = int(xs.min()), int(xs.max())
+            y0, y1 = int(ys.min()), int(ys.max())
+            # Margin around the bbox so the enlarged crop is not
+            # clipped at the edges of the cut-out rectangle.
+            m = 32
+            cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            bx0 = max(0, int(cx - (x1 - x0) / 2.0 - m))
+            by0 = max(0, int(cy - (y1 - y0) / 2.0 - m))
+            bx1 = min(W, int(cx + (x1 - x0) / 2.0 + m))
+            by1 = min(H, int(cy + (y1 - y0) / 2.0 + m))
+            if bx1 <= bx0 or by1 <= by0:
+                continue
+            bw, bh = bx1 - bx0, by1 - by0
+            nw = max(1, int(round(bw * scale)))
+            nh = max(1, int(round(bh * scale)))
+            # Dilated mask (bright border moves with the fill) in
+            # the same crop box, resized identically to the crop.
+            mimg = Image.fromarray(
+                (mask[by0:by1, bx0:bx1].astype(np.uint8)) * 255)
+            mimg = mimg.filter(ImageFilter.MaxFilter(
+                2 * ZOOM_SHAKE_BORDER_DILATE + 1))
+            mimg = mimg.resize((nw, nh), Image.BILINEAR)
+            crop = img.crop((bx0, by0, bx1, by1)).resize(
+                (nw, nh), Image.BICUBIC)
+            px = int(round(bx0 + (bw - nw) / 2.0 + dx))
+            py = int(round(by0 + (bh - nh) / 2.0 + dy))
+            img.paste(crop, (px, py), mimg)
+        return img
+
     def _render_map_blended(self, year, highlight_states=None,
                             event_lines=None):
         """v17 (FIX 1c): the map for one frame, crossfading across a
@@ -3897,14 +4500,29 @@ class Engine:
         else:
             by_state, _, _, _, _ = self._get_vis_data(year, hl)
             self._draw_map_labels_v7(d, by_state)
+        # 2026-12-05 (user): intro pop+shake for the highlighted
+        # state(s) at the start of their segment — applied here, on
+        # the finished map, before the timeline/panel are drawn, so
+        # the animation can never cover them. No-op outside the
+        # first 25% (max 24 frames) of a segment.
+        img = self._apply_zoom_shake(img, year, hl)
         return img
 
-    def draw_ruler_panel(self, d, rulers_state):
+    def draw_ruler_panel(self, d, rulers_state, x0=1450, x1=1880,
+                         right_edge=1912, left_floor=1360,
+                         force_ncols=None):
         """Ruler list panel (v4: TEXT ONLY, no background, no border).
-        Position fixed at x 1450-1880, y 200-480 over the Pacific so the
-        text never jumps between segments. All text is drawn with a
-        dark outline (text_with_outline) so it stays readable over the
-        map with a fully transparent background. Header = state name +
+        Position: the RIGHT zone x 1450-1880, y 200-480 over the
+        Pacific by default, so the text never jumps between segments.
+        2026-12-05 (user feedback items 5/6): callers may pass the
+        LEFT zone instead (x0=40, x1=890, right_edge=890,
+        left_floor=40 — ~850px wide, font never below 20px) for the
+        秦国 table (all its segments) and the -1046 齐燕二国 extra
+        panel. All column geometry derives from x0/x1/right_edge/
+        left_floor, so the default call is pixel-identical to the
+        old fixed geometry. All text is drawn with a dark outline
+        (text_with_outline) so it stays readable over the map with a
+        fully transparent background. Header = state name +
         '历代君主' (pre-221 monarch states, see MONARCH_TITLE_STATES)
         or '历代皇帝' (秦朝 onwards) (gold); one row per ruler (name +
         reign years, e.g. '曹丕 220-226'); two columns when the list
@@ -3933,10 +4551,10 @@ class Engine:
         trial's 174px minimum column width (min pitch 190px, so
         trial panels are pixel-identical); three/four columns use
         each column's own measured widest row + 16px, and the block
-        shifts left just enough to end 8px inside the frame (明's
-        rows are all ~166px, so three columns need ~531px and start
-        ~1381)."""
-        PX0, PX1, PY0, PY1 = 1450, 1880, 200, 480
+        shifts left just enough to end at the zone's right edge
+        (1912 on the right; 明's rows are all ~166px, so three
+        columns need ~531px and start ~1381)."""
+        PX0, PX1, PY0, PY1 = x0, x1, 200, 480
         entry = self.rulers.get(rulers_state) if rulers_state else None
         rulers = entry.get("rulers", []) if entry else []
         if not rulers:
@@ -3966,7 +4584,15 @@ class Engine:
                 rows.append(f"{r['name']} {p}")
         n = len(rows)
         head_h, gap = 36, 14
-        if n <= 4:
+        if force_ncols is not None:
+            # 2026-12-05 20:40 (user): the seg-4 齐国 middle panel
+            # is forced to 3 columns — the middle zone is 470px
+            # nominal (890..1360) and a 4-column block (682px) would
+            # touch the 燕国 left panel; 3 columns (508px) fits with
+            # ~87px / ~114px slack. 20px font is kept (never below).
+            row_f, row_h = label_font(20), 36
+            ncols = force_ncols
+        elif n <= 4:
             row_f, row_h = F_PANEL_ROW, 52
             ncols = 1
         elif n <= 15:
@@ -4003,10 +4629,11 @@ class Engine:
         # Two-column fit (v23): the trial's 24px geometry has no fit
         # check — three full-video states overflow it (元 end 2033,
         # 金 1961, 辽 1937 at 24px; measured 2026-11-29). If the
-        # 24px block would run past the frame edge, step down to
-        # 20px (never below — the user's readability floor), then
-        # shift the block left so it ends 8px inside the frame
-        # (never left of the leader-line exclusion zone x=1360).
+        # 24px block would run past the zone's right edge, step down
+        # to 20px (never below — the user's readability floor), then
+        # shift the block left so it ends at the right edge (never
+        # left of left_floor: 1360 for the right zone, x0 for the
+        # left zone).
         # Trial panels all fit at 24px unshifted, so they stay
         # pixel-identical. The header recentres on the block only
         # when the block was adjusted (see below).
@@ -4019,13 +4646,13 @@ class Engine:
                 w1 = max(d.textlength(r, font=fnt) for r in col1)
                 w2 = max(d.textlength(r, font=fnt) for r in col2)
                 c2 = PX0 + 24 + max(max(w1, w2), 174) + 16
-                if c2 + w2 <= 1912:
+                if c2 + w2 <= right_edge:
                     break
             # (If even 20px overflows — does not happen for this
             # film; worst is 元 at 20px, end 1943 — the shift below
             # still fits it, starting ~1443.)
-            shift2 = max(0, c2 + w2 - 1912)
-            col1_x = max(PX0 + 24 - shift2, 1360)
+            shift2 = max(0, c2 + w2 - right_edge)
+            col1_x = max(PX0 + 24 - shift2, left_floor)
             col2_x = col1_x + (c2 - (PX0 + 24))
             col2_w = w2
         # Column geometry for the 3/4-column tiers, computed BEFORE
@@ -4035,12 +4662,13 @@ class Engine:
         # unchanged) — not one global pitch: the widest rows are not
         # evenly spread, so a global pitch wastes space. The block
         # starts as far right as possible (PX0) but shifts left just
-        # enough to end 8px inside the frame: 明's rows are ALL
-        # ~166px at 20px, so three columns need ~531px — more than
-        # the 1450-1920 zone — and must start ~1381, or the third
-        # column is truncated by the frame edge. (The leader-line
-        # exclusion zone in _draw_map_labels_v14 is widened to
-        # x=1360 to match a typical 4-column block.)
+        # enough to end at the zone's right edge (1912 on the right,
+        # 890 on the left): 明's rows are ALL ~166px at 20px, so
+        # three columns need ~531px — more than the 1450-1920 zone
+        # — and must start ~1381, or the third column is truncated
+        # by the frame edge. (The leader-line exclusion zone in
+        # _draw_map_labels_v14 is widened to x=1360 to match a
+        # typical 4-column block.)
         header_cx = (PX0 + PX1) / 2
         cols_n = col_xn = None
         if ncols >= 3:
@@ -4049,7 +4677,7 @@ class Engine:
             widths_n = [max(d.textlength(r, font=row_f) for r in c)
                         for c in cols_n]
             total_wn = sum(widths_n) + (ncols - 1) * 16
-            x0n = min(PX0, 1920 - 8 - total_wn)
+            x0n = min(PX0, right_edge - total_wn)
             col_xn = [x0n]
             for k in range(1, ncols):
                 col_xn.append(col_xn[-1] + widths_n[k - 1] + 16)
@@ -4093,7 +4721,7 @@ class Engine:
         # Three/four columns (16-30 rows: 3 at 20px; >30 rows: 4 at
         # 20px): use the geometry precomputed before the header
         # (per-column widest row + 16px gap; block shifted left when
-        # needed so it ends 8px inside the frame). Rows are split
+        # needed so it ends at the zone's right edge). Rows are split
         # into sequential chunks (商 30 -> 10/10/10).
         for k in range(ncols):
             for i, row in enumerate(cols_n[k]):
@@ -4124,16 +4752,105 @@ class Engine:
         """v18 (RULES.md §1): the fixed current-year label lives at
         the BOTTOM-RIGHT, just above the period title — bright gold
         with a dark outline — never at the centre under the
-        triangle. Right-aligned to TX1 (the title's right edge) so
+        triangle. Right-aligned to BR_RIGHT (the title's right edge) so
         its right edge never moves as the year changes."""
         ylabel = _fmt_year_label(year)
         tw = d.textlength(ylabel, font=F_YEAR_NOW)
         y = TITLE_Y - 12 - F_YEAR_NOW.size
-        text_with_outline(d, TX1 - tw, y, ylabel, F_YEAR_NOW,
+        text_with_outline(d, BR_RIGHT - tw, y, ylabel, F_YEAR_NOW,
                           fill=(255, 179, 0, 255), oc=(0, 0, 0, 200))
 
+    def _panel_geom(self, side, half=None):
+        """(x0, x1, right_edge, left_floor) for draw_ruler_panel:
+        "right" is the default Pacific zone (1450-1880, end by 1912,
+        never left of 1360); "left" is x 40..890 (~850px wide, end by
+        890, never left of 40). 2026-12-05 (user feedback items 5/6).
+        2026-12-05 (third panel): when two panels share the left
+        zone, `half` splits it at LEFT_PANEL_HALF_X — "first" is
+        40..465, "second" 465..890. The right zone is never split:
+        at 552px wide it cannot hold two panels (a 2-column panel
+        needs ~360-400px).
+        2026-12-05 20:40 (user): "middle" is the seg-4 齐国 panel
+        zone between the left (ends 890) and right (starts 1360)
+        zones. The 3-column block right-aligns to 1360 and lands at
+        ~852, clear of both neighbours; a 4-column block must never
+        be drawn here (it would touch the 燕国 panel) — callers pass
+        force_ncols=3 for middle panels."""
+        if side == "middle":
+            return (MIDDLE_PANEL_X0, MIDDLE_PANEL_X1, MIDDLE_PANEL_X1,
+                    MIDDLE_PANEL_X0)
+        if side == "left":
+            if half == "first":
+                return (LEFT_PANEL_X0, LEFT_PANEL_HALF_X,
+                        LEFT_PANEL_HALF_X, LEFT_PANEL_X0)
+            if half == "second":
+                return (LEFT_PANEL_HALF_X, LEFT_PANEL_X1,
+                        LEFT_PANEL_X1, LEFT_PANEL_HALF_X)
+            return (LEFT_PANEL_X0, LEFT_PANEL_X1, LEFT_PANEL_X1,
+                    LEFT_PANEL_X0)
+        return (1450, 1880, 1912, 1360)
+
+    def _draw_ruler_panels(self, d, rulers_state, panel_side="right",
+                           rulers_extra=None, extra_side="left",
+                           rulers_extra2=None, extra2_side="left"):
+        """Main panel (on the segment's side) plus optional extra
+        panels (e.g. -1046 燕国 on the left, alongside the 西周
+        panel on the right; -403 赵国/魏国 sharing the left zone
+        alongside the 韩国 panel on the right). No-op for a None key.
+        Third panel (2026-12-05): when rulers_extra and
+        rulers_extra2 share the LEFT side they split the zone in
+        half — extra takes the first half, extra2 the second. Only
+        the left zone is wide enough to split; a 4-column panel
+        (~700px) can never share a half, and the right zone is never
+        split, so a config that puts the third panel on the right
+        alongside the main panel would overlap — do not do that.
+        2026-12-05 20:40 (user): a third panel may instead sit in
+        the MIDDLE (extra2_side == "middle", seg 4 齐国) — drawn in
+        the middle zone, forced to 3 columns (see _panel_geom)."""
+        if rulers_state is not None:
+            self.draw_ruler_panel(d, rulers_state,
+                                  *self._panel_geom(panel_side))
+        _share_left = (rulers_extra is not None
+                       and rulers_extra2 is not None
+                       and extra_side == "left"
+                       and extra2_side == "left")
+        if rulers_extra is not None:
+            self.draw_ruler_panel(
+                d, rulers_extra,
+                *self._panel_geom(extra_side,
+                                 "first" if _share_left else None))
+        if rulers_extra2 is not None:
+            if extra2_side == "middle":
+                self.draw_ruler_panel(
+                    d, rulers_extra2,
+                    *self._panel_geom("middle"), force_ncols=3)
+            else:
+                self.draw_ruler_panel(
+                    d, rulers_extra2,
+                    *self._panel_geom(extra2_side,
+                                     "second" if _share_left else None))
+
+    def _panel_placement(self, year):
+        """(panel_side, rulers_extra, extra_side, rulers_extra2,
+        extra2_side) for `year`'s segment, from the config.
+        Defaults: right / None / left / None / left.
+        render_frame resolves this from the float year so the
+        (year, event, rulers) triple that render_full.py passes
+        needs no new field."""
+        seg = self._segment_for_year(year)
+        if seg is None:
+            return ("right", None, "left", None, "left")
+        return (seg.get("panel_side", "right"),
+                seg.get("rulers_extra"),
+                seg.get("rulers_extra_side", "left"),
+                seg.get("rulers_extra2"),
+                seg.get("rulers_extra2_side", "left"))
+
     def _render_frame_sliding(self, img, year, event=None,
-                              rulers_state=None, top_label=True):
+                              rulers_state=None, top_label=True,
+                              panel_side="right", rulers_extra=None,
+                              extra_side="left", rulers_extra2=None,
+                              extra2_side="left"):
         """v3 frame: the timeline strip is composited so that `year`
         sits exactly under the FIXED triangle at tri_x; the triangle
         never moves, only the strip translates. The title, the
@@ -4176,12 +4893,23 @@ class Engine:
             # v18 (RULES.md §1): current-year label is bottom-right
             # above the period title, not at the centre.
             self._draw_year_now(d, year)
-            if rulers_state is not None:
-                self.draw_ruler_panel(d, rulers_state)
+            self._draw_ruler_panels(d, rulers_state, panel_side,
+                                    rulers_extra, extra_side,
+                                    rulers_extra2, extra2_side)
         elif top_label:
             label = _fmt_year_label(year)
             tw = d.textlength(label, font=F_YEAR)
             text_with_outline(d, (W - tw) / 2, 58, label, F_YEAR)
+        # 2026-12-05 (user 19:10): ruler-quote subtitle, bottom-left
+        # above the timeline, only while that quote's voiceover is
+        # playing (None otherwise, so it vanishes when the voice
+        # stops). Drawn last so it sits on top of the map; it never
+        # reaches the ruler panels (max 1000 px wide, ends x=1040)
+        # and sits ~90 px above the timeline (glyphs end ~y=770 < TY0).
+        sub = self._quote_subtitle(year)
+        if sub is not None:
+            text_with_outline(d, QUOTE_SUB_X, QUOTE_SUB_Y, sub,
+                              F_QUOTE_SUB)
         return img.convert("RGB")
 
     def render_frame_plain(self, year):
@@ -4199,12 +4927,14 @@ class Engine:
         """event: dict with 'lines' (gold text) and 'highlight_states'
         (state names to keep bright; the rest dims) or None for a sweep.
         rulers_state: key into the rulers file; its panel is drawn on
-        the right. `year` may be a float (v2 segments interpolate
-        between event years); the map/dim caches key on the integer
-        control-interval start, so float years reuse them. v19: the
-        map fills the event's highlight_states opaque, other KEY
-        states dimmed in their own colours, NON-KEY states not at
-        all (name only); it crossfades ~12 frames around each
+        the side the segment's config says (panel_side, default
+        right); a segment may also carry rulers_extra (a second panel,
+        e.g. -1046 齐燕二国 on the left). `year` may be a float (v2
+        segments interpolate between event years); the map/dim caches
+        key on the integer control-interval start, so float years reuse
+        them. v19: the map fills the event's highlight_states opaque,
+        other KEY states dimmed in their own colours, NON-KEY states
+        not at all (name only); it crossfades ~12 frames around each
         territorial-change year (RULES.md §8)."""
         hl = event.get("highlight_states") if event else None
         # v25: pass the event lines so the map-label placement uses
@@ -4212,8 +4942,20 @@ class Engine:
         # (see _event_text_zone) instead of the fixed worst-case box.
         img = self._render_map_blended(
             year, hl, event.get("lines") if event else None)
+        # 2026-12-05 (user feedback items 5/6): panel side / extra
+        # panel come from the segment for this year — the (year,
+        # event, rulers) triple is unchanged, so render_full.py
+        # needs no change.
+        _side, _extra, _extra_side, _extra2, _extra2_side = \
+            self._panel_placement(year)
         if self.sliding:
-            return self._render_frame_sliding(img, year, event, rulers_state)
+            return self._render_frame_sliding(img, year, event,
+                                              rulers_state,
+                                              panel_side=_side,
+                                              rulers_extra=_extra,
+                                              extra_side=_extra_side,
+                                              rulers_extra2=_extra2,
+                                              extra2_side=_extra2_side)
         img = Image.alpha_composite(img, self.timeline_layer)
         d = ImageDraw.Draw(img, "RGBA")
         # v15: dynamic title, same position/style as the sliding path.
@@ -4238,8 +4980,9 @@ class Engine:
             # v18 (RULES.md §1): current-year label is bottom-right
             # above the period title, not tracking the triangle.
             self._draw_year_now(d, year)
-            if rulers_state is not None:
-                self.draw_ruler_panel(d, rulers_state)
+            self._draw_ruler_panels(d, rulers_state, _side,
+                                    _extra, _extra_side,
+                                    _extra2, _extra2_side)
         else:
             label = _fmt_year_label(year)
             tw = d.textlength(label, font=F_YEAR)
@@ -4376,12 +5119,15 @@ def _fade_layer(layer, alpha):
 
 
 def render_opening_card(main_alpha=1.0, sub_alpha=1.0):
-    """Opening title card (5 s): dimmed terrain, main title 中国五千年
-    (gold serif bold ~150px, ink-centred at ~42% height), subtitle
-    公元前 2600 — 公元 1912 · 王朝兴衰地图 (~44px, ~90px below the
-    main title). Alphas animate the fades (main 0-1.5 s in, sub
-    1.5-2.5 s in, both out 4-5 s). Returns an RGB image."""
-    img = _opening_base().copy()
+    """Opening title card (5 s): PURE BLACK background (no terrain),
+    main title 中国五千年 (gold serif bold ~150px, ink-centred at
+    ~42% height), subtitle 公元前 2600 — 公元 1912 · 王朝兴衰地图
+    (~44px, ~90px below the main title). Alphas animate the fades
+    (main 0-1.5 s in, sub 1.5-2.5 s in, both out 4-5 s). Returns an
+    RGB image. (2026-12-05: user wants the opening text with no
+    background — black only; the terrain must not appear in the
+    120 opening frames.)"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 255))
     main = _centred_title_layer("中国五千年", serif_font(150),
                                 int(H * 0.42))
     sub = _centred_title_layer(
